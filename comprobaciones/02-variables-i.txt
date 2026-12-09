@@ -1,0 +1,16 @@
+$ rustc --edition 2024 programa.rs
+error[E0282]: type annotations needed
+ --> programa.rs:2:9
+  |
+2 |     let x;
+  |         ^
+  |
+help: consider giving `x` an explicit type
+  |
+2 |     let x: /* Type */;
+  |          ++++++++++++
+
+error: aborting due to 1 previous error
+
+For more information about this error, try `rustc --explain E0282`.
+(no compila)

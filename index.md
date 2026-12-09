@@ -26,11 +26,11 @@ Elige aquí tu ruta. La elección se recuerda en todo el libro, y puedes cambiar
 
 ## Lo que hay ahora
 
-El libro acaba de empezar. Puedes leer [Cómo leer este libro](capitulos/00-como-leer.md) y el primer capítulo, [Compilar y ejecutar](capitulos/01-compilar.md). El plan completo (en negrita, lo que ya está escrito):
+El libro acaba de empezar. Puedes leer [Cómo leer este libro](capitulos/00-como-leer.md) y los dos primeros capítulos: [Compilar y ejecutar](capitulos/01-compilar.md) y [Variables y tipos](capitulos/02-variables.md). El plan completo (en negrita, lo que ya está escrito):
 
 | Parte | Capítulos |
 |---|---|
-| I · Primeros pasos | **Compilar y ejecutar** · Variables y tipos: `let` y `mut` · Expresiones, conversiones y desbordamiento · Decidir y repetir · Funciones y la pila |
+| I · Primeros pasos | **Compilar y ejecutar** · **Variables y tipos: `let` y `mut`** · Expresiones, conversiones y desbordamiento · Decidir y repetir · Funciones y la pila |
 | II · De quién es cada dato | La propiedad: un solo dueño · Prestar: `&` y `&mut` · Trozos: `String`, `&str` y `&[T]` · `struct` y métodos · Tiempos de vida |
 | III · Dar forma a los datos | `enum` y `match` · `Option` y `Result`: errores sin sorpresas · Colecciones: `Vec` y `HashMap` · Traits y genéricos · Closures e iteradores · `Box`, `Rc` y `RefCell` |
 | IV · Rust por dentro | Cómo razona el verificador de préstamos · Abstraer sin pagar · Hilos, canales y `Mutex` · `async` y `await` · `unsafe` y Miri |

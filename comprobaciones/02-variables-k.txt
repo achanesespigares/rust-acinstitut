@@ -1,0 +1,9 @@
+$ rustc --edition 2024 programa.rs
+$ ./programa
+5
+(código de salida 0)
+$ printf '#include <stdio.h>\nint main(void) { unsigned char x = 300; printf("%%d %%zu\\n", x, sizeof(char)); }\n' > c.c && cc c.c -o c 2>&1 | grep -oE "changes value from .* to .* \[-W[a-z]+\]"; ./c
+changes value from '300' to '44' [-Woverflow]
+44 1
+$ python3 -c "x = 5; x = 'cinco'; print(x, 300 ** 10 > 2 ** 64)"
+cinco True

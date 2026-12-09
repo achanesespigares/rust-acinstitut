@@ -139,6 +139,13 @@ const TRADUCE = [
   [/^cannot find (?:macro|function|value) .*$/, ""],
   [/^borrow of moved value: (`.*`)$/, "se quiere leer $1, que ya se ha movido"],
   [/^use of moved value: (`.*`)$/, "se quiere usar $1, que ya se ha movido"],
+  [/^first assignment to (`.*`)$/, "aquí recibe $1 su primer valor"],
+  [/^cannot assign twice to immutable variable(?: `.*`)?$/, "no se le puede dar otro valor: esta variable no puede cambiar"],
+  [/^literal out of range for (`.*`)$/, "ese número no cabe en un $1"],
+  [/^expected due to this value$/, "por este valor se sabe qué tipo toca"],
+  [/^expected due to this$/, "por esto se sabe qué tipo toca"],
+  [/^expected integer, found floating-point number$/, "se esperaba un entero, y hay un número con decimales"],
+  [/^mismatched types$/, "los tipos no coinciden"],
   [/^not found in this scope$/, "nadie ha definido este nombre"],
 ];
 
@@ -389,10 +396,12 @@ function dibuja(el, C, D) {
 
   function narraError(i) {
     if (i === 0) return "El compilador ha leído el programa entero y no lo acepta: " + (errores.length === 1 ? "hay un error" : "hay " + errores.length + " errores") +
-      (errores[0].codigo ? ", el " + cod(errores[0].codigo) : "") + ". No hay programa que ejecutar. Avanza para ver cómo lo razona.";
+      (/^E\d+$/.test(errores[0].codigo || "") ? ", el " + cod(errores[0].codigo) : "") + ". No hay programa que ejecutar. Avanza para ver cómo lo razona.";
     const m = marcas[i - 1], es = traduce(m.etiqueta) || (!m.etiqueta ? traduce(m.pieza.mensaje) : "");
     let t = "Línea " + m.linea + ": " + (m.etiqueta ? "el compilador dice " + cod(m.etiqueta) : "aquí está el error: " + cod(m.pieza.mensaje)) + (es ? ", o sea: " + conCodigo(es) : "") + ".";
-    if (m.principal) t = (m.etiqueta ? t + " Este es el error: " + cod(m.pieza.mensaje) + (traduce(m.pieza.mensaje) ? " (" + conCodigo(traduce(m.pieza.mensaje)) + ")" : "") + "." : t);
+    // si el mensaje del error dice lo mismo que la marca, no se repite
+    const igual = m.etiqueta && traduce(m.pieza.mensaje) && traduce(m.pieza.mensaje) === es;
+    if (m.principal) t = (m.etiqueta ? igual ? t + " Este es el error." : t + " Este es el error: " + cod(m.pieza.mensaje) + (traduce(m.pieza.mensaje) ? " (" + conCodigo(traduce(m.pieza.mensaje)) + ")" : "") + "." : t);
     return t;
   }
 
@@ -426,7 +435,9 @@ function dibuja(el, C, D) {
       const viejas = Object.fromEntries(ma.variables.map(v => [clave(v), v])), ahora = new Set(m.variables.map(clave));
       m.variables.forEach(v => {
         const w = viejas[clave(v)];
-        if (!w) { if (v.clase !== "movida") hechos.push((v.linea === quien ? "aparece " : "aparece ") + cod(v.nombre) + ", de tipo " + cod(v.tipo) + ", con " + (v.clase === "ref" ? "" : "el valor ") + dice(v, p)); return; }
+        if (!w) { if (v.clase !== "movida") { const tapa = m.variables.some(x => x !== v && x.nombre === v.nombre && x.tapada);
+          hechos.push((tapa ? "aparece otra variable llamada " : "aparece ") + cod(v.nombre) + ", de tipo " + cod(v.tipo) + ", con " + (v.clase === "ref" ? "" : "el valor ") + dice(v, p) + (tapa ? ". La de antes sigue en su sitio, pero queda <b>tapada</b>" : ""));
+          } return; }
         if (v.clase === "movida") { if (w.clase !== "movida") mueven.push(v); return; }
         if (w.clase === "movida") { hechos.push(cod(v.nombre) + " recibe otro valor, " + dice(v, p) + ". Ya se puede usar otra vez"); return; }
         if (w.bytes === v.bytes) return;
@@ -436,7 +447,8 @@ function dibuja(el, C, D) {
       });
       if (n === 0) {
         const van = ma.variables.filter(v => !ahora.has(clave(v))).map(v => cod(v.nombre));
-        if (van.length) hechos.push(lista(van) + (van.length === 1 ? " desaparece" : " desaparecen") + ": su bloque ha terminado");
+        if (van.length) hechos.push(lista(van) + (van.length === 1 ? " desaparece" : " desaparecen") + ": su bloque ha terminado" +
+          (ma.variables.some(v => !ahora.has(clave(v)) && m.variables.some(x => x.nombre === v.nombre)) ? ". Vuelve a verse la que estaba tapada" : ""));
       }
     });
     mueven.forEach(v => hechos.push(v.movida.funcion
