@@ -1,0 +1,6 @@
+$ rustc --edition 2024 programa.rs
+$ ./programa
+55 15 331160281
+(código de salida 0)
+$ rustc --edition 2024 -O programa.rs && ./programa
+55 15 331160281

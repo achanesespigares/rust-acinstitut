@@ -1,0 +1,50 @@
+$ rustc --edition 2024 programa.rs
+error[E0308]: mismatched types
+ --> programa.rs:6:11
+  |
+6 |     doble(2.5);
+  |     ----- ^^^ expected `i32`, found floating-point number
+  |     |
+  |     arguments to this function are incorrect
+  |
+note: function defined here
+ --> programa.rs:1:4
+  |
+1 | fn doble(n: i32) -> i32 {
+  |    ^^^^^ ------
+
+error[E0061]: this function takes 1 argument but 2 arguments were supplied
+ --> programa.rs:7:5
+  |
+7 |     doble(2, 3);
+  |     ^^^^^    - unexpected argument #2 of type `{integer}`
+  |
+note: function defined here
+ --> programa.rs:1:4
+  |
+1 | fn doble(n: i32) -> i32 {
+  |    ^^^^^
+help: remove the extra argument
+  |
+7 -     doble(2, 3);
+7 +     doble(2);
+  |
+
+error[E0308]: mismatched types
+ --> programa.rs:8:18
+  |
+8 |     let x: f64 = doble(2);
+  |            ---   ^^^^^^^^ expected `f64`, found `i32`
+  |            |
+  |            expected due to this
+  |
+help: you can convert an `i32` to an `f64`, producing the floating point representation of the integer
+  |
+8 |     let x: f64 = doble(2).into();
+  |                          +++++++
+
+error: aborting due to 3 previous errors
+
+Some errors have detailed explanations: E0061, E0308.
+For more information about an error, try `rustc --explain E0061`.
+(no compila)

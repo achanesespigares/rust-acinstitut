@@ -1,0 +1,11 @@
+$ rustc --edition 2024 programa.rs
+error[E0425]: cannot find value `r` in this scope
+ --> programa.rs:8:16
+  |
+8 |     println!("{r}");
+  |                ^ not found in this scope
+
+error: aborting due to 1 previous error
+
+For more information about this error, try `rustc --explain E0425`.
+(no compila)

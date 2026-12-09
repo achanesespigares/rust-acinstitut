@@ -63,7 +63,7 @@ def compila(fuente):
 
 def sin_pid(t):
     """El aviso de un pánico lleva el número del hilo, distinto cada vez: «thread 'main' (850) panicked»."""
-    return re.sub(r"(thread '[^']*') \(\d+\) panicked", r"\1 panicked", t)
+    return re.sub(r"(thread '[^']*') \(\d+\) (panicked|has overflowed)", r"\1 \2", t)
 
 
 def ejecuta(entrada, programa="./programa"):

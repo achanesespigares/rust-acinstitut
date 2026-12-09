@@ -1,0 +1,8 @@
+$ rustc --edition 2024 programa.rs
+$ ./programa
+
+thread 'main' has overflowed its stack
+fatal runtime error: stack overflow, aborting
+(señal SIGABRT)
+$ rustc --edition 2024 -O programa.rs && ./programa
+10000000

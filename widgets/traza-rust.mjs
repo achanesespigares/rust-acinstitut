@@ -134,7 +134,6 @@ const TRADUCE = [
   [/^(?:immutable borrow|mutable borrow|first borrow|borrow) later used here$/, "y aquí todavía se usa lo prestado"],
   [/^borrowed value does not live long enough$/, "lo prestado no vive lo suficiente"],
   [/^binding (`.*`) declared here$/, "aquí se declara $1"],
-  [/^expected (`.*`), found (`.*`)$/, "se esperaba $1, y hay $2"],
   [/^no implementation for (`.*`)$/, "no se sabe hacer $1"],
   [/^cannot find (?:macro|function|value) .*$/, ""],
   [/^borrow of moved value: (`.*`)$/, "se quiere leer $1, que ya se ha movido"],
@@ -145,6 +144,11 @@ const TRADUCE = [
   [/^expected because of this$/, "por esto se sabe qué tipo toca"],
   [/^expected `&str`, found integer$/, "se esperaba un texto, y hay un entero"],
   [/^`if` and `else` have incompatible types$/, "las dos ramas no dan el mismo tipo"],
+  [/^implicitly returns `\(\)` as its body has no tail or `return` expression$/, "no devuelve nada, porque no acaba en una expresión sin punto y coma ni tiene un `return`"],
+  [/^arguments to this function are incorrect$/, "lo que se le da a esta función no es lo que pide"],
+  [/^expected `i32`, found floating-point number$/, "se esperaba un `i32`, y hay un número con decimales"],
+  [/^expected `(.*)`, found `\(\)`$/, "se esperaba un `$1`, y no hay nada"],
+  [/^expected (`.*`), found (`.*`)$/, "se esperaba $1, y hay $2"],
   [/^expected due to this value$/, "por este valor se sabe qué tipo toca"],
   [/^expected due to this$/, "por esto se sabe qué tipo toca"],
   [/^expected integer, found floating-point number$/, "se esperaba un entero, y hay un número con decimales"],
@@ -463,11 +467,17 @@ function dibuja(el, C, D) {
       if (e.tipo === "libera") hechos.push("se <b>libera</b> el " + cod(bloqueDe(e.dir, p)) + " del montón: su dueño desaparece");
       if (e.tipo === "crece") hechos.push("el bloque crece hasta " + e.tam + " bytes" + (e.antes !== e.dir ? ": no cabía donde estaba, así que se copia a otro sitio y se libera el viejo" : ", sin moverse de sitio"));
     });
-    const ctl = nuevos > 0 || p.vuelve ? "" : control(a.linea, p.linea);
+    const ctl = nuevos > 0 || (p.vuelve && !/^(\} else )?(if|while) /.test((lineas[quien - 1] || "").trim())) ? "" : control(quien, p.linea);
     if (ctl) hechos.unshift(ctl);
     if (leeEn[i]) hechos.unshift("lee de la entrada lo que escribe el usuario: " + cod(leeEn[i].replace(/\n$/, "↵")));
     if (hechos.length) out.push("Línea " + quien + ": " + hechos.join("; ") + ".");
     if (p.escribe) out.push("La línea " + quien + " escribe " + cod(p.escribe.replace(/\n/g, "↵")) + " en la terminal.");
+    // la última expresión de una función, o su return: de ahí sale lo que devuelve
+    const t = (lineas[a.linea - 1] || "").trim(), sale = t.match(/^return\b ?(.*);$/);
+    if (!out.length && p.pila[0].funcion !== "main" && /^\}/.test(lineas[p.linea - 1] || "")) {
+      if (sale) out.push("Línea " + a.linea + ": " + cod("return") + " termina " + cod(p.pila[0].funcion) + " aquí mismo" + (sale[1] ? ", y su resultado es " + cod(sale[1]) : "") + ".");
+      else if (!/[;{}]$/.test(t)) out.push("Línea " + a.linea + ": " + cod(t) + " es el resultado de " + cod(p.pila[0].funcion) + ".");
+    }
     if (!out.length) out.push("Línea " + a.linea + ": no cambia nada de lo que se ve en la memoria.");
     return out.join(" ");
   }

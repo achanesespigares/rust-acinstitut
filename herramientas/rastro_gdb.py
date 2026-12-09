@@ -144,6 +144,15 @@ def vec_de(v):
     return numero(dentro["ptr"]), numero(dentro["cap"]), int(v["len"])
 
 
+def fiable(t):
+    """¿Sabe gdb leer lo que devuelve una función con este tipo? Rust no reparte los registros como C:
+    de una pareja pequeña, como (i32, i32), gdb leería mal el segundo número."""
+    t = t.strip_typedefs()
+    if t.code in (gdb.TYPE_CODE_STRUCT, gdb.TYPE_CODE_UNION, gdb.TYPE_CODE_ARRAY) and t.sizeof <= 16:
+        return t.code == gdb.TYPE_CODE_STRUCT and all(f.type.sizeof == 8 for f in t.fields())
+    return True
+
+
 def valor(v, tipo=None, hondo=0):
     t = v.type.strip_typedefs()
     nombre = str(t)
@@ -181,8 +190,7 @@ def valor(v, tipo=None, hondo=0):
         n = t.range()[1] + 1
         d.update(clase="array", elementos=[valor(v[i], hondo=hondo + 1) for i in range(min(n, 32))])
     elif c == gdb.TYPE_CODE_FLT:
-        x = struct.unpack("<f" if t.sizeof == 4 else "<d", bytes.fromhex(d["bytes"]))[0]
-        d.update(clase="real", valor=corto(x, t.sizeof))
+        d.update(clase="real", valor=corto(float(v), t.sizeof))
     elif c == gdb.TYPE_CODE_BOOL:
         d.update(clase="bool", valor="true" if int(v) else "false")
     elif c == gdb.TYPE_CODE_CHAR or nombre == "char":
@@ -405,7 +413,7 @@ while len(pasos) < MAX and vivo() and not panico and not senales:
             vuelta = {"funcion": nombre_funcion(f)}
             tipo = f.function().type.target()
             gdb.execute("finish", to_string=True)
-            if vivo() and not panico and str(tipo) != "()" and tipo.sizeof:
+            if vivo() and not panico and str(tipo) != "()" and tipo.sizeof and fiable(tipo):
                 try:
                     vuelta["valor"] = valor(gdb.history(0))
                 except (gdb.error, gdb.MemoryError, KeyError):
@@ -478,6 +486,17 @@ for i in range(len(pasos) - 2, 0, -1):
     sobra = cabecera and ant["linea"] > p["linea"] and sig["linea"] > ant["linea"]
     antes = re.match(r"(let .*= )?match\b.*\{$", LINEAS[sig["linea"] - 1].strip()) and p["linea"] == sig["linea"] + 1
     if sobra or antes:
+        sig["eventos"], sig["escribe"] = p["eventos"] + sig["eventos"], p["escribe"] + sig["escribe"]
+        del pasos[i]
+# al volver de una función a mitad de un «if» o un «match», lo mismo: lo que queda por hacer es de la
+# línea que esperaba, no de la primera
+for i in range(len(pasos) - 2, 0, -1):
+    ant, p, sig = pasos[i - 1], pasos[i], pasos[i + 1]
+    if not p.get("vuelve") or sig.get("vuelve") or not mismo(p, sig) or len(ant["pila"]) < 2:
+        continue
+    espera = ant["pila"][1]["linea"]
+    if re.match(r"(let .*= |\} else )?(if|match)\b.*\{$", LINEAS[p["linea"] - 1].strip()) and p["linea"] < espera < sig["linea"]:
+        sig["vuelve"] = p["vuelve"]
         sig["eventos"], sig["escribe"] = p["eventos"] + sig["eventos"], p["escribe"] + sig["escribe"]
         del pasos[i]
 utiles = []
