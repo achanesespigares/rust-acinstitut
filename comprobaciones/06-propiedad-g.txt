@@ -1,0 +1,27 @@
+$ rustc --edition 2024 programa.rs
+error[E0382]: use of moved value: `a`
+ --> programa.rs:4:10
+  |
+2 |     let a = String::from("Ana");
+  |         - move occurs because `a` has type `String`, which does not implement the `Copy` trait
+3 |     let b = a;
+  |             - value moved here
+4 |     drop(a);
+  |          ^ value used here after move
+  |
+help: consider cloning the value if the performance cost is acceptable
+  |
+3 |     let b = a.clone();
+  |              ++++++++
+
+error: aborting due to 1 previous error
+
+For more information about this error, try `rustc --explain E0382`.
+(no compila)
+$ printf '#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\nint main(void) { char *a = strdup("Ana"); char *b = a; free(a); puts(b); }\n' > c.c && cc -Wno-use-after-free c.c -o c && echo compila
+compila
+$ printf '#include <stdlib.h>\n#include <string.h>\nint main(void) { char *a = strdup("Ana"); char *b = a; free(a); free(b); }\n' > d.c && cc d.c -o d && echo compila && (./d; true) 2>&1 | head -1
+compila
+free(): double free detected in tcache 2
+$ printf 'a = [1]\nb = a\nb.append(2)\nc = a.copy()\nc.append(3)\nprint(a, c)\n' | python3 -
+[1, 2] [1, 2, 3]

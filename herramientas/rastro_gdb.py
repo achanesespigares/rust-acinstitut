@@ -398,6 +398,11 @@ while len(pasos) < MAX and vivo() and not panico and not senales:
         estan = {(v["nombre"], v["linea"]) for v in pila[0]["variables"]}
         pila[0]["variables"] += [v for v in pasos[-1]["pila"][0]["variables"] if (v["nombre"], v["linea"]) not in estan]
         pila[0]["variables"].sort(key=lambda x: (not x["argumento"], x["linea"]))
+    # y en la de un bloque de dentro, lo mismo: las del bloque siguen ahí hasta que se pasa la llave
+    elif pasos and pila and LINEAS[sal.line - 1].strip() == "}" and (pasos[-1]["pila"][0]["marco"], pasos[-1]["pila"][0]["funcion"]) == (pila[0]["marco"], pila[0]["funcion"]) and len(pasos[-1]["pila"]) == len(pila):
+        estan = {(v["nombre"], v["linea"]) for v in pila[0]["variables"]}
+        pila[0]["variables"] += [v for v in pasos[-1]["pila"][0]["variables"] if (v["nombre"], v["linea"]) not in estan]
+        pila[0]["variables"].sort(key=lambda x: (not x["argumento"], x["linea"]))
     ahora = lo_escrito()
     paso = {"linea": sal.line, "pila": pila, "monton": bloques(pila), "escribe": ahora[len(escrito):], "eventos": eventos[:]}
     if vuelta:

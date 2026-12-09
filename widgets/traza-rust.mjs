@@ -124,6 +124,7 @@ const hex = n => "0x" + Number(n).toString(16);
 const TRADUCE = [
   [/^value moved here$/, "aquí se mueve el valor"],
   [/^value moved here, in previous iteration of loop$/, "aquí se mueve el valor, en la vuelta anterior del bucle"],
+  [/^inside of this loop$/, "dentro de este bucle"],
   [/^value borrowed here after move$/, "aquí se quiere leer, cuando ya se ha movido"],
   [/^value used here after move$/, "aquí se usa, cuando ya se ha movido"],
   [/^move occurs because (`.*`) has type (`.*`), which does not implement the `Copy` trait$/, "$1 es de tipo $2, que no se copia: se mueve"],
@@ -423,7 +424,7 @@ function dibuja(el, C, D) {
       if (/\bexit\(/.test(lineas[F.linea - 1] || "")) return "La línea " + F.linea + " termina el programa en el acto, con el código de salida " + cod(D.ejecucion.codigo_salida) + ".";
       const conVariables = pasos[pasos.length - 1].pila.some(m => m.variables.length);
       return "main ha terminado: su marco desaparece de la pila" + (conVariables ? ", y con él todas sus variables" : "") +
-        (libera ? ". Rust libera " + (libera === 1 ? "el bloque del montón que tenía dueño" : "los " + libera + " bloques del montón que tenían dueño") + ", sin que nadie se lo pida" : "") +
+        (libera ? ". Rust libera " + (libera === 1 ? "el bloque del montón que tenía dueña" : "los " + libera + " bloques del montón que tenían dueña") + ", sin que nadie se lo pida" : "") +
         ". El programa acaba con el código de salida " + cod(D.ejecucion.codigo_salida) + ".";
     }
     const p = pasos[i], a = i ? pasos[i - 1] : null, out = [];
@@ -444,7 +445,7 @@ function dibuja(el, C, D) {
       const viejas = Object.fromEntries(ma.variables.map(v => [clave(v), v])), ahora = new Set(m.variables.map(clave));
       m.variables.forEach(v => {
         const w = viejas[clave(v)];
-        if (!w) { if (v.clase !== "movida") { const tapa = m.variables.some(x => x !== v && x.nombre === v.nombre && x.tapada);
+        if (!w) { if (v.clase !== "movida" && !m.variables.some(x => x.clase === "movida" && x.movida.variable === v.nombre && viejas[clave(x)] && viejas[clave(x)].clase !== "movida")) { const tapa = m.variables.some(x => x !== v && x.nombre === v.nombre && x.tapada);
           hechos.push((tapa ? "aparece otra variable llamada " : "aparece ") + cod(v.nombre) + ", de tipo " + cod(v.tipo) + ", con " + (v.clase === "ref" ? "" : "el valor ") + dice(v, p) + (tapa ? ". La de antes sigue en su sitio, pero queda <b>tapada</b>" : ""));
           } return; }
         if (v.clase === "movida") { if (w.clase !== "movida") mueven.push(v); return; }
@@ -456,15 +457,15 @@ function dibuja(el, C, D) {
       });
       if (n === 0) {
         const van = ma.variables.filter(v => !ahora.has(clave(v))).map(v => cod(v.nombre));
-        if (van.length) hechos.push(lista(van) + (van.length === 1 ? " desaparece" : " desaparecen") + ": su bloque ha terminado" +
+        if (van.length) hechos.push(lista(van) + (van.length === 1 ? " desaparece" : " desaparecen") + ": aquí acaba el trozo { } en el que " + (van.length === 1 ? "vivía" : "vivían") +
           (ma.variables.some(v => !ahora.has(clave(v)) && m.variables.some(x => x.nombre === v.nombre)) ? ". Vuelve a verse la que estaba tapada" : ""));
       }
     });
     mueven.forEach(v => hechos.push(v.movida.funcion
       ? cod(v.nombre) + " se entrega a " + cod(v.movida.funcion) + ", que pasa a ser su dueña. Desde aquí, el compilador no deja usar " + cod(v.nombre)
-      : cod(v.nombre) + " se <b>mueve</b>" + (v.movida.variable ? " a " + cod(v.movida.variable) : "") + ": sus " + v.tam + " bytes se copian, pero el dueño " + (v.movida.variable ? "es ahora " + cod(v.movida.variable) : "cambia") + ". Desde aquí, el compilador no deja usar " + cod(v.nombre)));
+      : cod(v.nombre) + " se <b>mueve</b>" + (v.movida.variable ? " a " + cod(v.movida.variable) : "") + ". Se copian sus " + v.tam + " bytes; " + (["String", "Vec"].some(x => (v.tipo || "").startsWith(x)) ? "en el montón no se toca nada, pero la dueña " : "pero la dueña ") + (v.movida.variable ? "es ahora " + cod(v.movida.variable) : "cambia") + ". Desde aquí, el compilador no deja usar " + cod(v.nombre)));
     (p.eventos || []).forEach(e => {
-      if (e.tipo === "libera") hechos.push("se <b>libera</b> el " + cod(bloqueDe(e.dir, p)) + " del montón: su dueño desaparece");
+      if (e.tipo === "libera") hechos.push("se <b>libera</b> el " + cod(bloqueDe(e.dir, p)) + " del montón: su dueña desaparece");
       if (e.tipo === "crece") hechos.push("el bloque crece hasta " + e.tam + " bytes" + (e.antes !== e.dir ? ": no cabía donde estaba, así que se copia a otro sitio y se libera el viejo" : ", sin moverse de sitio"));
     });
     const ctl = nuevos > 0 || (p.vuelve && !/^(\} else )?(if|while) /.test((lineas[quien - 1] || "").trim())) ? "" : control(quien, p.linea);

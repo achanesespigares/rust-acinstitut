@@ -138,7 +138,7 @@ def del_mir():
             if not destino:
                 u = re.search(rf"= ([\w:<>&' ]+?)\([^;\n]*move {m.group(1)}\b", cuerpo)
                 if u:
-                    a = {"funcion": limpio(u.group(1))}
+                    a = {"funcion": re.sub(r"::<.*", "", limpio(u.group(1)))}
             mueve.append({"linea": int(m.group(3)), "nombre": origen["nombre"], "declarada": origen["linea"], "a": a})
         # «_1 = …;» en otra línea que la de su declaración: la variable recibe otro valor
         for m in re.finditer(r"\n\s+(_\d+) = [^\n]*?// scope \d+ at programa\.rs:(\d+):", cuerpo):

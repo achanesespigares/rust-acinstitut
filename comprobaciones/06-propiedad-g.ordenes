@@ -1,0 +1,3 @@
+printf '#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\nint main(void) { char *a = strdup("Ana"); char *b = a; free(a); puts(b); }\n' > c.c && cc -Wno-use-after-free c.c -o c && echo compila
+printf '#include <stdlib.h>\n#include <string.h>\nint main(void) { char *a = strdup("Ana"); char *b = a; free(a); free(b); }\n' > d.c && cc d.c -o d && echo compila && (./d; true) 2>&1 | head -1
+printf 'a = [1]\nb = a\nb.append(2)\nc = a.copy()\nc.append(3)\nprint(a, c)\n' | python3 -
