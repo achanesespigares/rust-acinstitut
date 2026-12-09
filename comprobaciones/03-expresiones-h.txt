@@ -1,0 +1,4 @@
+$ rustc --edition 2024 programa.rs
+$ ./programa
+Ok(200) Err(TryFromIntError(PosOverflow)) 7
+(código de salida 0)

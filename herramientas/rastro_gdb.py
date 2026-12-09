@@ -196,7 +196,8 @@ def valor(v, tipo=None, hondo=0):
         d["clase"] = "struct"
         d["campos"] = [dict(valor(v[f.name], hondo=hondo + 1), nombre=f.name.removeprefix("__"), desp=f.bitpos // 8) for f in t.fields()]
     else:
-        d["clase"], d["valor"] = "otro", limpio(str(v))
+        # «Option<u8>::Some(3)» se lee mejor como se escribe: Some(3)
+        d["clase"], d["valor"] = "otro", re.sub(r"\b(?:Option|Result)<.*?>::(?=None|Some|Ok|Err)", "", limpio(str(v)))
     return d
 
 

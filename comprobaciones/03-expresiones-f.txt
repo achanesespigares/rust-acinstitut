@@ -1,0 +1,17 @@
+$ rustc --edition 2024 programa.rs
+$ ./programa
+Llevas 255 km
+
+thread 'main' panicked at programa.rs:4:19:
+attempt to add with overflow
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+(código de salida 101)
+$ rustc --edition 2024 -O programa.rs && ./programa
+Llevas 255 km
+Ahora llevas 0 km
+$ rustc --edition 2024 -O -C overflow-checks=on programa.rs && ./programa
+Llevas 255 km
+
+thread 'main' panicked at programa.rs:4:19:
+attempt to add with overflow
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace

@@ -1,0 +1,12 @@
+$ rustc --edition 2024 programa.rs
+error: this operation will panic at runtime
+ --> programa.rs:2:13
+  |
+2 |     let z = 10 / 0;
+  |             ^^^^^^ attempt to divide `10_i32` by zero
+  |
+  = note: `#[deny(unconditional_panic)]` on by default
+
+error: aborting due to 1 previous error
+
+(no compila)

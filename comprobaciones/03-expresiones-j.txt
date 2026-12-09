@@ -1,0 +1,8 @@
+$ rustc --edition 2024 programa.rs
+$ ./programa
+false
+(código de salida 0)
+$ printf '#include <stdio.h>\nint main(void) { unsigned char x = 255; x = x + 1; printf("%%d %%d %%d\\n", x, (int) 7.9, 0.1 + 0.2 == 0.3); }\n' > c.c && cc -Wall -Wextra c.c -o c && ./c
+0 7 0
+$ python3 -c "print(255 + 1, 2 ** 31 - 1 + 1, int(7.9), 0.1 + 0.2 == 0.3)"
+256 2147483648 7 False
