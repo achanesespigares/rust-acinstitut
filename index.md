@@ -1,0 +1,42 @@
+---
+title: Mirar y ver · Rust
+subtitle: cómo piensa tu código
+---
+
+Un libro para aprender Rust viendo cómo piensa cada programa: línea a línea, con la memoria a la vista y **sabiendo en todo momento de quién es cada dato**. Es parte de una colección, con los libros de Python, R, Julia, SageMath, Lean 4, MATLAB, SQL y C, y está hecho con el mismo método. Cada idea parte de una situación cotidiana, se construye con código y se comprueba visualizando la ejecución.
+
+Casi todos los lenguajes eligen entre dos caminos. En unos, como C, la memoria es cosa tuya: eres rápido, y un descuido se paga caro. En otros, como Python, alguien recoge por ti: es cómodo, y cuesta tiempo. Rust encontró un tercer camino. **Cada dato tiene un dueño**; cuando el dueño desaparece, el dato se libera. Y quien vigila que nadie haga trampas es el compilador, antes de que el programa se ponga en marcha.
+
+Esa idea, la **propiedad**, es la que más cuesta a quien empieza, porque no se ve: ocurre dentro del compilador. En este libro se ve.
+
+Todo el libro usa **Rust 1.100**, con la edición 2024. No hace falta saber C: lo que Rust toma de él se explica aquí.
+
+## Un libro, dos rutas
+
+Como los programas del IB con su nivel medio y su nivel superior, este libro tiene **dos rutas** que conviven en las mismas páginas.
+
+- La **ruta base** es la que sigue todo el mundo: la idea con un ejemplo hecho, el programa visualizado línea a línea y los ejercicios. Sirve para clase y para aprender solo.
+- Los apartados **A fondo** llevan una cápsula negra. Cuentan qué hace el compilador por dentro y cómo se trabaja con Rust como profesional. Se pueden saltar sin perder el hilo.
+
+Elige aquí tu ruta. La elección se recuerda en todo el libro, y puedes cambiarla cuando quieras desde cualquier capítulo.
+
+```{anywidget} ./widgets/rutas.mjs
+{}
+```
+
+## Lo que hay ahora
+
+El libro acaba de empezar. Puedes leer [Cómo leer este libro](capitulos/00-como-leer.md) y el primer capítulo, [Compilar y ejecutar](capitulos/01-compilar.md). El plan completo (en negrita, lo que ya está escrito):
+
+| Parte | Capítulos |
+|---|---|
+| I · Primeros pasos | **Compilar y ejecutar** · Variables y tipos: `let` y `mut` · Expresiones, conversiones y desbordamiento · Decidir y repetir · Funciones y la pila |
+| II · De quién es cada dato | La propiedad: un solo dueño · Prestar: `&` y `&mut` · Trozos: `String`, `&str` y `&[T]` · `struct` y métodos · Tiempos de vida |
+| III · Dar forma a los datos | `enum` y `match` · `Option` y `Result`: errores sin sorpresas · Colecciones: `Vec` y `HashMap` · Traits y genéricos · Closures e iteradores · `Box`, `Rc` y `RefCell` |
+| IV · Rust por dentro | Cómo razona el verificador de préstamos · Abstraer sin pagar · Hilos, canales y `Mutex` · `async` y `await` · `unsafe` y Miri |
+| V · Trabajar como profesional | Módulos, crates y Cargo · Pruebas y Clippy · Rust desde Python y con C · Rendimiento: medir |
+| Proyectos | Contar palabras, de C a Rust · Un módulo rápido para Python |
+
+:::{note} Licencia
+Texto, diagramas y diseño: [CC BY-NC-ND 4.0](https://creativecommons.org/licenses/by-nc-nd/4.0/deed.es) © Antonio Chanes Espigares. Además, los programas de ejemplo del libro pueden copiarse, modificarse y compartirse libremente para aprender o enseñar.
+:::

@@ -1,0 +1,8 @@
+$ rustc --edition 2024 programa.rs
+$ ./programa
+3 3.5
+(código de salida 0)
+$ python3 -c "print(7 / 2, 7 / 2.0)"
+3.5 3.5
+$ printf '#include <stdio.h>\nint main(void) { printf("%%d %%g\\n", 7 / 2, 7 / 2.0); }\n' > c.c && cc c.c -o c && ./c
+3 3.5

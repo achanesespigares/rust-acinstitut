@@ -1,0 +1,10 @@
+$ rustc --edition 2024 programa.rs
+error: 2 positional arguments in format string, but there is 1 argument
+ --> programa.rs:2:15
+  |
+2 |     println!("{} {}", 2);
+  |               ^^ ^^   -
+
+error: aborting due to 1 previous error
+
+(no compila)

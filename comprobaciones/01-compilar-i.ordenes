@@ -1,0 +1,4 @@
+cargo new -q --vcs none hola 2>/dev/null; find hola -type f | sort; cat hola/Cargo.toml hola/src/main.rs
+cd hola && cargo run 2>&1 | sed -E "s/in [0-9.]+s/in …/"; cargo run 2>&1 | grep -c Compiling
+cd hola && cargo check 2>&1 | sed -E "s/in [0-9.]+s/in …/"
+cd hola && cargo build --release 2>/dev/null; test $(stat -c %s target/release/hola) -gt 400000 && test $(stat -c %s target/release/hola) -lt 480000 && echo "entre 400 y 480 kB"

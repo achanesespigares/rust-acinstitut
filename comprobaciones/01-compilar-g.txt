@@ -1,0 +1,7 @@
+$ rustc --edition 2024 programa.rs
+$ ./programa
+Algo ha ido mal
+(código de salida 3)
+$ ./programa; echo $?
+Algo ha ido mal
+3

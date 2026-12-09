@@ -1,0 +1,480 @@
+"""rastro_gdb.py · se ejecuta DENTRO de gdb y traza un programa de Rust.
+
+Después de cada línea del programa guarda:
+  - la línea que se va a ejecutar,
+  - la pila: un marco por cada llamada, con sus variables (tipo, tamaño, dirección, bytes y valor),
+  - el montón: los bloques que ha pedido el programa, y si ya se han liberado,
+  - lo que ha escrito el programa hasta ese momento.
+
+Lo lee todo de la memoria del programa de verdad: no calcula nada. Los tipos (&str, &mut i32,
+Box<u8>…) los da el compilador (trazar.py los saca del MIR), porque gdb no distingue una
+referencia de un puntero cualquiera.
+
+Variables de entorno: RASTRO_FUENTE (el .rs, con su ruta), RASTRO_JSON (dónde guardar la traza),
+RASTRO_SALIDA (lo que escribe el programa), RASTRO_ENTRADA (opcional), RASTRO_TIPOS (los tipos, en
+JSON) y RASTRO_MAX (pasos como mucho).
+"""
+import json
+import math
+import os
+import re
+import struct
+
+import gdb
+
+FUENTE = os.path.realpath(os.environ["RASTRO_FUENTE"])
+SALIDA = os.environ["RASTRO_SALIDA"]
+ENTRADA = os.environ.get("RASTRO_ENTRADA")
+MAX = int(os.environ.get("RASTRO_MAX", "2000"))
+MIR = json.load(open(os.environ["RASTRO_TIPOS"]))
+TIPOS = MIR["tipos"]                                     # "nombre:línea" → tipo
+MUEVE = MIR["mueve"]                                     # qué variable pierde su valor, en qué línea, y adónde va
+REVIVE = MIR["revive"]                                   # en qué línea recibe otro valor
+LINEAS = open(FUENTE, encoding="utf-8").read().split("\n")
+CAJA = "programa"                                         # el nombre del crate
+
+for orden in ("set pagination off", "set confirm off", "set width 0", "set print pretty off",
+              "set disable-randomization on", "set debuginfod enabled off",
+              "set debug-file-directory /nonexistent/mirar-y-ver-rust", "unset environment"):
+    gdb.execute(orden)
+
+
+def es_del_programa(sal):
+    return sal.symtab is not None and sal.symtab.fullname() == FUENTE
+
+
+def registro(nombre):
+    return int(gdb.selected_frame().read_register(nombre)) & (2**64 - 1)
+
+
+# ── el montón ───────────────────────────────────────────────────────────────────────────────────────
+monton, eventos, cuenta = {}, [], [0]
+CLASES = {1: "pide", 2: "pide", 3: "crece", 4: "libera"}
+
+
+def de_quien():
+    """¿Lo pide el programa, o la biblioteca por su cuenta (por ejemplo, el búfer de println!)?"""
+    f, n = gdb.newest_frame(), 0
+    while f is not None and n < 60:
+        if es_del_programa(f.find_sal()):
+            return True
+        nombre = f.name() or ""
+        if re.match(r"<?(std::|&?std::)", nombre) and "collections" not in nombre:
+            return False
+        f, n = f.older(), n + 1
+    return False
+
+
+class Vigia(gdb.Breakpoint):
+    def stop(self):
+        tipo, p, tam, antes = (registro(r) for r in ("rdi", "rsi", "rdx", "rcx"))
+        tipo &= 0xFFFFFFFF
+        cuenta[0] += 1
+        suyo = de_quien()
+        if tipo in (1, 2):
+            monton[p] = {"tam": tam, "vivo": True, "orden": cuenta[0], "suyo": suyo}
+        elif tipo == 3:
+            viejo = monton.get(antes, {"suyo": suyo})
+            suyo = suyo or viejo["suyo"]
+            if p != antes:
+                if antes in monton:
+                    monton[antes] = dict(viejo, vivo=False)
+                monton[p] = {"tam": tam, "vivo": True, "orden": cuenta[0], "suyo": suyo}
+            else:
+                monton[p] = dict({"orden": cuenta[0]}, **dict(viejo, tam=tam, vivo=True, suyo=suyo))
+        elif p in monton:
+            suyo = monton[p]["suyo"]
+            monton[p]["vivo"] = False
+        else:
+            return False
+        if suyo:
+            eventos.append({"tipo": CLASES[tipo], "dir": p, "tam": tam, "antes": antes if tipo == 3 else None})
+        return False
+
+
+panico = []
+
+
+class Panico(gdb.Breakpoint):
+    """Cuando el programa entra en pánico: se apunta la línea del programa y se sigue."""
+    def stop(self):
+        f = gdb.newest_frame()
+        while f is not None and not es_del_programa(f.find_sal()):
+            f = f.older()
+        if f is not None and not panico:
+            panico.append(f.find_sal().line)
+        return True
+
+
+# ── los valores ─────────────────────────────────────────────────────────────────────────────────────
+def lee(direccion, n):
+    return gdb.selected_inferior().read_memory(direccion, n).tobytes() if n else b""
+
+
+def limpio(t):
+    """El tipo como se escribe en un programa: sin rutas ni asignadores."""
+    t = re.sub(r",\s*(alloc::alloc::|std::alloc::)?Global", "", str(t))
+    t = re.sub(r"\b(?:[A-Za-z_]\w*::)+(?=[A-Za-z_])", "", t)
+    return re.sub(r"&'\w+ ", "&", t)
+
+
+def corto(x, tam):
+    if not math.isfinite(x):
+        return {"inf": "inf", "-inf": "-inf"}.get(repr(x), "NaN")
+    f = "<f" if tam == 4 else "<d"
+    if tam == 8:
+        return repr(x)
+    for c in range(1, 18):
+        t = f"{x:.{c}g}"
+        if struct.pack(f, float(t)) == struct.pack(f, x):
+            return repr(float(t))
+    return repr(x)
+
+
+def numero(v):
+    """Un puntero o un número envueltos en uno o varios structs (NonNull, Unique, UsizeNoHighBit…)."""
+    while v.type.strip_typedefs().code == gdb.TYPE_CODE_STRUCT:
+        v = v[v.type.strip_typedefs().fields()[0]]
+    return int(v)
+
+
+def vec_de(v):
+    """(puntero, capacidad, longitud) de un Vec."""
+    dentro = v["buf"]["inner"]
+    return numero(dentro["ptr"]), numero(dentro["cap"]), int(v["len"])
+
+
+def valor(v, tipo=None, hondo=0):
+    t = v.type.strip_typedefs()
+    nombre = str(t)
+    d = {"tipo": tipo or limpio(nombre), "tam": t.sizeof, "dir": int(v.address) if v.address is not None else None}
+    if d["dir"] is not None and t.sizeof:
+        d["bytes"] = lee(d["dir"], t.sizeof).hex()
+    c = t.code
+    if nombre == "alloc::string::String":
+        p, cap, n = vec_de(v["vec"])
+        d.update(clase="string", ptr=p, len=n, cap=cap, texto=lee(p, min(n, 400)).decode("utf-8", "replace"))
+    elif nombre.startswith("alloc::vec::Vec<"):
+        dentro = t.template_argument(0)
+        p, cap, n = vec_de(v)
+        d.update(clase="vec", ptr=p, len=n, cap=cap)
+        pp = gdb.Value(p).cast(dentro.pointer())
+        d["elementos"] = [valor((pp + i).dereference(), hondo=hondo + 1) for i in range(min(n, 32))]
+    elif c == gdb.TYPE_CODE_STRUCT and [f.name for f in t.fields()] == ["data_ptr", "length"]:
+        p, n = int(v["data_ptr"]), int(v["length"])
+        d.update(clase="trozo", ptr=p, len=n)
+        if "str" in nombre:
+            d["texto"] = lee(p, min(n, 400)).decode("utf-8", "replace")
+        else:
+            d["elementos"] = [valor((v["data_ptr"] + i).dereference(), hondo=hondo + 1) for i in range(min(n, 32))]
+    elif c == gdb.TYPE_CODE_PTR:
+        destino = t.target().strip_typedefs()
+        d.update(clase="caja" if (tipo or "").startswith("Box<") else "ref", ptr=int(v), tam_destino=destino.sizeof)
+        if hondo < 4 and destino.sizeof and destino.code != gdb.TYPE_CODE_VOID:
+            try:
+                w = v.dereference()
+                if d["clase"] == "caja":
+                    d["dentro"] = valor(w, hondo=hondo + 1)
+            except gdb.MemoryError:
+                pass
+    elif c == gdb.TYPE_CODE_ARRAY:
+        n = t.range()[1] + 1
+        d.update(clase="array", elementos=[valor(v[i], hondo=hondo + 1) for i in range(min(n, 32))])
+    elif c == gdb.TYPE_CODE_FLT:
+        x = struct.unpack("<f" if t.sizeof == 4 else "<d", bytes.fromhex(d["bytes"]))[0]
+        d.update(clase="real", valor=corto(x, t.sizeof))
+    elif c == gdb.TYPE_CODE_BOOL:
+        d.update(clase="bool", valor="true" if int(v) else "false")
+    elif c == gdb.TYPE_CODE_CHAR or nombre == "char":
+        d.update(clase="char", valor=chr(int(v)))
+    elif c == gdb.TYPE_CODE_INT:
+        d.update(clase="entero", valor=str(int(v)))
+    elif c == gdb.TYPE_CODE_STRUCT and nombre.startswith("("):
+        d["clase"] = "tupla"
+        d["campos"] = [dict(valor(v[f.name], hondo=hondo + 1), nombre=f.name[2:], desp=f.bitpos // 8) for f in t.fields()]
+    elif c == gdb.TYPE_CODE_STRUCT and re.match(rf"{CAJA}::\w+$", nombre) and all(f.name for f in t.fields()) and not any(f.is_base_class for f in t.fields()):
+        d["clase"] = "struct"
+        d["campos"] = [dict(valor(v[f.name], hondo=hondo + 1), nombre=f.name.removeprefix("__"), desp=f.bitpos // 8) for f in t.fields()]
+    else:
+        d["clase"], d["valor"] = "otro", limpio(str(v))
+    return d
+
+
+def nombre_funcion(f):
+    n = (f.name() or "?").removeprefix(CAJA + "::")
+    m = re.match(r"(.*)::\{closure#(\d+)\}$", n)
+    return f"closure de {m.group(1)}" if m else limpio(n)
+
+
+movidas = {}      # (marco, función) → {"nombre:línea": adónde fue su valor}
+
+
+def al_ejecutar(linea, marco):
+    """Se ha ejecutado esta línea en este marco: lo que se mueve y lo que recibe otro valor en ella."""
+    m = movidas.setdefault(marco, {})
+    for x in MUEVE:
+        if x["linea"] == linea:
+            m[f"{x['nombre']}:{x['declarada']}"] = dict(x["a"], linea=linea)
+    for x in REVIVE:
+        if x["linea"] == linea:
+            m.pop(f"{x['nombre']}:{x['declarada']}", None)
+
+
+def marcos():
+    out, f = [], gdb.newest_frame()
+    while f is not None:
+        sal = f.find_sal()
+        if not es_del_programa(sal):
+            f = f.older()
+            continue
+        variables, vistos = [], set()
+        try:
+            bloque = f.block()
+        except RuntimeError:
+            f = f.older()
+            continue
+        while bloque is not None:
+            for s in bloque:
+                # solo lo que escribe el programa: lo que hay dentro de println! y otras macros no
+                if not (s.is_variable or s.is_argument) or s.symtab.fullname() != FUENTE or s.name in ("args", "iter"):
+                    continue
+                clave = f"{s.name}:{s.line}"
+                ida = movidas.get((int(f.read_register("rsp")), nombre_funcion(f)), {}).get(clave)
+                try:
+                    v = s.value(f)
+                    if ida is not None:    # sus bytes siguen ahí, pero ya no es suyo lo que señalan
+                        var = {"tipo": TIPOS.get(clave) or limpio(v.type), "tam": v.type.sizeof, "dir": int(v.address),
+                               "bytes": lee(int(v.address), v.type.sizeof).hex(), "clase": "movida", "movida": ida}
+                    else:
+                        var = valor(v, TIPOS.get(clave))
+                except (gdb.error, gdb.MemoryError):
+                    continue
+                var.update(nombre=s.name, linea=s.line, argumento=s.is_argument)
+                if s.name in vistos:
+                    var["tapada"] = True      # otra variable con el mismo nombre, más nueva, la tapa
+                vistos.add(s.name)
+                variables.append(var)
+            if bloque.function is not None:
+                break
+            bloque = bloque.superblock
+        variables.sort(key=lambda x: (not x["argumento"], x["linea"]))
+        out.append({"funcion": nombre_funcion(f), "linea": sal.line, "variables": variables, "marco": int(f.read_register("rsp"))})
+        f = f.older()
+    vivos = {(m["marco"], m["funcion"]) for m in out}
+    for k in [k for k in movidas if k not in vivos]:
+        del movidas[k]
+    return out
+
+
+def bloques(pila):
+    """Los bloques del montón que son del programa, con lo que hay dentro según quien los señala."""
+    que = {}
+
+    def busca(v):
+        p = v.get("ptr")
+        if p in monton and v["clase"] in ("string", "vec", "caja"):
+            que.setdefault(p, v)
+        for x in v.get("elementos", []) + v.get("campos", []) + ([v["dentro"]] if "dentro" in v else []):
+            busca(x)
+
+    for m in pila:
+        for v in m["variables"]:
+            busca(v)
+    out = []
+    for d, b in sorted(monton.items(), key=lambda x: x[1]["orden"]):
+        if not b["suyo"] and d not in que:
+            continue
+        x = {"dir": d, "tam": b["tam"], "vivo": b["vivo"]}
+        if b["vivo"]:
+            x["bytes"] = lee(d, min(b["tam"], 96)).hex()
+            q = que.get(d)
+            if q and q["clase"] == "string":
+                x["texto"], x["len"] = q["texto"], q["len"]
+            elif q and q["clase"] == "vec":
+                x["elementos"], x["len"] = q["elementos"], q["len"]
+            elif q and q["clase"] == "caja" and "dentro" in q:
+                x["elementos"], x["len"] = [q["dentro"]], 1
+        out.append(x)
+    return out
+
+
+# ── el recorrido ────────────────────────────────────────────────────────────────────────────────────
+gdb.execute(f"break {CAJA}::main", to_string=True)
+Vigia("rastro_evento", internal=True)
+Panico("std::panicking::panic_with_hook" if gdb.lookup_static_symbol("std::panicking::panic_with_hook") else "__rustc::rust_begin_unwind", internal=True)
+redir = f" < {ENTRADA}" if ENTRADA else " < /dev/null"
+gdb.execute(f"run{redir} > {SALIDA} 2>&1", to_string=True)
+eventos.clear()
+
+
+def vivo():
+    return gdb.selected_inferior().pid != 0
+
+
+# las filas (dirección, línea) del archivo del programa
+FILAS = [(l.pc, l.line) for l in gdb.selected_frame().find_sal().symtab.linetable() if l.line]
+
+
+def funciones():
+    """Las funciones que escribe el programa (todas menos main): dónde empieza su primera línea."""
+    tabla = gdb.selected_frame().find_sal().symtab
+    pcs = sorted({l.pc for l in tabla.linetable()})
+    out = {}
+    for bloque in (tabla.global_block(), tabla.static_block()):
+        for s in bloque:
+            if s.is_function and s.symtab.fullname() == FUENTE and s.name != f"{CAJA}::main" and not LINEAS[s.line - 1].strip().startswith("#["):
+                ini = int(s.value().address)
+                fin = gdb.block_for_pc(ini).end
+                dentro = [p for p in pcs if ini < p < fin]
+                out[dentro[0] if dentro else ini] = s.name
+    return out
+
+
+def de_la_funcion(pc):
+    """El bloque de la función que contiene esa dirección."""
+    b = gdb.block_for_pc(pc)
+    while b.function is None or b.function.symtab.fullname() != FUENTE:
+        b = b.superblock
+    return b
+
+
+def ultima_linea(f):
+    """La línea de la llave de cierre de la función: la más alta de las suyas."""
+    b = de_la_funcion(f.pc())
+    return max((n for pc, n in FILAS if b.start <= pc < b.end), default=0)
+
+
+def saltos_a_la_llave(pc):
+    """Las direcciones de la línea de cierre a las que se llega de un salto, sin pasar por el
+    principio de la línea: gdb no para en ellas, y hay que decirle que pare."""
+    b = de_la_funcion(pc)
+    filas = [(d, n) for d, n in FILAS if b.start <= d < b.end]
+    if not filas:
+        return []
+    cierre, inicios = max(n for _, n in filas), {d for d, _ in filas}
+    texto = gdb.execute(f"disassemble {b.start},{b.end}", to_string=True)
+    destinos = {int(x, 16) for x in re.findall(r"\bj\w+\s+0x([0-9a-f]+)", texto)}
+    return [d for d in destinos if b.start <= d < b.end and d not in inicios and gdb.find_pc_line(d).line == cierre]
+
+
+for pc in funciones():
+    gdb.Breakpoint(f"*{pc}", internal=True)
+for pc in list(funciones()) + [gdb.selected_frame().pc()]:
+    for d in saltos_a_la_llave(pc):
+        gdb.Breakpoint(f"*{d}", internal=True)
+
+senales = []
+gdb.events.stop.connect(lambda e: senales.append(e.stop_signal) if isinstance(e, gdb.SignalEvent) else None)
+pasos, escrito, vuelta = [], "", None
+
+
+def lo_escrito():
+    with open(SALIDA, "rb") as s:
+        return s.read().decode("utf-8", "replace")
+
+
+def sitio(f):
+    return (f.find_sal().line, f.name(), int(f.read_register("rsp")))
+
+
+while len(pasos) < MAX and vivo() and not panico and not senales:
+    f = gdb.selected_frame()
+    sal = f.find_sal()
+    if pasos:
+        ultimo = pasos[-1]
+        al_ejecutar(ultimo["linea"], (ultimo["pila"][0]["marco"], ultimo["pila"][0]["funcion"]))
+    pila = marcos()
+    # en la llave de cierre, gdb ya no ve algunas variables, pero siguen ahí: se liberan justo ahora
+    if pasos and pila and sal.line == ultima_linea(f) and (pasos[-1]["pila"][0]["marco"], pasos[-1]["pila"][0]["funcion"]) == (pila[0]["marco"], pila[0]["funcion"]):
+        estan = {(v["nombre"], v["linea"]) for v in pila[0]["variables"]}
+        pila[0]["variables"] += [v for v in pasos[-1]["pila"][0]["variables"] if (v["nombre"], v["linea"]) not in estan]
+        pila[0]["variables"].sort(key=lambda x: (not x["argumento"], x["linea"]))
+    ahora = lo_escrito()
+    paso = {"linea": sal.line, "pila": pila, "monton": bloques(pila), "escribe": ahora[len(escrito):], "eventos": eventos[:]}
+    if vuelta:
+        paso["vuelve"], vuelta = vuelta, None
+    pasos.append(paso)
+    escrito = ahora
+    eventos.clear()
+    aqui = sitio(f)
+    if os.environ.get("RASTRO_VER"):
+        print("rastro:", aqui, hex(f.pc()))
+    try:
+        if nombre_funcion(f) != "main" and sal.line == ultima_linea(f):
+            vuelta = {"funcion": nombre_funcion(f)}
+            tipo = f.function().type.target()
+            gdb.execute("finish", to_string=True)
+            if vivo() and not panico and str(tipo) != "()" and tipo.sizeof:
+                try:
+                    vuelta["valor"] = valor(gdb.history(0))
+                except (gdb.error, gdb.MemoryError, KeyError):
+                    pass
+        else:
+            gdb.execute("next", to_string=True)
+        # hasta la siguiente línea del programa: lo que queda de esta, o lo que hay fuera, se termina
+        for _ in range(400):
+            if not vivo() or panico or senales:
+                break
+            g = gdb.selected_frame()
+            s2 = g.find_sal()
+            if not es_del_programa(s2):
+                h = g.older()
+                while h is not None and not es_del_programa(h.find_sal()):
+                    h = h.older()
+                gdb.execute("finish" if h is not None else "continue", to_string=True)
+            elif vuelta and g.pc() != s2.pc or sitio(g) == aqui:
+                gdb.execute("next", to_string=True)
+            else:
+                break
+    except gdb.error as e:
+        print("rastro: se para:", e)
+        break
+
+fin = {"linea": pasos[-1]["linea"], "eventos": eventos[:]}
+if panico:
+    fin["panico"] = panico[0]
+if senales:
+    fin["senal"] = senales[0]
+codigo = None
+if vivo() and not senales:
+    gdb.execute("delete", to_string=True)
+    try:
+        gdb.execute("continue", to_string=True)
+    except gdb.error:
+        pass
+try:
+    codigo = int(gdb.parse_and_eval("$_exitcode"))
+except (gdb.error, TypeError):
+    pass
+
+# una llave de cierre en la que no pasa nada (ni se libera ni se escribe) no es un paso que enseñe algo
+
+def mismo(a, b):
+    return len(a["pila"]) == len(b["pila"]) and a["pila"][0]["marco"] == b["pila"][0]["marco"] and a["pila"][0]["funcion"] == b["pila"][0]["funcion"]
+
+
+# el compilador atribuye a veces a la llave de cierre unas instrucciones que son de la línea de antes:
+# si después de «cerrar» main el programa sigue en ella, ese paso no existe
+for i in range(len(pasos) - 2, 0, -1):
+    p, sig = pasos[i], pasos[i + 1]
+    falso = p["pila"][0]["funcion"] == "main" and mismo(p, sig) and p["linea"] == max(x["linea"] for x in pasos) and LINEAS[p["linea"] - 1].strip() == "}"
+    if falso:
+        sig["eventos"], sig["escribe"] = p["eventos"] + sig["eventos"], p["escribe"] + sig["escribe"]
+        if sig["linea"] == pasos[i - 1]["linea"] and mismo(sig, pasos[i - 1]) and "vuelve" not in sig:
+            # y la línea de antes no se ejecuta dos veces
+            despues = pasos[i + 2] if i + 2 < len(pasos) else None
+            if despues:
+                despues["eventos"], despues["escribe"] = sig["eventos"] + despues["eventos"], sig["escribe"] + despues["escribe"]
+                del pasos[i + 1]
+        del pasos[i]
+utiles = []
+for i, p in enumerate(pasos):
+    sig = pasos[i + 1] if i + 1 < len(pasos) else None
+    llave = re.fullmatch(r"[})\];,]+", LINEAS[p["linea"] - 1].strip() or "x")
+    if llave and sig and not p.get("vuelve") and not sig["eventos"] and not sig["escribe"] and not sig.get("vuelve") and len(sig["pila"]) == len(p["pila"]):
+        sig["eventos"], sig["escribe"] = p["eventos"] + sig["eventos"], p["escribe"] + sig["escribe"]
+        continue
+    utiles.append(p)
+
+with open(os.environ["RASTRO_JSON"], "w", encoding="utf-8") as j:
+    json.dump({"pasos": utiles, "fin": fin, "salida": lo_escrito(), "codigo_salida": codigo, "cortado": len(pasos) >= MAX}, j, ensure_ascii=False)

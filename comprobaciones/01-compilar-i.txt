@@ -1,0 +1,27 @@
+$ rustc --edition 2024 programa.rs
+$ ./programa
+Hola, mundo
+(código de salida 0)
+$ cargo new -q --vcs none hola 2>/dev/null; find hola -type f | sort; cat hola/Cargo.toml hola/src/main.rs
+hola/Cargo.toml
+hola/src/main.rs
+[package]
+name = "hola"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+fn main() {
+    println!("Hello, world!");
+}
+$ cd hola && cargo run 2>&1 | sed -E "s/in [0-9.]+s/in …/"; cargo run 2>&1 | grep -c Compiling
+   Compiling hola v0.1.0 (/tmp/mirar-y-ver-rust/hola)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in …
+     Running `target/debug/hola`
+Hello, world!
+0
+$ cd hola && cargo check 2>&1 | sed -E "s/in [0-9.]+s/in …/"
+    Checking hola v0.1.0 (/tmp/mirar-y-ver-rust/hola)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in …
+$ cd hola && cargo build --release 2>/dev/null; test $(stat -c %s target/release/hola) -gt 400000 && test $(stat -c %s target/release/hola) -lt 480000 && echo "entre 400 y 480 kB"
+entre 400 y 480 kB

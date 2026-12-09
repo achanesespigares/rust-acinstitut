@@ -1,0 +1,19 @@
+$ rustc --edition 2024 programa.rs
+$ ./programa
+Hola, mundo
+(código de salida 0)
+$ RUSTC_BOOTSTRAP=1 rustc --edition 2024 -Zunpretty=expanded programa.rs | tail -1
+fn main() { { ::std::io::_print(format_args!("Hola, mundo\n")); }; }
+$ rustc --edition 2024 --emit mir programa.rs && grep -A 2 -E "^ +bb[01]:" programa.mir
+    bb0: {
+        _2 = Arguments::<'_>::from_str(const "Hola, mundo\n") -> [return: bb1, unwind continue];
+    }
+--
+    bb1: {
+        _1 = std::io::_print(move _2) -> [return: bb2, unwind continue];
+    }
+$ test $(stat -c %s programa) -gt 4000000 && test $(stat -c %s programa) -lt 5000000 && echo "entre 4 y 5 MB"
+entre 4 y 5 MB
+$ rustc --explain E0277 | head -2
+You tried to use a type which doesn't implement some trait in a place which
+expected that trait.

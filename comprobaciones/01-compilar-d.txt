@@ -1,0 +1,17 @@
+$ rustc --edition 2024 programa.rs
+error[E0423]: cannot find function `println` in this scope
+ --> programa.rs:2:5
+  |
+2 |     println("Hola, mundo");
+  |     ^^^^^^^ not found in this scope
+  |
+  = note: a macro named `println` exists in another namespace
+help: use `!` to invoke the macro
+  |
+2 |     println!("Hola, mundo");
+  |            +
+
+error: aborting due to 1 previous error
+
+For more information about this error, try `rustc --explain E0423`.
+(no compila)
