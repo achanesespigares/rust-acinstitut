@@ -1,0 +1,5 @@
+$ rustc --edition 2024 programa.rs
+$ ./programa
+6 por 7 son 42
+7 por 6 son 42
+(código de salida 0)

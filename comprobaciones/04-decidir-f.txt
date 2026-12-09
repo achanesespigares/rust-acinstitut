@@ -1,0 +1,17 @@
+$ rustc --edition 2024 programa.rs
+error[E0317]: `if` may be missing an `else` clause
+ --> programa.rs:3:18
+  |
+3 |     let premio = if nota >= 5 { "una bici" };
+  |                  ^^^^^^^^^^^^^^^----------^^
+  |                  |              |
+  |                  |              found here
+  |                  expected `&str`, found `()`
+  |
+  = note: `if` expressions without `else` evaluate to `()`
+  = help: consider adding an `else` block that evaluates to the expected type
+
+error: aborting due to 1 previous error
+
+For more information about this error, try `rustc --explain E0317`.
+(no compila)

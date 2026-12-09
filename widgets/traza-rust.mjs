@@ -142,6 +142,9 @@ const TRADUCE = [
   [/^first assignment to (`.*`)$/, "aquí recibe $1 su primer valor"],
   [/^cannot assign twice to immutable variable(?: `.*`)?$/, "no se le puede dar otro valor: esta variable no puede cambiar"],
   [/^literal out of range for (`.*`)$/, "ese número no cabe en un $1"],
+  [/^expected because of this$/, "por esto se sabe qué tipo toca"],
+  [/^expected `&str`, found integer$/, "se esperaba un texto, y hay un entero"],
+  [/^`if` and `else` have incompatible types$/, "las dos ramas no dan el mismo tipo"],
   [/^expected due to this value$/, "por este valor se sabe qué tipo toca"],
   [/^expected due to this$/, "por esto se sabe qué tipo toca"],
   [/^expected integer, found floating-point number$/, "se esperaba un entero, y hay un número con decimales"],
@@ -380,8 +383,10 @@ function dibuja(el, C, D) {
       return "la condición " + cod(m[1]) + (sigue ? " se cumple, y entra en su bloque" : " no se cumple: la flecha salta a " + va);
     if ((m = t.match(/^while (.*) \{$/)) && !/^let /.test(m[1])) return "la condición " + cod(m[1]) + (sigue ? " se cumple: una vuelta más" : " no se cumple: el bucle termina");
     if ((m = t.match(/^for (.*) in (.*) \{$/))) return sigue ? "el bucle toma el siguiente valor de " + cod(m[2]) : cod(m[2]) + " ya no da más valores: el bucle termina";
+    if (/^(?:let .*= )?(?:'\w+: )?loop \{$/.test(t)) return cod("loop") + " da otra vuelta";
     if (/^break\b/.test(t)) return cod("break") + " sale del bucle";
     if (/^continue\b/.test(t)) return cod("continue") + " se salta el resto de la vuelta";
+    if ((m = t.match(/^(.+?) => /)) && / => /.test(lineas[hasta - 1] || "")) return "el caso " + cod(m[1]) + " no encaja: se prueba el de " + va;
     if ((m = t.match(/^(?:let .*= )?match (.*) \{$/))) return cod("match") + " mira " + cod(m[1]) + " y elige el caso de " + va;
     return "";
   }

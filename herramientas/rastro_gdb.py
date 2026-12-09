@@ -468,6 +468,18 @@ for i in range(len(pasos) - 2, 0, -1):
                 despues["eventos"], despues["escribe"] = sig["eventos"] + despues["eventos"], sig["escribe"] + despues["escribe"]
                 del pasos[i + 1]
         del pasos[i]
+# el final de un «if» o un «match», y el principio de un «match», llevan a veces instrucciones que el
+# compilador apunta en su primera línea: parecen una vuelta atrás que no existe
+for i in range(len(pasos) - 2, 0, -1):
+    ant, p, sig = pasos[i - 1], pasos[i], pasos[i + 1]
+    if not (mismo(ant, p) and mismo(p, sig)) or p.get("vuelve") or sig.get("vuelve") or sig["eventos"] or sig["escribe"]:
+        continue
+    cabecera = re.match(r"(let .*= |\} else )?(if|match)\b.*\{$", LINEAS[p["linea"] - 1].strip())
+    sobra = cabecera and ant["linea"] > p["linea"] and sig["linea"] > ant["linea"]
+    antes = re.match(r"(let .*= )?match\b.*\{$", LINEAS[sig["linea"] - 1].strip()) and p["linea"] == sig["linea"] + 1
+    if sobra or antes:
+        sig["eventos"], sig["escribe"] = p["eventos"] + sig["eventos"], p["escribe"] + sig["escribe"]
+        del pasos[i]
 utiles = []
 for i, p in enumerate(pasos):
     sig = pasos[i + 1] if i + 1 < len(pasos) else None
