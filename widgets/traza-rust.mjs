@@ -62,6 +62,7 @@ pre.tc-term .lee{ color:#F2D38A; }
 .tc-var .exacto{ flex-basis:100%; color:var(--oscuro); }
 .tc-var .bytes span{ display:inline-block; padding:0 2px; border:1px solid var(--fila); border-radius:2px; margin-right:2px; background:#fff; }
 .tc-var .bytes span.tz{ background:#F0D9DD; border-color:var(--acento); }
+.tc .bytes span.nada{ border-style:dashed !important; color:var(--filete); }
 .tc-el.tz{ background:#F7ECEE; }
 .tc-elems{ display:flex; flex-direction:column; gap:1px; margin-top:4px; border-left:2px solid var(--fila); padding-left:8px; }
 .tc-el{ display:flex; flex-wrap:wrap; gap:0 10px; align-items:baseline; font:400 12.5px/1.5 var(--mono); }
@@ -228,7 +229,7 @@ function texto(v) {
 const pares = b => (b || "").match(/../g) || [];
 function bytesHtml(b, max = 16, en = null) {
   const p = pares(b);
-  return p.slice(0, max).map((x, i) => "<span" + (en && en(i) ? ' class="tz"' : "") + ">" + x + "</span>").join("") + (p.length > max ? "…" : "");
+  return p.slice(0, max).map((x, i) => "<span" + (en && en(i) ? ' class="tz"' : x === "··" ? ' class="nada"' : "") + ">" + x + "</span>").join("") + (p.length > max ? "…" : "");
 }
 
 function render({ model, el }) {
@@ -490,7 +491,7 @@ function dibuja(el, C, D) {
     if (v.clase === "caja") return cod(texto(v)) + ", guardado en el " + cod(bloqueDe(v.ptr, paso)) + " del montón; " + cod(v.nombre) + " es su dueña";
     if (v.clase === "ref") { const d = destino(v.ptr, paso, !/^&(mut )?\[/.test(v.tipo)); return "un préstamo" + (d ? " de " + cod(d.nombre) : "") + (/^&mut /.test(v.tipo) ? ", para cambiarlo" : ", para mirarlo"); }
     if (v.clase === "trozo") { const d = destino(v.ptr, paso), u = v.texto !== undefined ? " byte" : " elemento"; return "un préstamo de " + v.len + u + (v.len === 1 ? "" : "s") + " " + (d ? (d.monton ? "del " + cod(d.nombre) + " del montón" : "de " + cod(d.nombre)) : "del texto del propio programa") + ": " + cod(texto(v)); }
-    if (simple(v) && v.bytes && v.tam <= 8) return cod(texto(v)) + (v.tam === 1 ? ": su byte es " : ": sus " + v.tam + " bytes son ") + cod(pares(v.bytes).join(" "));
+    if (simple(v) && v.bytes && v.tam <= 8 && !v.bytes.includes("·")) return cod(texto(v)) + (v.tam === 1 ? ": su byte es " : ": sus " + v.tam + " bytes son ") + cod(pares(v.bytes).join(" "));
     if (v.clase === "struct") return cod(texto(v)) + ". En la pila ocupa " + v.tam + " bytes, los de todos sus campos";
     if (v.clase === "enum" && v.campos.length) {
       const d = v.campos.find(x => x.ptr && ["string", "vec", "caja"].includes(x.clase) && destino(x.ptr, paso));

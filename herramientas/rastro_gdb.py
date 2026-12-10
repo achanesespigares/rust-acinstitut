@@ -218,7 +218,20 @@ def valor(v, tipo=None, hondo=0):
     else:
         # «Option<u8>::Some(3)» se lee mejor como se escribe: Some(3)
         d["clase"], d["valor"] = "otro", re.sub(r"\b(?:Option|Result)<.*?>::(?=None|Some|Ok|Err)", "", limpio(str(v)))
+    # los bytes que una variante no usa son basura, distinta en cada ordenador: se guardan como «··»
+    if d["clase"] == "enum" and c == gdb.TYPE_CODE_STRUCT and d.get("bytes"):
+        usados = [(x["desp"], x["bytes"]) for x in d["campos"] + ([d["etiqueta"]] if "etiqueta" in d else []) if x.get("bytes")]
+        d["bytes"] = encaja("··" * t.sizeof, usados)
+    elif d["clase"] in ("array", "tupla", "struct") and d.get("bytes"):
+        d["bytes"] = encaja(d["bytes"], [(x["dir"] - d["dir"], x["bytes"]) for x in d.get("elementos", []) + d.get("campos", []) if x.get("bytes")])
     return d
+
+
+def encaja(bytes_, partes):
+    """Los bytes de un dato, con los de sus partes puestos en su sitio."""
+    for desp, b in partes:
+        bytes_ = bytes_[:2 * desp] + b + bytes_[2 * desp + len(b):]
+    return bytes_
 
 
 def nombre_funcion(f):
@@ -285,6 +298,10 @@ def marcos():
                     if ida is not None:    # sus bytes siguen ahí, pero ya no es suyo lo que señalan
                         var = {"tipo": TIPOS.get(clave) or limpio(v.type), "tam": v.type.sizeof, "dir": int(v.address),
                                "bytes": lee(int(v.address), v.type.sizeof).hex(), "clase": "movida", "movida": ida}
+                        try:
+                            var["bytes"] = valor(v, TIPOS.get(clave)).get("bytes", var["bytes"])
+                        except (gdb.error, gdb.MemoryError):
+                            pass
                     else:
                         var = valor(v, TIPOS.get(clave))
                         # los campos que se han movido por su cuenta
@@ -337,6 +354,7 @@ def bloques(pila):
                 x["texto"], x["len"] = q["texto"], q["len"]
             elif q and q["clase"] == "vec":
                 x["elementos"], x["len"] = q["elementos"], q["len"]
+                x["bytes"] = encaja(x["bytes"], [(e["dir"] - d, e["bytes"]) for e in q["elementos"] if e.get("bytes") and e["dir"] + e["tam"] <= d + 96])
             elif q and q["clase"] == "caja" and "dentro" in q:
                 x["elementos"], x["len"] = [q["dentro"]], 1
         out.append(x)
