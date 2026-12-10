@@ -126,6 +126,8 @@ Ninguna de más: tiene **una de menos**. Búscale el closure, el `take_while` o 
 
 ¿Y por qué ha ganado? Porque la bonita **dice lo que quiere**, recorrer la lista, y el cocinero elige cómo. La escrita a mano le da los pasos hechos, con un índice que hay que ir llevando.
 
+Eso sí: ganar por una instrucción no quiere decir llegar antes. En el capítulo 25 las cronometramos, y ya verás.
+
 A esto se le llama **abstracción sin coste** (*zero-cost abstraction*). Lo que no quiere decir que todo sea gratis: quiere decir que, a mano, no lo harías mejor.
 
 ### 4 · Cuentas que se hacen de noche

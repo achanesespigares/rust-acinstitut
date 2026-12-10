@@ -29,7 +29,7 @@ jobs:
           rustup toolchain install nightly-2026-12-10 --profile minimal -c miri -c rust-src
           cargo +nightly-2026-12-10 miri setup
           sudo apt-get update -qq
-          sudo apt-get install -y -qq --no-install-recommends gdb
+          sudo apt-get install -y -qq --no-install-recommends gdb valgrind
           rustc +1.100.1 --version
           gdb --version | head -1
           cc --version | head -1

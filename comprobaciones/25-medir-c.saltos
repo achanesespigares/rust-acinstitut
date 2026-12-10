@@ -1,0 +1,22 @@
+use std::hint::black_box;
+use std::time::Instant;
+
+fn main() {
+    let n = 1_000_000;
+    let lista: Vec<u64> = (0..n as u64).collect();
+    let enorden: Vec<usize> = (0..n).collect();
+    let mut barajado = enorden.clone();
+    let mut x = 12345u64;
+    for i in (1..barajado.len()).rev() {
+        x = x.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
+        barajado.swap(i, (x >> 33) as usize % (i + 1));
+    }
+    let orden = if std::env::args().nth(1).as_deref() == Some("saltos") { &barajado } else { &enorden };
+    let t = Instant::now();
+    let mut s = 0;
+    for _ in 0..10 {
+        s += orden.iter().map(|&i| black_box(&lista)[i]).sum::<u64>();
+    }
+    eprintln!("{:?}", t.elapsed());
+    println!("{s}");
+}

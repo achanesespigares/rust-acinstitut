@@ -1,0 +1,12 @@
+$ rustc --edition 2024 programa.rs
+$ ./programa
+19999999
+~ sin -O: 63.661064ms
+(código de salida 0)
+$ rustc --edition 2024 -O programa.rs -o rapido && ./rapido
+19999999
+~ con -O: 11.264949ms
+~ resultado tirado: 57ns
+el tirado tarda menos de un microsegundo: true
+~ con black_box: 11.112657ms
+con black_box tarda más de un milisegundo: true

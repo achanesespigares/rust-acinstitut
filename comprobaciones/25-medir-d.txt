@@ -1,0 +1,11 @@
+$ rustc --edition 2024 programa.rs
+$ ./programa
+en .ordenes
+(código de salida 0)
+$ cargo new -q --vcs none --lib calc 2>/dev/null; cd calc && cargo add -q pyo3@=0.30.1 2>/dev/null && printf '\n[lib]\ncrate-type = ["cdylib"]\n' >> Cargo.toml && printf 'use pyo3::prelude::*;\n\n#[pymodule]\nmod calc {\n    use pyo3::prelude::*;\n\n    #[pyfunction]\n    fn suma(notas: Vec<i32>) -> i32 {\n        notas.iter().sum()\n    }\n\n    #[pyfunction]\n    fn divide(a: i32, b: i32) -> i32 {\n        a / b\n    }\n\n    #[pyfunction]\n    fn cuadrados(hasta: u64) -> u64 {\n        (0..hasta).map(|n| n * n %% 7).sum()\n    }\n}\n' > src/lib.rs && cargo build -q --release 2>&1 | grep -E '^(warning|error)'; cp target/release/libcalc.so ../calc.so
+$ printf '#[unsafe(no_mangle)]\npub extern "C" fn doble(n: i32) -> i32 {\n    n * 2\n}\n' > doble.rs; rustc --edition 2024 -O --crate-type cdylib doble.rs; RUST_BACKTRACE=0 python3 25-medir-d.py 2>&1 | grep -vE '^( +[0-9]+:|stack backtrace|note:|thread|  +at)'
+los cuadrados dan lo mismo: True
+~ cuadrados: python 0.617 s, rust 0.0108 s, 57 veces
+~ doble: python 0.0452 s, cruzando 0.1994 s, 4.4 veces
+Rust, más de veinte veces más rápido: True
+cruzar la frontera, más lento que quedarse en Python: True

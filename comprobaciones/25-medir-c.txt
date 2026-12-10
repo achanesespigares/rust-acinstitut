@@ -1,0 +1,16 @@
+$ rustc --edition 2024 programa.rs
+$ ./programa
+1000
+(código de salida 0)
+$ python3 25-medir-c.py
+~ con la burbuja: 20,581,220 instrucciones; ordena 19,019,519, lee 379,566, mediana 7
+ordena se lleva más del 90 %: True | lee, menos del 2 %: True
+~ sin callgrind 4 ms, con callgrind 482 ms
+con sort_unstable, la mediana: 1000
+~ con sort_unstable: 1,759,160 instrucciones
+con sort_unstable, menos de la décima parte: True
+~ la suma: 115,299,407 y 115,299,407 instrucciones
+dos veces, el mismo número: True
+~ en orden 132,434,246 instrucciones, a saltos 132,434,257
+casi las mismas (menos de una por cada millón de diferencia): True
+~ tiempo de las sumas: en orden 9.809346ms, a saltos 25.149435ms

@@ -1,0 +1,14 @@
+$ rustc --edition 2024 programa.rs
+$ ./programa
+ejercicio 2: suma 346, media 38.4, mediana 12
+el bar: media 183636, mediana 2000
+ejercicio 5: lee 10 veces más rápida, 9.82 s; ordena, 1.72 s
+(código de salida 0)
+$ rustc --edition 2024 -O programa.rs -o rapido && ./rapido
+ejercicio 2: suma 346, media 38.4, mediana 12
+el bar: media 183636, mediana 2000
+ejercicio 5: lee 10 veces más rápida, 9.82 s; ordena, 1.72 s
+~ ejercicio 4: filas 12.317858ms, columnas 16.748891ms
+ejercicio 4: suman lo mismo: true
+~ ejercicio 7: Vec 5.2 ns, HashMap 20.6 ns por búsqueda
+ejercicio 7: encuentran lo mismo: true; el Vec va más deprisa: true
