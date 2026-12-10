@@ -1,0 +1,10 @@
+$ rustc --edition 2024 programa.rs
+$ ./programa
+5
+1
+Some(5) false
+
+thread 'main' panicked at programa.rs:7:22:
+called `Option::unwrap()` on a `None` value
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+(código de salida 101)

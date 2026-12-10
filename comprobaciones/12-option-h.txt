@@ -1,0 +1,8 @@
+$ rustc --edition 2024 programa.rs
+$ ./programa
+Option<bool> 1
+Option<Option<bool>> 1
+i32 4, Option<i32> 8
+&i32 8, Option<&i32> 8
+0000000000000000
+(código de salida 0)

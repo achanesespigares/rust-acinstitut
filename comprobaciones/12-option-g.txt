@@ -1,0 +1,5 @@
+$ rustc --edition 2024 programa.rs
+$ ./programa
+Ok(12)
+Err(ParseIntError { kind: InvalidDigit })
+(código de salida 0)

@@ -144,13 +144,66 @@ def vec_de(v):
     return numero(dentro["ptr"]), numero(dentro["cap"]), int(v["len"])
 
 
-def fiable(t):
-    """¿Sabe gdb leer lo que devuelve una función con este tipo? Rust no reparte los registros como C:
-    de una pareja pequeña, como (i32, i32), gdb leería mal el segundo número."""
+def escalares(t, base=0):
+    """Los números sueltos de los que está hecho un tipo: (desplazamiento, tamaño, ¿con decimales?)."""
     t = t.strip_typedefs()
-    if t.code in (gdb.TYPE_CODE_STRUCT, gdb.TYPE_CODE_UNION, gdb.TYPE_CODE_ARRAY) and t.sizeof <= 16:
-        return t.code == gdb.TYPE_CODE_STRUCT and all(f.type.sizeof == 8 for f in t.fields())
-    return True
+    if t.code != gdb.TYPE_CODE_STRUCT:
+        return [(base, t.sizeof, t.code == gdb.TYPE_CODE_FLT)] if t.sizeof else []
+    out = []
+    for f in t.fields():
+        if f.name is None:
+            return None     # un enum dentro de otro tipo
+        x = escalares(f.type, base + f.bitpos // 8)
+        if x is None:
+            return None
+        out += x
+    return sorted(out)
+
+
+def pareja(t):
+    """Si este tipo se guarda como dos números sueltos, cuáles son. Es como lo mira Rust al devolverlo:
+    un struct con dos números, o un enum con la etiqueta y un número que va siempre en el mismo sitio."""
+    t = t.strip_typedefs()
+    if t.code != gdb.TYPE_CODE_STRUCT or t.sizeof > 16:
+        return None
+    campos = t.fields()
+    if campos and campos[0].name is None and campos[0].artificial:
+        eti = (campos[0].bitpos // 8, campos[0].type.sizeof, False)
+        dentro = [escalares(f.type, f.bitpos // 8) for f in campos[1:]]
+        if None in dentro or any(len(x) > 1 for x in dentro):
+            return None
+        sueltos = {x[0] for x in dentro if x}
+        return [eti, sueltos.pop()] if len(sueltos) == 1 and eti[0] + eti[1] <= min(x[0] for x in sueltos) else None
+    x = escalares(t)
+    return x if x and len(x) == 2 else None
+
+
+def devuelto(t):
+    """Lo que acaba de devolver una función de este tipo, o None si no se puede saber. gdb lo lee como
+    si fuera C, y Rust no reparte los registros igual: los dos números de una pareja van cada uno en
+    el suyo (rax y rdx, o xmm0 y xmm1 si llevan decimales)."""
+    t = t.strip_typedefs()
+    par = pareja(t)
+    if par:
+        f, bytes_ = gdb.selected_frame(), bytearray(t.sizeof)
+        enteros, reales = ["rax", "rdx"], ["xmm0", "xmm1"]
+        for desp, tam, real in par:
+            n = int(f.read_register(reales.pop(0))["v2_int64"][0]) if real else int(f.read_register(enteros.pop(0)))
+            bytes_[desp:desp + tam] = (n % 2 ** 64).to_bytes(8, "little")[:tam]
+        return gdb.Value(bytes(bytes_), t)
+    if t.code in (gdb.TYPE_CODE_STRUCT, gdb.TYPE_CODE_UNION, gdb.TYPE_CODE_ARRAY) and 8 < t.sizeof <= 16 and not (
+            t.code == gdb.TYPE_CODE_STRUCT and all(f.type.sizeof == 8 and f.name for f in t.fields())):
+        return None
+    return gdb.history(0)
+
+
+def variante(v, t):
+    """De las opciones de un enum, la que toca: la segunda, si gdb ya lo ha averiguado; si no, la que escribe."""
+    campos = t.fields()
+    if len(campos) == 2:
+        return campos[1]
+    m = re.match(r"(\w+)", str(v).removeprefix(str(t) + "::"))
+    return next((f for f in campos[1:] if m and f.name == m.group(1)), None)
 
 
 def valor(v, tipo=None, hondo=0):
@@ -172,7 +225,7 @@ def valor(v, tipo=None, hondo=0):
     elif c == gdb.TYPE_CODE_STRUCT and [f.name for f in t.fields()] == ["data_ptr", "length"]:
         p, n = int(v["data_ptr"]), int(v["length"])
         d.update(clase="trozo", ptr=p, len=n)
-        if "str" in nombre:
+        if re.fullmatch(r"&(mut )?str", nombre):
             d["texto"] = lee(p, min(n, 400)).decode("utf-8", "replace")
         else:
             d["elementos"] = [valor((v["data_ptr"] + i).dereference(), hondo=hondo + 1) for i in range(min(n, 32))]
@@ -193,6 +246,8 @@ def valor(v, tipo=None, hondo=0):
         d.update(clase="real", valor=corto(float(v), t.sizeof))
     elif c == gdb.TYPE_CODE_BOOL:
         d.update(clase="bool", valor="true" if int(v) else "false")
+    elif nombre == "()":
+        d.update(clase="otro", valor="()")
     elif c == gdb.TYPE_CODE_CHAR or nombre == "char":
         d.update(clase="char", valor=chr(int(v)))
     elif c == gdb.TYPE_CODE_INT:
@@ -205,9 +260,9 @@ def valor(v, tipo=None, hondo=0):
         d["campos"] = [dict(valor(v[f.name], hondo=hondo + 1), nombre=f.name.removeprefix("__"), desp=f.bitpos // 8) for f in t.fields()]
     elif c == gdb.TYPE_CODE_ENUM and "::" in str(v):
         d.update(clase="enum", variante=str(v).split("::")[-1], campos=[])
-    elif c == gdb.TYPE_CODE_STRUCT and [f.name for f in t.fields()][:1] == [None] and len(t.fields()) == 2:
+    elif c == gdb.TYPE_CODE_STRUCT and [f.name for f in t.fields()][:1] == [None] and variante(v, t):
         # un enum con datos: gdb enseña la etiqueta (sin nombre) y la variante que toca
-        eti, var = t.fields()
+        eti, var = t.fields()[0], variante(v, t)
         dentro = v[var]
         d.update(clase="enum", variante=var.name)
         d["campos"] = [dict(valor(dentro[f.name], hondo=hondo + 1), nombre=f.name.removeprefix("__"), desp=(var.bitpos + f.bitpos) // 8) for f in dentro.type.fields()]
@@ -218,6 +273,7 @@ def valor(v, tipo=None, hondo=0):
     else:
         # «Option<u8>::Some(3)» se lee mejor como se escribe: Some(3)
         d["clase"], d["valor"] = "otro", re.sub(r"\b(?:Option|Result)<.*?>::(?=None|Some|Ok|Err)", "", limpio(str(v)))
+        d["valor"] = re.sub(r" ?\{(.+)\}", r" { \1 }", d["valor"])     # como lo escribe {:?}
     # los bytes que una variante no usa son basura, distinta en cada ordenador: se guardan como «··»
     if d["clase"] == "enum" and c == gdb.TYPE_CODE_STRUCT and d.get("bytes"):
         usados = [(x["desp"], x["bytes"]) for x in d["campos"] + ([d["etiqueta"]] if "etiqueta" in d else []) if x.get("bytes")]
@@ -477,9 +533,11 @@ while len(pasos) < MAX and vivo() and not panico and not senales:
             vuelta = {"funcion": nombre_funcion(f)}
             tipo = f.function().type.target()
             gdb.execute("finish", to_string=True)
-            if vivo() and not panico and str(tipo) != "()" and tipo.sizeof and fiable(tipo):
+            if vivo() and not panico and str(tipo) != "()" and tipo.sizeof:
                 try:
-                    vuelta["valor"] = valor(gdb.history(0))
+                    v = devuelto(tipo)
+                    if v is not None:
+                        vuelta["valor"] = valor(v)
                 except (gdb.error, gdb.MemoryError, KeyError):
                     pass
         else:

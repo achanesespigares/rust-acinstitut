@@ -185,6 +185,9 @@ const TRADUCE = [
   [/^expected due to this$/, "por esto se sabe qué tipo toca"],
   [/^expected integer, found floating-point number$/, "se esperaba un entero, y hay un número con decimales"],
   [/^mismatched types$/, "los tipos no coinciden"],
+  [/^the `\?` operator can only be used in a function that returns `Result` or `Option`.*$/, "el `?` solo sirve en una función que devuelva un `Result` o un `Option`"],
+  [/^cannot use the `\?` operator in a function that returns (`.*`)$/, "esta función devuelve un $1: no tiene cómo devolver el fallo"],
+  [/^this function should return `Result` or `Option` to accept `\?`$/, "esta función tendría que devolver un `Result` o un `Option`"],
   [/^non-exhaustive patterns: (`.*`) not covered$/, "el `match` no está completo: nadie se ocupa de $1"],
   [/^patterns? (`.*`) not covered$/, "falta el caso $1"],
   [/^unknown field$/, "aquí no hay ningún campo con ese nombre"],
@@ -219,7 +222,7 @@ function texto(v) {
     case "vec": case "array": return "[" + v.elementos.map(texto).join(", ") + "]";
     case "tupla": return "(" + v.campos.map(texto).join(", ") + ")";
     case "struct": return v.tipo + " { " + v.campos.map(c => c.nombre + ": " + texto(c)).join(", ") + " }";
-    case "enum": return v.variante + (!v.campos.length ? "" : /^\d/.test(v.campos[0].nombre) ? "(" + v.campos.map(texto).join(", ") + ")" : " { " + v.campos.map(c => c.nombre + ": " + texto(c)).join(", ") + " }");
+    case "enum": return v.variante + (!v.campos.length ? "" : /^\d/.test(v.campos[0].nombre) ? "(" + v.campos.map(c => c.clase === "ref" ? "&…" : texto(c)).join(", ") + ")" : " { " + v.campos.map(c => c.nombre + ": " + texto(c)).join(", ") + " }");
     case "ref": case "caja": return v.dentro ? texto(v.dentro) : hex(v.ptr);
     case "char": return "'" + v.valor + "'";
     case "movida": return "…";
@@ -479,6 +482,14 @@ function dibuja(el, C, D) {
     if ((m = t.match(/^while (.*) \{$/)) && !/^let /.test(m[1])) return "la condición " + cod(m[1]) + (sigue ? " se cumple: una vuelta más" : " no se cumple: el bucle termina");
     if ((m = t.match(/^for (.*) in (.*) \{$/))) return sigue ? "el bucle toma el siguiente valor de " + cod(m[2]) : cod(m[2]) + " ya no da más valores: el bucle termina";
     if (/^(?:let .*= )?(?:'\w+: )?loop \{$/.test(t)) return cod("loop") + " da otra vuelta";
+    // el «?»: o abre lo que hay dentro, o la función termina aquí mismo
+    if (/\?(;|\)|\.|,|$)/.test(t.replace(/"(?:[^"\\]|\\.)*"/g, '""')) && !/^\/\//.test(t)) {
+      let f = desde - 1;
+      while (f > 0 && !/^\s*(pub )?fn /.test(lineas[f])) f--;
+      const opcion = /-> Option</.test(lineas[f]), nombre = (lineas[f].match(/fn (\w+)/) || [])[1];
+      if (/^\}/.test(lineas[hasta - 1] || "") && !/^\}/.test(lineas[desde] || "")) return "el " + cod("?") + " encuentra un " + cod(opcion ? "None" : "Err") + ", y " + cod(nombre) + " termina aquí mismo: lo devuelve tal cual";
+      if (hasta > desde) return "el " + cod("?") + " encuentra un " + cod(opcion ? "Some" : "Ok") + " y saca lo que lleva dentro";
+    }
     if (/^break\b/.test(t)) return cod("break") + " sale del bucle";
     if (/^continue\b/.test(t)) return cod("continue") + " se salta el resto de la vuelta";
     if ((m = t.match(/^(.+?) => /)) && / => /.test(lineas[hasta - 1] || "")) return "el caso " + cod(m[1]) + " no encaja: se prueba el de " + va;
@@ -561,7 +572,7 @@ function dibuja(el, C, D) {
     mueven.forEach(v => hechos.push(v.movida.devuelve ? cod(v.nombre) + " se mueve: se va con el resultado de la función" : construye(v.movida)
       ? cod(v.nombre) + " se <b>mueve</b>: ahora está dentro de " + cod(v.movida.funcion + "(…)") + ". Desde aquí, el compilador no deja usar " + cod(v.nombre) : v.movida.funcion
       ? cod(v.nombre) + " se entrega a " + cod(v.movida.funcion) + ", que pasa a ser su dueña. Desde aquí, el compilador no deja usar " + cod(v.nombre)
-      : (v.de ? "lo que " + cod(v.de) + " lleva dentro se <b>mueve</b>" : cod(v.nombre) + " se <b>mueve</b>") + (v.movida.variable ? " a " + cod(v.movida.variable) : "") + ". Se copian sus " + v.tam + " bytes; " + (["String", "Vec"].some(x => (v.tipo || "").startsWith(x)) ? "en el montón no se toca nada, pero la dueña " : "pero la dueña ") + (v.movida.variable ? "es ahora " + cod(v.movida.variable) : "cambia") + ". Desde aquí, el compilador no deja usar " + cod(v.de || v.nombre)));
+      : (v.de ? "lo que " + cod(v.de) + " lleva dentro se <b>mueve</b>" : cod(v.nombre) + " se <b>mueve</b>") + (v.movida.variable ? " a " + cod(v.movida.variable) : "") + ". Se " + (v.tam === 1 ? "copia su byte" : "copian sus " + v.tam + " bytes") + (["String", "Vec"].some(x => (v.tipo || "").startsWith(x)) ? "; en el montón no se toca nada, pero la dueña " : ", y la dueña ") + (v.movida.variable ? "es ahora " + cod(v.movida.variable) : "cambia") + ". Desde aquí, el compilador no deja usar " + cod(v.de || v.nombre)));
     (p.eventos || []).forEach(e => {
       if (e.tipo === "libera") hechos.push("se <b>libera</b> el " + cod(bloqueDe(e.dir, p)) + " del montón: su dueña desaparece");
       if (e.tipo === "crece") hechos.push("el bloque crece hasta " + e.tam + " bytes" + (e.antes !== e.dir ? ": no cabía donde estaba, así que se copia a otro sitio y se libera el viejo" : ", sin moverse de sitio"));
@@ -572,7 +583,7 @@ function dibuja(el, C, D) {
     if (hechos.length) out.push("Línea " + quien + ": " + hechos.join("; ") + ".");
     if (p.escribe) out.push("La línea " + quien + " escribe " + cod(p.escribe.replace(/\n/g, "↵")) + " en la terminal.");
     // la última expresión de una función, o su return: de ahí sale lo que devuelve
-    const t = (lineas[a.linea - 1] || "").trim(), sale = t.match(/^return\b ?(.*);$/);
+    const t = (lineas[a.linea - 1] || "").trim(), sale = t.match(/(?:^| => )return\b ?(.*?)[;,]$/);
     if (!out.length && p.pila[0].funcion !== "main" && /^\s*\}$/.test(lineas[p.linea - 1] || "")) {
       if (sale) out.push("Línea " + a.linea + ": " + cod("return") + " termina " + cod(p.pila[0].funcion) + " aquí mismo" + (sale[1] ? ", y su resultado es " + cod(sale[1]) : "") + ".");
       else if (!/[;{]$/.test(t) && !/^[})\],]+$/.test(t)) out.push("Línea " + a.linea + ": " + cod((t.match(/ => (.+?),?$/) || [0, t])[1]) + " es el resultado de " + cod(p.pila[0].funcion) + ".");

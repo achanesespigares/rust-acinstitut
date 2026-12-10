@@ -1,0 +1,4 @@
+$ rustc --edition 2024 programa.rs
+$ ./programa
+Ok(25) Err(Negativo(-3)) Err(NoEsNumero)
+(código de salida 0)

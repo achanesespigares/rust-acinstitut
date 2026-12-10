@@ -1,0 +1,19 @@
+$ rustc --edition 2024 programa.rs
+warning: unused `Result` that must be used
+ --> programa.rs:8:5
+  |
+8 |     mitad("9");
+  |     ^^^^^^^^^^
+  |
+  = note: this `Result` may be an `Err` variant, which should be handled
+  = note: `#[warn(unused_must_use)]` (part of `#[warn(unused)]`) on by default
+help: use `let _ = ...` to ignore the resulting value
+  |
+8 |     let _ = mitad("9");
+  |     +++++++
+
+warning: 1 warning emitted
+
+$ ./programa
+Ok(4)
+(código de salida 0)

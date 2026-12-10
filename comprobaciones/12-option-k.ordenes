@@ -1,0 +1,2 @@
+printf '#include <stdio.h>\n#include <string.h>\nint main(void) { char *p = strchr("hola", 122); putchar(*p); return 0; }\n' > n.c && cc n.c -o n && ./n >/dev/null 2>&1; echo "código $?"
+printf 'x = {"Ana": 600}.get("Eva")\ntry: x + 1\nexcept TypeError as e: print("TypeError:", e)\ntry: int("4z")\nexcept ValueError as e: print("ValueError:", e)\n' | python3 -

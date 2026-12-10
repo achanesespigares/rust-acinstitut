@@ -1,0 +1,13 @@
+$ rustc --edition 2024 programa.rs
+error[E0277]: the `?` operator can only be used in a function that returns `Result` or `Option` (or another type that implements `FromResidual`)
+ --> programa.rs:2:31
+  |
+1 | fn mitad(texto: &str) -> i32 {
+  | ---------------------------- this function should return `Result` or `Option` to accept `?`
+2 |     let n: i32 = texto.parse()?;
+  |                               ^ cannot use the `?` operator in a function that returns `i32`
+
+error: aborting due to 1 previous error
+
+For more information about this error, try `rustc --explain E0277`.
+(no compila)
