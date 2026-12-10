@@ -215,7 +215,18 @@ def nombre_funcion(f):
     return f"closure de {m.group(1)}" if m else limpio(n)
 
 
+llenas = {}       # (marco, función) → las variables declaradas sin valor que ya lo han recibido
 movidas = {}      # (marco, función) → {"nombre:línea": adónde fue su valor}
+
+
+def al_dar_valor(linea, marco):
+    """Se ha terminado de ejecutar esta línea: si era «x = …», la variable x ya tiene valor."""
+    dada = re.match(r"\s*(\w+)\s*=[^=]", LINEAS[linea - 1])
+    if dada:
+        for n in range(linea - 1, 0, -1):
+            if re.match(rf"\s*let (mut )?{dada.group(1)}\s*(:[^=]+)?;", LINEAS[n - 1]):
+                llenas.setdefault(marco, set()).add(f"{dada.group(1)}:{n}")
+                break
 
 
 def al_ejecutar(linea, marco):
@@ -248,6 +259,9 @@ def marcos():
             for s in bloque:
                 # solo lo que escribe el programa: lo que hay dentro de println! y otras macros no
                 if not (s.is_variable or s.is_argument) or s.symtab.fullname() != FUENTE or s.name in ("args", "iter"):
+                    continue
+                # «let x;»: hasta que recibe un valor, lo que hay en su sitio es basura
+                if re.match(rf"\s*let (mut )?{re.escape(s.name)}\s*(:[^=]+)?;", LINEAS[s.line - 1]) and f"{s.name}:{s.line}" not in llenas.get((int(f.read_register("rsp")), nombre_funcion(f)), ()):
                     continue
                 clave = f"{s.name}:{s.line}"
                 ida = movidas.get((int(f.read_register("rsp")), nombre_funcion(f)), {}).get(clave)
@@ -399,6 +413,10 @@ while len(pasos) < MAX and vivo() and not panico and not senales:
     if pasos:
         ultimo = pasos[-1]
         al_ejecutar(ultimo["linea"], (ultimo["pila"][0]["marco"], ultimo["pila"][0]["funcion"]))
+        suyo = (int(f.read_register("rsp")), nombre_funcion(f))
+        for m in ultimo["pila"]:
+            if (m["marco"], m["funcion"]) == suyo:
+                al_dar_valor(m["linea"], suyo)
     pila = marcos()
     # en la llave de cierre, gdb ya no ve algunas variables, pero siguen ahí: se liberan justo ahora
     previo = next((m for m in pasos[-1]["pila"] if (m["marco"], m["funcion"]) == (pila[0]["marco"], pila[0]["funcion"])), None) if pasos and pila else None
@@ -407,9 +425,9 @@ while len(pasos) < MAX and vivo() and not panico and not senales:
         pila[0]["variables"] += [v for v in previo["variables"] if (v["nombre"], v["linea"]) not in estan]
         pila[0]["variables"].sort(key=lambda x: (not x["argumento"], x["linea"]))
     # y en la de un bloque de dentro, lo mismo: las del bloque siguen ahí hasta que se pasa la llave
-    elif pasos and pila and LINEAS[sal.line - 1].strip() == "}" and (pasos[-1]["pila"][0]["marco"], pasos[-1]["pila"][0]["funcion"]) == (pila[0]["marco"], pila[0]["funcion"]) and len(pasos[-1]["pila"]) == len(pila):
+    elif previo and LINEAS[sal.line - 1].strip() == "}":
         estan = {(v["nombre"], v["linea"]) for v in pila[0]["variables"]}
-        pila[0]["variables"] += [v for v in pasos[-1]["pila"][0]["variables"] if (v["nombre"], v["linea"]) not in estan]
+        pila[0]["variables"] += [v for v in previo["variables"] if (v["nombre"], v["linea"]) not in estan]
         pila[0]["variables"].sort(key=lambda x: (not x["argumento"], x["linea"]))
     ahora = lo_escrito()
     paso = {"linea": sal.line, "pila": pila, "monton": bloques(pila), "escribe": ahora[len(escrito):], "eventos": eventos[:]}

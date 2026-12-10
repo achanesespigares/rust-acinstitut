@@ -27,6 +27,14 @@ pre.tc-codigo{ margin:0; font:400 14px/1.85 var(--mono); overflow-x:auto; backgr
 .tc .ln{ display:flex; align-items:center; white-space:pre; padding-right:12px; border-left:4px solid transparent; min-width:max-content; }
 .tc .ln .fl{ width:20px; flex:none; text-align:center; font-size:11px; color:transparent; }
 .tc .ln .no{ width:2.4ch; flex:none; text-align:right; color:var(--filete); margin-right:12px; }
+.tc .ln .vd{ flex:none; display:flex; align-self:stretch; margin-right:10px; }
+.tc .ln .vd i{ width:8px; margin-right:6px; }
+.tc .vd i.dato, .tc-vidas i.dato{ background:var(--monton); } .tc .vd i.pres, .tc-vidas i.pres{ background:#C9982F; }
+.tc .vd i.mal, .tc-vidas i.mal{ background:repeating-linear-gradient(45deg, #A3152E 0 4px, #F3C9D1 4px 8px); }
+.tc .vd i.ini{ border-radius:4px 4px 0 0; margin-top:6px; } .tc .vd i.ult{ border-radius:0 0 4px 4px; margin-bottom:6px; } .tc .vd i.ini.ult{ border-radius:4px; }
+.tc-vidas{ display:flex; flex-wrap:wrap; gap:4px 18px; padding:8px 12px; border-bottom:1px solid var(--fila); font-size:13.5px; color:var(--sub); }
+.tc-vidas span{ display:inline-flex; align-items:center; gap:7px; } .tc-vidas i{ width:8px; height:16px; border-radius:4px; flex:none; }
+.tc-vidas code{ font:600 13px/1.3 var(--mono); color:var(--tinta); background:none; padding:0; }
 .tc .ln.activa{ border-left-color:var(--acento); background:#F2DDE2; }
 .tc .ln.activa .fl{ color:var(--acento); }
 .tc .ln.error{ background:#F3E3E6; border-left-color:var(--acento); }
@@ -103,7 +111,7 @@ pre.tc-term .lee{ color:#F2D38A; }
 const PLANTILLA = `
 <div class="tc-cab"><p class="tc-tit"></p><span class="tc-etq"></span></div>
 <p class="tc-idea"></p>
-<div class="tc-caja"><div class="tc-barra"><span>Programa</span><span class="tc-donde"></span></div><pre class="tc-codigo"></pre></div>
+<div class="tc-caja"><div class="tc-barra"><span>Programa</span><span class="tc-donde"></span></div><div class="tc-vidas" hidden></div><pre class="tc-codigo"></pre></div>
 <div class="tc-caja tc-caja-mem"><div class="tc-barra negro"><span>Memoria</span><span class="tc-mem-tam"></span></div><div class="tc-mem"></div></div>
 <p class="tc-narr" aria-live="polite"></p>
 <div class="tc-caja"><div class="tc-barra negro"><span>Terminal</span><span>rustc y el programa</span></div><pre class="tc-term"></pre></div>
@@ -148,6 +156,12 @@ const TRADUCE = [
   [/^borrow of (`.*`) occurs here$/, "aquí se presta $1"],
   [/^move out of (`.*`) occurs here$/, "aquí se mueve $1"],
   [/^cannot move out of (`.*`) because it is borrowed$/, "no se puede mover $1 mientras está prestado"],
+  [/^missing lifetime specifier$/, "falta decir el tiempo de vida"],
+  [/^expected named lifetime parameter$/, "aquí falta el nombre de un tiempo de vida"],
+  [/^lifetime (`.*`) required$/, "aquí hace falta el tiempo de vida $1"],
+  [/^explicit lifetime required in the type of (`.*`)$/, "falta decir el tiempo de vida de $1"],
+  [/^returns a reference to data owned by the current function$/, "devuelve un préstamo de algo que es de esta función"],
+  [/^cannot return reference to local variable (`.*`)$/, "no se puede devolver un préstamo de $1, que desaparece al terminar la función"],
   [/^binding (`.*`) declared here$/, "aquí se declara $1"],
   [/^no implementation for (`.*`)$/, "no se sabe hacer $1"],
   [/^cannot find (?:macro|function|value) .*$/, ""],
@@ -244,6 +258,7 @@ function dibuja(el, C, D) {
   const errores = D.compilacion.piezas.filter(p => p.nivel === "error");
   const marcas = [];
   errores.forEach((p, n) => p.marcas.slice().sort((a, b) => a.principal - b.principal || a.linea - b.linea || a.col - b.col)
+    .filter(m => m.principal || m.etiqueta || p.marcas.length === 1)
     .forEach(m => marcas.push(Object.assign({ pieza: p, n }, m))));
   const total = compila ? pasos.length + 1 : marcas.length + 1;
   let k = 0, timer = null;
@@ -292,6 +307,22 @@ function dibuja(el, C, D) {
     return "";
   }
 
+  // las vidas: una barra por cada dato o préstamo, desde que nace hasta que muere
+  const vidas = C.vidas || [];
+  const limite = v => v.presta ? Math.min(...[].concat(v.presta).map(n => (vidas.find(x => x.nombre === n) || { a: 1e9 }).a)) : 1e9;
+  if (vidas.length) {
+    const z = q(".tc-vidas");
+    z.hidden = false;
+    z.innerHTML = vidas.map(v => "<span><i class='" + (v.presta ? "pres" : "dato") + "'></i><span><code>" + esc(v.nombre) + "</code> " +
+      (v.presta ? "préstamo, " : "") + (v.de === v.a ? "línea " + v.de : "líneas " + v.de + " a " + v.a) + "</span></span>").join("") +
+      (vidas.some(v => v.a > limite(v)) ? "<span><i class='mal'></i>fuera de plazo</span>" : "");
+  }
+  // «tras»: es una fila de aviso, debajo de la línea n
+  const barras = (n, tras) => !vidas.length ? "" : '<span class="vd" aria-hidden="true">' + vidas.map(v => {
+    if (n < v.de || n > v.a || (tras && n === v.a)) return "<i></i>";
+    return "<i class='" + (n > limite(v) ? "mal" : v.presta ? "pres" : "dato") + (n === v.de && !tras ? " ini" : "") + (n === v.a ? " ult" : "") + "'></i>";
+  }).join("") + "</span>";
+
   function pintaCodigo(linea, clase) {
     const hasta = compila ? 0 : k;
     q(".tc-codigo").innerHTML = lineas.map((l, n) => {
@@ -300,10 +331,10 @@ function dibuja(el, C, D) {
       const suyas = marcas.slice(0, hasta).map((m, i) => ({ m, i })).filter(x => x.m.linea === n + 1);
       const error = !compila && errores.some(p => p.marcas.some(m => m.principal && m.linea === n + 1));
       const cl = act ? " " + (clase || "activa") : error ? " error" : aviso ? " aviso" : "";
-      let h = '<span class="ln' + cl + '"><span class="fl">' + (act ? "▶" : error || aviso ? "!" : "") + '</span><span class="no">' + (n + 1) + "</span><span>" + (colorea(l) || " ") + "</span></span>";
+      let h = '<span class="ln' + cl + '"><span class="fl">' + (act ? "▶" : error || aviso ? "!" : "") + '</span><span class="no">' + (n + 1) + "</span>" + barras(n + 1) + "<span>" + (colorea(l) || " ") + "</span></span>";
       suyas.forEach(({ m, i }) => {
         const ancho = Math.max(1, (m.hasta || m.col + 1) - m.col);
-        h += '<span class="ln marca' + (m.principal ? " pral" : "") + (i === hasta - 1 ? " ahora" : "") + '"><span class="fl"></span><span class="no"></span><span>' + " ".repeat(m.col - 1) + "^".repeat(ancho) +
+        h += '<span class="ln marca' + (m.principal ? " pral" : "") + (i === hasta - 1 ? " ahora" : "") + '"><span class="fl"></span><span class="no"></span>' + barras(n + 1, true) + '<span>' + " ".repeat(m.col - 1) + "^".repeat(ancho) +
           (m.etiqueta ? ' <span class="etq">' + esc(m.etiqueta) + "</span>" : "") + "</span></span>";
       });
       return h;

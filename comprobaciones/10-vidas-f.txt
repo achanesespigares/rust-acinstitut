@@ -1,0 +1,4 @@
+$ rustc --edition 2024 programa.rs
+$ ./programa
+«Solo sé que no sé nada», Sócrates
+(código de salida 0)

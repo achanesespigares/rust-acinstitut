@@ -1,0 +1,19 @@
+$ rustc --edition 2024 programa.rs
+error[E0621]: explicit lifetime required in the type of `b`
+ --> programa.rs:2:39
+  |
+2 |     if a.len() > b.len() { a } else { b }
+  |                                       ^ lifetime `'a` required
+  |
+help: add explicit lifetime `'a` to the type of `b`
+  |
+1 | fn mas_largo<'a>(a: &'a str, b: &'a str) -> &'a str {
+  |                                  ++
+
+error: aborting due to 1 previous error
+
+For more information about this error, try `rustc --explain E0621`.
+(no compila)
+$ printf '#include <stdio.h>\nconst char *saluda(void) { char s[8] = "Hola"; return s; }\nint main(void) { return saluda() == 0; }\n' > c.c && cc c.c -o c 2>&1 | grep -o 'Wreturn-local-addr'; test -x c && echo compila
+Wreturn-local-addr
+compila

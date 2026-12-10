@@ -1,0 +1,10 @@
+fn mas_largo(a: &str, b: &str) -> &str {
+    if a.len() > b.len() { a } else { b }
+}
+
+fn main() {
+    let sol = String::from("sol");
+    let luna = String::from("luna");
+    let gana = mas_largo(&sol, &luna);
+    println!("{gana}");
+}

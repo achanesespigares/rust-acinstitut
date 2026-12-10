@@ -1,0 +1,1 @@
+printf '#include <stdio.h>\nconst char *saluda(void) { char s[8] = "Hola"; return s; }\nint main(void) { return saluda() == 0; }\n' > c.c && cc c.c -o c 2>&1 | grep -o 'Wreturn-local-addr'; test -x c && echo compila

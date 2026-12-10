@@ -93,7 +93,7 @@ def ejecuta(entrada, programa="./programa"):
 # ── el MIR: los tipos de las variables y los movimientos ────────────────────────────────────────────
 def limpio(t):
     t = re.sub(r"\b(?:[A-Za-z_]\w*::)+(?=[A-Za-z_])", "", t)
-    return re.sub(r"&'\w+ ", "&", t)
+    return re.sub(r"<'\w+>", "", re.sub(r"&'\w+ ", "&", t))
 
 
 def partes(texto):
