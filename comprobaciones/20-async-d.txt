@@ -1,0 +1,8 @@
+$ rustc --edition 2024 programa.rs
+$ ./programa
+pongo el agua
+None
+echo el café
+None
+Some(1)
+(código de salida 0)

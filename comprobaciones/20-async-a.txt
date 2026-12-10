@@ -1,0 +1,18 @@
+$ rustc --edition 2024 programa.rs
+error[E0752]: `main` function is not allowed to be `async`
+ --> programa.rs:2:1
+  |
+2 | async fn main() {
+  | ^^^^^^^^^^^^^^^ `main` function is not allowed to be `async`
+
+error: aborting due to 1 previous error
+
+For more information about this error, try `rustc --explain E0752`.
+(no compila)
+$ printf 'import asyncio\nasync def tostada():\n    print("salta el pan")\nprint("buenos días")\ntostada()\nprint("¿y la tostada?")\n' > t.py; python3 t.py 2>&1 | grep -v tracemalloc
+/tmp/mirar-y-ver-rust/t.py:5: RuntimeWarning: coroutine 'tostada' was never awaited
+  tostada()
+buenos días
+¿y la tostada?
+$ printf 'import asyncio\nasync def tostada():\n    print("salta el pan")\nasyncio.run(tostada())\n' > t.py; python3 t.py
+salta el pan

@@ -33,6 +33,8 @@ if "RUSTUP_HOME" in os.environ:
     ENTORNO["RUSTUP_HOME"] = os.environ["RUSTUP_HOME"]
 if "CARGO_HOME" in os.environ:
     ENTORNO["CARGO_HOME"] = os.environ["CARGO_HOME"]
+# si hace falta un proxy para llegar a crates.io (capítulo 20)
+ENTORNO.update({k: v for k, v in os.environ.items() if k.lower() in ("https_proxy", "http_proxy", "no_proxy", "cargo_http_cainfo", "ssl_cert_file")})
 
 
 def rustc(*extra, nocturno=False):
@@ -46,6 +48,9 @@ def compila(fuente):
         shutil.rmtree(RUTA)
     RUTA.mkdir(parents=True)
     shutil.copy(fuente, RUTA / "programa.rs")
+    # «mod cocina;»: el programa usa un archivo de apoyo
+    for m in re.findall(r"^mod (\w+);", pathlib.Path(fuente).read_text(encoding="utf-8"), re.M):
+        shutil.copy(RAIZ / "apoyo" / f"{m}.rs", RUTA)
     r = rustc("--error-format=json")
     texto, piezas = "", []
     for linea in r.stderr.splitlines():
@@ -241,7 +246,12 @@ def traza(ruta):
                            cwd=RUTA, capture_output=True, text=True, env=env, timeout=600)
         if not (RUTA / "traza.json").exists():
             sys.exit(f"{ruta.name}: gdb no ha escrito la traza\n{r.stdout[-3000:]}\n{r.stderr[-3000:]}")
-        dentro = json.loads((RUTA / "traza.json").read_text(encoding="utf-8"))
+        texto = (RUTA / "traza.json").read_text(encoding="utf-8")
+        # los nombres que el archivo de apoyo pone a los tipos largos: «pub type Receta = …;»
+        for m in re.findall(r"^mod (\w+);", t["codigo"], re.M):
+            for corto, largo in re.findall(r"^pub type (\w+) = (.*);", (RAIZ / "apoyo" / f"{m}.rs").read_text(encoding="utf-8"), re.M):
+                texto = texto.replace(largo, corto)
+        dentro = json.loads(texto)
         for p in dentro["pasos"]:
             p["escribe"] = sin_pid(p["escribe"])
         t.update({k: dentro[k] for k in ("pasos", "fin", "cortado")})

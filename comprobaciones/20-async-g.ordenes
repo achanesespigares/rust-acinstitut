@@ -1,0 +1,1 @@
+cargo new -q --vcs none mesas 2>/dev/null; cd mesas && cp ../programa.rs src/main.rs && cargo add -q tokio@=1.54.1 --optional --features rt,time,macros && cargo run -q --release --features tokio

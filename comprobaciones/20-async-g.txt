@@ -1,0 +1,16 @@
+$ rustc --edition 2024 programa.rs
+$ ./programa
+~ 10000 hilos
+~ 1.58791014s
+~ VmPeak:	21672560 kB
+~ VmHWM:	   98104 kB
+Threads:	1
+(código de salida 0)
+$ cargo new -q --vcs none mesas 2>/dev/null; cd mesas && cp ../programa.rs src/main.rs && cargo add -q tokio@=1.54.1 --optional --features rt,time,macros && cargo run -q --release --features tokio
+~ una detrás de otra: 502.875829ms
+~ a la vez: 300.91565ms
+~ diez que se duermen 100 ms: 1.002047931s
+~ diez mil mesas: 1.007923548s
+~ VmPeak:	    7364 kB
+~ VmHWM:	    6224 kB
+Threads:	1

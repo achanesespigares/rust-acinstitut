@@ -18,6 +18,7 @@ import json
 import math
 import os
 import re
+import traceback
 import struct
 
 import gdb
@@ -261,6 +262,36 @@ def variante(v, t):
     return next((f for f in campos[1:] if m and f.name == m.group(1)), None)
 
 
+def futuro(d, v, t, hondo):
+    """Lo que devuelve una función async: un enum que escribe el compilador, con una opción por cada
+    sitio en el que se puede parar (Suspend0, Suspend1…) y, en cada una, las variables que hay que guardar."""
+    nombre = re.match(rf"(?:{CAJA}::)?(.*?)::\{{async_(fn|block)_env#\d+\}}", str(t))
+    funcion = nombre.group(1).split("::")[-1]
+    fuera = "::" in nombre.group(1)      # no es del programa: de «minutos» basta saber que se la espera
+    # el estado: 0, sin empezar; 1, terminado; 2, roto por un pánico; desde el 3, parado en un .await
+    # (se lee a mano: gdb, al mirar un valor, solo enseña la opción que toca, sin la etiqueta)
+    t = gdb.lookup_type(str(t))
+    eti, *opciones = t.fields()
+    estado = int.from_bytes(lee(d["dir"] + eti.bitpos // 8, eti.type.sizeof), "little")
+    var = next(f for f in opciones if f.name == str(estado))
+    d.update(clase="futuro", funcion=funcion if nombre.group(2) == "fn" else f"async de {funcion}", campos=[])
+    d["estado"] = {0: "nuevo", 1: "hecho", 2: "roto"}.get(estado, "parado")
+    if d["estado"] in ("nuevo", "parado"):
+        dentro = gdb.Value(d["dir"] + var.bitpos // 8).cast(var.type.pointer()).dereference()
+        for f in var.type.fields():
+            if f.name == "__awaitee" and not fuera:
+                d["espera"] = valor(dentro[f.name], hondo=hondo + 1)
+            elif not f.name.startswith("_") and not (fuera and f.name in ("iter", "ha_pasado")):
+                d["campos"].append(dict(valor(dentro[f.name], hondo=hondo + 1), nombre=f.name, desp=0))
+    # en qué línea está parado: en el .await número k de su función
+    ini = next((n for n, x in enumerate(LINEAS) if re.match(rf"\s*(pub )?async fn {funcion}\b", x)), None) if nombre.group(2) == "fn" and "::" not in nombre.group(1) else None
+    if estado > 2 and ini is not None:
+        paradas = [n + 1 for n in range(ini, len(LINEAS)) for _ in range(LINEAS[n].count(".await"))]
+        if estado - 3 < len(paradas):
+            d["linea"] = paradas[estado - 3]
+    d.pop("bytes", None)      # tiene huecos con basura
+
+
 presta = [False]      # el dato que se está leyendo lleva préstamos dentro: «Option<&Nodo>»
 
 
@@ -307,8 +338,20 @@ def valor(v, tipo=None, hondo=0):
                 break
         de = re.match(r"\s*impl\b.* for ([\w:]+)", cabecera(b.function.line)) if b is not None and b.function is not None and b.function.symtab.fullname() == FUENTE else None
         d.update(clase="dyn", ptr=int(v["pointer"]), tabla=int(v["vtable"]), de=de.group(1) if de else f"la closure de la línea {b.function.line}" if b is not None and b.function is not None and "dyn Fn" in d["tipo"] else "")
-        if d["tipo"].startswith("Box<"):
+        if d["tipo"].startswith("Box<") or nombre.startswith("alloc::boxed::Box<"):
             d["caja"] = True
+        # un «dyn Future»: el método de la lista (poll) dice qué función async es
+        m = re.search(r"(.*::\{async_(?:fn|block))(#\d+\})$", b.function.name) if "dyn Future" in d["tipo"] + nombre.replace("core::future::future::", "") and b is not None and b.function is not None else None
+        if m:
+            x = gdb.Value(d["ptr"]).cast(gdb.lookup_type(m.group(1) + "_env" + m.group(2)).pointer()).dereference()
+            d["dentro"] = valor(x, hondo=hondo + 1)
+            d["de"] = d["dentro"]["funcion"]
+    elif re.match(r"[^*&].*::\{async_(fn|block)_env#\d+\}(<.*>)?$", nombre):
+        futuro(d, v, t, hondo)
+    elif nombre.startswith("core::pin::Pin<"):
+        # un Pin es lo que lleva dentro (un Box o un préstamo), con la promesa de no mudarlo
+        x = valor(v[t.fields()[0]], "Box<>" if "::boxed::Box<" in nombre else None, hondo)
+        d = dict(x, tipo=re.sub(r"\{async (?:fn )?body of (\w+).*?\}", r"\1", d["tipo"]))
     elif re.match(r"alloc::rc::Rc<", nombre) and v["ptr"]["pointer"].type.strip_typedefs().code == gdb.TYPE_CODE_PTR:
         # un Rc: la dirección de un bloque con dos contadores y, detrás, el dato
         x = v["ptr"]["pointer"].dereference()
@@ -475,6 +518,10 @@ def nombre_funcion(f):
     if m and f.function() is not None:
         de = re.match(r"\s*impl\b.* for ([\w:]+)", cabecera(f.function().line))
         return f"{de.group(1)}::{m.group(1)}" if de else m.group(1)
+    n = re.sub(r"::\{async_fn#\d+\}$", "", n)
+    m = re.match(r"(.*)::\{async_block#\d+\}$", n)
+    if m:
+        return f"async de {limpio(m.group(1))}"
     m = re.match(r"(.*?)(::\{closure#\d+\})+$", n)
     if m:
         return f"closure de {limpio(m.group(1))}"
@@ -544,7 +591,7 @@ def marcos():
         while bloque is not None:
             for s in bloque:
                 # solo lo que escribe el programa: lo que hay dentro de println! y otras macros no
-                if not (s.is_variable or s.is_argument) or s.symtab.fullname() != FUENTE or s.name in ("args", "iter") or re.search(r"\bScope\b", str(s.type)):
+                if not (s.is_variable or s.is_argument) or s.symtab.fullname() != FUENTE or s.name in ("args", "iter", "_task_context") or re.search(r"\bScope\b", str(s.type)):
                     continue
                 # «let x;»: hasta que recibe un valor, lo que hay en su sitio es basura
                 if re.match(rf"\s*let (mut )?{re.escape(s.name)}\s*(:[^=]+)?;\s*$", LINEAS[s.line - 1]) and f"{s.name}:{s.line}" not in llenas.get((int(f.read_register("rsp")), nombre_funcion(f)), ()):
@@ -577,7 +624,9 @@ def marcos():
                             ida = movidas.get((int(f.read_register("rsp")), nombre_funcion(f)), {}).get(f"{clave}.{k}")
                             if ida is not None:
                                 var["campos"][k] = {x: campo[x] for x in ("tipo", "tam", "dir", "bytes", "nombre", "desp") if x in campo} | {"clase": "movida", "movida": ida}
-                except (gdb.error, gdb.MemoryError):
+                except (gdb.error, gdb.MemoryError) as e:
+                    if os.environ.get("RASTRO_VER"):
+                        print("rastro: no se lee", s.name, e, traceback.format_exc())
                     continue
                 var.update(nombre=s.name, linea=s.line, argumento=s.is_argument)
                 if v.address is not None:
@@ -591,6 +640,8 @@ def marcos():
             bloque = bloque.superblock
         variables.sort(key=lambda x: (not x["argumento"], x["linea"]))
         out.append({"funcion": nombre_funcion(f), "linea": sal.line, "variables": variables, "marco": int(f.read_register("rsp"))})
+        if "{async_" in (f.name() or ""):
+            out[-1]["async"] = True
         f = f.older()
     return out
 
@@ -639,8 +690,12 @@ def bloques(pila):
             elif q and q["clase"] == "mapa":     # sus bytes no: las casillas vacías tienen basura
                 x["pares"], x["casillas"], x["len"] = q["pares"], q["casillas"], q["len"]
                 del x["bytes"]
-            elif q and q["clase"] == "caja" and "dentro" in q:
+            elif q and (q["clase"] == "caja" or q.get("caja")) and "dentro" in q:
                 x["elementos"], x["len"], x["uno"] = [q["dentro"]], 1, True
+                if q["dentro"]["clase"] == "futuro":
+                    del x["bytes"]
+                    out.append(x)
+                    continue
                 x["bytes"] = encaja(x["bytes"], [(0, q["dentro"].get("bytes", ""))]) if b["tam"] <= 96 else x["bytes"]
             elif q and q["clase"] == "rc":      # sus bytes no: entre los contadores y el dato puede haber basura
                 x["fuertes"], x["debiles"] = q["fuertes"], q["debiles"]
@@ -676,6 +731,8 @@ def funciones():
     for bloque in (tabla.global_block(), tabla.static_block()):
         for s in bloque:
             if s.is_function and s.symtab.fullname() == FUENTE and s.name != f"{CAJA}::main" and not LINEAS[s.line - 1].strip().startswith("#["):
+                if "{async_" in str(s.type.target()):      # llamar a una función async no la ejecuta: solo la prepara
+                    continue
                 ini = int(s.value().address)
                 fin = gdb.block_for_pc(ini).end
                 dentro = [p for p in pcs if ini < p < fin]
@@ -873,6 +930,7 @@ while len(pasos) < MAX and vivo() and not panico and not senales:
         yo = actual()
     if es_del_programa(sal):
         aquis[yo] = sitio(f)
+    suya = ("", "", 0)
     try:
         if es_del_programa(sal) and nombre_funcion(f) != "main" and sal.line == ultima_linea(f):
             vuelta = {"funcion": nombre_funcion(f)}
@@ -893,6 +951,8 @@ while len(pasos) < MAX and vivo() and not panico and not senales:
                 except (gdb.error, gdb.MemoryError, KeyError):
                     pass
         elif es_del_programa(sal):
+            antes = f.name() or ""
+            suya = (antes, nombre_funcion(f), int(f.read_register("rsp")))
             corre("next")
         # hasta la siguiente línea del programa: lo que queda de esta, o lo que hay fuera, se termina
         for _ in range(400):
@@ -916,6 +976,9 @@ while len(pasos) < MAX and vivo() and not panico and not senales:
                 corre("next")
             else:
                 break
+        # una función async que ha soltado el turno en un .await: su marco ya no está
+        if "{async_" in suya[0] and not vuelta and vivo() and not panico and actual() == yo and int(gdb.selected_frame().read_register("rsp")) > suya[2]:
+            vuelta = {"funcion": suya[1], "pausa": sal.line, "valor": {"tipo": "Poll", "tam": 0, "dir": None, "clase": "enum", "variante": "Pending", "campos": []}}
     except gdb.error as e:
         print("rastro: se para:", e)
         break

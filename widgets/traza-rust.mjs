@@ -117,7 +117,7 @@ pre.tc-term .lee{ color:#F2D38A; }
 .tc-var.movida .nm, .tc-var.movida .ty{ text-decoration:line-through; color:var(--filete); }
 .tc-var.movida{ background:#FAFAFA; } .tc-var.movida .l2{ color:var(--filete); }
 .tc-var.movida .nota{ color:#8A5A00; border-color:#B8862B; }
-.tc-elems .ix{ min-width:8.5ch !important; } .tc-mapa .ix{ min-width:10ch !important; } .tc-mapa .tc-vacio{ font-size:12.5px; font-weight:400; } .tc-elems .ptr{ font-weight:700; }
+.tc-elems .ix{ min-width:8.5ch !important; } .tc-mapa .ix{ min-width:10ch !important; } .tc-mapa .tc-vacio{ font-size:12.5px; font-weight:400; } .tc-elems .ptr{ font-weight:700; } .tc-futuro .ix{ min-width:13ch !important; } .tc-el .nota{ font:600 10px/1 var(--titulo); letter-spacing:.06em; text-transform:uppercase; color:var(--banda); border:1px dashed var(--filete); border-radius:3px; padding:2px 4px; }
 `;
 
 const PLANTILLA = `
@@ -133,7 +133,7 @@ const PLANTILLA = `
 
 const PALABRAS = new Set(("as async await break const continue crate dyn else enum extern false fn for if impl in let loop match mod move mut pub ref return self Self " +
   "static struct super trait true type unsafe use where while").split(" "));
-const TIPOS = new Set("i8 i16 i32 i64 i128 isize u8 u16 u32 u64 u128 usize f32 f64 bool char str String Vec Option Result Box Rc RefCell HashMap Arc Mutex MutexGuard JoinHandle Sender Receiver".split(" "));
+const TIPOS = new Set("i8 i16 i32 i64 i128 isize u8 u16 u32 u64 u128 usize f32 f64 bool char str String Vec Option Result Box Rc RefCell HashMap Arc Mutex MutexGuard JoinHandle Sender Receiver Pin Poll Future Waker Context".split(" "));
 const SENALES = {
   SIGSEGV: " (violación de segmento): ha intentado usar una dirección de memoria que no es suya.",
   SIGABRT: " (abortar): el propio programa ha pedido pararse.",
@@ -255,6 +255,7 @@ function texto(v) {
     case "rc": case "refcell": case "mutex": return v.dentro ? texto(v.dentro) : "…";
     case "closure": return "closure";
     case "recibo": return "recibo";
+    case "futuro": return v.funcion + (v.estado === "nuevo" ? ", sin empezar" : v.estado === "hecho" ? ", terminada" : v.linea ? ", por la línea " + v.linea : v.campos.length ? "(" + v.campos.map(texto).join(", ") + ")" : "");
     case "canal": return v.extremo;
     case "iter": return v.quedan ? "[" + v.quedan.map(texto).join(", ") + "]" : "iterador";
     case "enum": return v.variante + (!v.campos.length ? "" : /^\d/.test(v.campos[0].nombre) ? "(" + v.campos.map(c => c.clase === "ref" ? "&…" : texto(c)).join(", ") + ")" : " { " + v.campos.map(c => c.nombre + ": " + texto(c)).join(", ") + " }");
@@ -321,6 +322,18 @@ function dibuja(el, C, D) {
 
   // ── quién es quién en la memoria ──
   const partes = v => [].concat(v.elementos || [], v.campos || [], v.dentro ? [v.dentro] : []);
+  // las variables de una función async pueden estar en el montón, dentro de su futuro
+  const enMonton = (v, paso) => (paso.monton || []).findIndex(b => v.dir >= b.dir && v.dir < b.dir + b.tam);
+  // el futuro de una función async que está en la pila: si hay varios, el que guarda alguna de sus variables
+  function suFuturo(m, paso) {
+    const out = [];
+    const mira = (v, b) => { if (v.clase === "futuro" && v.funcion === m.funcion) out.push([v, b]); [].concat(partes(v), v.espera ? [v.espera] : []).forEach(x => mira(x, b)); };
+    (paso.monton || []).forEach(b => b.vivo && (b.elementos || []).forEach(e => { if (e.clase !== "dyn" && e.clase !== "caja") mira(e, b); }));
+    const suyo = out.length > 1 && out.find(([, b]) => m.variables.some(v => v.dir >= b.dir && v.dir < b.dir + b.tam));
+    return out.length === 1 ? out[0][0] : suyo ? suyo[0] : null;
+  }
+  const enMarcha = (f, paso) => paso.todas.some(m => m.async && suFuturo(m, paso) === f);
+  const marcapaginas = f => f.estado === "nuevo" ? "al principio" : f.estado === "hecho" ? "terminada" : f.estado === "roto" ? "rota" : f.linea ? "línea " + f.linea : "a medias";
   function destino(dir, paso, uno, tipo) {
     // un préstamo de un campo: se nombra el campo («ana.nota») si es de su tipo, y no del struct entero
     for (const m of paso.todas) for (const v of m.variables) {
@@ -328,7 +341,7 @@ function dibuja(el, C, D) {
       if (c) return { nombre: v.nombre + "." + c.nombre };
     }
     for (const m of paso.todas) for (const v of m.variables)
-      if (v.clase !== "movida" && dir >= v.dir && dir < v.dir + Math.max(v.tam, 1)) return { nombre: v.nombre + (uno && v.clase === "array" && v.elementos.length ? "[" + Math.floor((dir - v.dir) / v.elementos[0].tam) + "]" : "") };
+      if (v.clase !== "movida" && !(m.async && enMonton(v, paso) >= 0) && dir >= v.dir && dir < v.dir + Math.max(v.tam, 1)) return { nombre: v.nombre + (uno && v.clase === "array" && v.elementos.length ? "[" + Math.floor((dir - v.dir) / v.elementos[0].tam) + "]" : "") };
     const n = (paso.monton || []).findIndex(b => dir >= b.dir && dir < b.dir + Math.max(b.tam, 1));
     if (n >= 0) {
       const b = paso.monton[n], e = uno && b.vivo && !b.uno && b.fuertes === undefined && b.elementos && b.elementos.length && b.elementos[0].tam ? "[" + Math.floor((dir - b.dir) / b.elementos[0].tam) + "]" : "";
@@ -462,6 +475,12 @@ function dibuja(el, C, D) {
     : v.clase === "enum" && lleva(v) ? esc(v.variante) + "(" + v.campos.map(c => conFlechas(c, paso)).join(", ") + ")" : esc(texto(v)) + (v.ptr !== undefined ? " " + flecha(v, paso) : "");
   // y un bloque con un solo dato, campo a campo
   function unDato(d, antes, paso) {
+    if (d.clase === "futuro") {
+      const w = antes && antes.clase === "futuro" ? antes : null, va = enMarcha(d, paso);
+      return fila("receta", esc(d.funcion)) + fila("marcapáginas", marcapaginas(d), va ? '<span class="nota">en marcha</span>' : "", w && (w.estado !== d.estado || w.linea !== d.linea) ? "cambia" : "") +
+        d.campos.map(c => fila(esc(c.nombre), esc(texto(c)) + (c.ptr !== undefined ? " " + flecha(c, paso) : ""), "", w && !w.campos.some(x => x.nombre === c.nombre && texto(x) === texto(c)) ? "cambia" : "")).join("") +
+        (d.espera && !va ? fila("espera a", esc(texto(d.espera))) : "");
+    }
     if (!lleva(d) && d.clase !== "struct") return fila("dato", conFlechas(d, paso), d.bytes && d.clase !== "refcell" && d.clase !== "mutex" ? '<span class="bytes">' + bytesHtml(d.bytes, 8) + "</span>" : "", antes && texto(antes) !== texto(d) ? "cambia" : "");
     if (d.clase === "refcell" || d.clase === "mutex") return unDato(d.dentro, antes && antes.dentro, paso);
     const nombres = d.campos.map((c, i) => /^\d/.test(c.nombre) ? d.campos.length === 1 ? "dato" : "dato " + (i + 1) : "." + c.nombre);
@@ -528,7 +547,7 @@ function dibuja(el, C, D) {
         const movida = v.clase === "movida";
         const cl = movida ? " movida" : antes && !ant ? " nueva" : ant && ant.bytes !== v.bytes && (!v.campos || v.clase === "enum") && v.clase !== "array" ? " cambia" : "";
         const val = movida ? "" : v.clase === "ref" ? flecha(v, paso) || (v.vale ? "= " + esc(texto(v)) : "") : v.clase === "funcion" ? '<span class="ptr">→ la función ' + esc(v.valor) + "</span>" : v.clase === "iter" ? (v.quedan ? (v.quedan.length ? "quedan " + esc(v.quedan.map(texto).join(", ")) : "no queda nada") : "") : v.clase === "dyn" ? "" : v.clase === "caja" || v.clase === "rc" ? "= " + esc(texto(v)) + " " + flecha(v, paso) : v.clase === "refcell" || v.clase === "mutex" || (v.campos && v.clase !== "enum") || v.clase === "array" ? "" : "= " + esc(texto(v));
-        const nota = movida ? aDonde(v.movida) : v.tapada ? "tapada" : v.capturada ? (multi ? (deOtro(v, paso) ? "prestada" : "se la ha llevado") : "capturada") : /^MutexGuard</.test(v.tipo) ? "el cucharón" : /^RefMut</.test(v.tipo) ? "obra" : /^Ref</.test(v.tipo) ? "visita" : v.clase === "closure" && !v.campos.length ? "no lleva nada" : /^&mut /.test(v.tipo) ? "prestado, para cambiarlo" : /^&/.test(v.tipo) && (v.clase === "ref" || v.clase === "dyn" || v.clase === "trozo" && destino(v.ptr, paso)) ? "prestado" : "";
+        const nota = movida ? aDonde(v.movida) : v.tapada ? "tapada" : v.capturada ? (multi ? (deOtro(v, paso) ? "prestada" : "se la ha llevado") : "capturada") : /^MutexGuard</.test(v.tipo) ? "el cucharón" : m.async && enMonton(v, paso) >= 0 ? "guardada en el bloque " + (enMonton(v, paso) + 1) : /^RefMut</.test(v.tipo) ? "obra" : /^Ref</.test(v.tipo) ? "visita" : v.clase === "closure" && !v.campos.length ? "no lleva nada" : /^&mut /.test(v.tipo) ? "prestado, para cambiarlo" : /^&/.test(v.tipo) && (v.clase === "ref" || v.clase === "dyn" || v.clase === "trozo" && destino(v.ptr, paso)) ? "prestado" : "";
         h += '<div class="tc-var' + cl + '"><div class="l1"><span class="nm">' + esc(v.nombre) + '</span><span class="ty">' + esc(v.tipo) + '</span><span class="vl">' + val + "</span>" +
           (nota ? '<span class="nota">' + esc(nota) + "</span>" : "") + '</div><div class="l2"><span>' + hex(v.dir) + " · " + v.tam + (v.tam === 1 ? " byte" : " bytes") + "</span>" +
           (simple(v) || v.clase === "ref" || v.clase === "caja" || v.clase === "rc" || movida ? '<span class="bytes">' + bytesHtml(v.bytes, movida ? 8 : 16) + "</span>" : "") +
@@ -564,7 +583,7 @@ function dibuja(el, C, D) {
               (d && d.clase === "mutex" ? fila("cucharón", esc(cucharon(d)), "", x && x.cerrojo !== d.cerrojo ? "cambia" : "") : "") +
               (d && d.clase === "refcell" ? fila("conserje", esc(estado(d)), "", x && x.prestado !== d.prestado ? "cambia" : "") : "") + "</div></div>";
           }
-          else if (b.uno) h += '<div class="tc-var"><div class="tc-elems">' + unDato(b.elementos[0], ba && ba.elementos && ba.elementos[0], paso) + "</div></div>";
+          else if (b.uno) h += '<div class="tc-var"><div class="tc-elems' + (b.elementos[0].clase === "futuro" ? " tc-futuro" : "") + '">' + unDato(b.elementos[0], ba && ba.elementos && ba.elementos[0], paso) + "</div></div>";
           else if (b.elementos && b.elementos.length) h += '<div class="tc-var"><div class="tc-elems">' + b.elementos.map((e, j) => fila("[" + j + "]", esc(texto(e)) + (simple(e) ? "" : " " + flecha(e, paso)),
             '<span class="bytes">' + bytesHtml(e.bytes, 8) + "</span>", ba && ba.elementos && (!ba.elementos[j] || ba.elementos[j].bytes !== e.bytes) ? "cambia" : "")).join("") +
             (b.elementos[0].tam && b.tam > b.len * b.elementos[0].tam ? fila("", '<span class="tc-vacio">sitio libre para ' + (b.tam / b.elementos[0].tam - b.len) + " más</span>") : "") + "</div></div>";
@@ -585,9 +604,11 @@ function dibuja(el, C, D) {
   }
 
   // ── la narración ──
-  function control(desde, hasta) {
+  function control(desde, hasta, paso) {
     const t = (lineas[desde - 1] || "").trim(), sigue = hasta === desde + 1, va = "la línea " + hasta;
     let m;
+    if (/^(pub )?async fn /.test(t)) { const f = paso.pila[0].async && suFuturo(paso.pila[0], paso); return (f ? f.estado === "nuevo" : sigue) ? "es la primera vez que se le pregunta, y empieza por el principio" : "el marcapáginas la lleva derecha a " + va; }
+    if (/\.await\b/.test(t) && hasta > desde) return "lo que esperaba ya está, y puede seguir";
     if ((m = t.match(/^(?:let .*= |\} else )?if (.*) \{$/)) && !/^let /.test(m[1]))
       return "la condición " + cod(m[1]) + (sigue ? " se cumple, y entra en su bloque" : " no se cumple: la flecha salta a " + va);
     if ((m = t.match(/^(?:\} else )?(if|while) let (.*?) = (.*) \{$/)))
@@ -631,7 +652,7 @@ function dibuja(el, C, D) {
     if (v.clase === "struct") return cod(texto(v)) + ". En la pila ocupa " + v.tam + " bytes, los de todos sus campos";
     if (v.clase === "enum" && v.campos.length) {
       const d = v.campos.find(x => x.ptr && ["string", "vec", "caja"].includes(x.clase) && destino(x.ptr, paso));
-      return cod(texto(v)) + ". En la pila ocupa " + v.tam + " bytes, sea la opción que sea" + (d ? "; lo que lleva dentro está en el " + cod(bloqueDe(d.ptr, paso)) + " del montón" : "");
+      return cod(texto(v)) + (v.tam > 1 ? ". En la pila ocupa " + v.tam + " bytes, sea la opción que sea" : "") + (d ? "; lo que lleva dentro está en el " + cod(bloqueDe(d.ptr, paso)) + " del montón" : "");
     }
     return cod(texto(v));
   }
@@ -693,12 +714,20 @@ function dibuja(el, C, D) {
         a = Object.assign({}, a, { pila: y.pila, linea: y.pila[0].linea });
       }
     }
-    if (vu) out.push((vu.funcion.startsWith("closure de ") ? "La closure" : cod(vu.funcion)) + " termina" + (vu.valor && vu.valor.clase !== "otro" ? " y devuelve " + (vu.valor.clase === "closure" ? "una closure" : cod(texto(vu.valor))) : "") + ": su marco desaparece de la pila.");
+    if (vu && vu.pausa) {
+      const f = suFuturo({ funcion: vu.funcion, variables: [] }, p), g = f && suFuturo({ funcion: vu.funcion, variables: [] }, antesDe);
+      const guarda = f && f.campos.length && (!g || g.estado === "nuevo") ? f.campos.filter(c => !g || !g.campos.some(x => x.nombre === c.nombre)).map(c => cod(c.nombre + " = " + texto(c))) : [];
+      out.push(cod(vu.funcion) + " no puede seguir: deja el marcapáginas en la línea " + vu.pausa + ", suelta el turno y contesta " + cod("Pending") + ". Su marco desaparece de la pila" + (guarda.length ? ", pero " + lista(guarda) + (guarda.length === 1 ? " se queda guardada" : " se quedan guardadas") + " en el montón" : "") + ".");
+      // las que la estaban esperando a ella
+      a.pila.filter(m => m.async && m.funcion !== vu.funcion && !p.pila.some(x => x.marco === m.marco && x.funcion === m.funcion)).forEach(m =>
+        out.push("Y " + cod(m.funcion) + ", que la estaba esperando, tampoco puede seguir: deja el suyo en la línea " + m.linea + ", y su marco se va también."));
+    }
+    else if (vu) out.push((vu.funcion.startsWith("closure de ") ? "La closure" : cod(vu.funcion)) + " termina" + (vu.valor && vu.valor.clase !== "otro" ? " y devuelve " + (vu.valor.clase === "closure" ? "una closure" : cod(texto(vu.valor))) : "") + ": su marco desaparece de la pila.");
     const nuevos = Math.max(0, p.pila.length - (a.pila.length - (vu ? 1 : 0)));
     const closureDe = m => m.funcion.startsWith("closure de ");
     for (let n = nuevos - 1; n >= 0; n--) {
       const m = p.pila[n], abajo = p.pila[n + 1], args = m.variables.filter(v => v.argumento).map(v => cod(v.nombre + " = " + (v.clase === "ref" && v.vale && !destino(v.ptr, p) ? texto(v) : v.clase === "ref" || v.clase === "dyn" ? (/^&mut /.test(v.tipo) ? "&mut " : "&") + ((destino(v.ptr, p, v.clase === "ref" && !/^&(mut )?\[/.test(v.tipo), v.tipo) || {}).nombre || v.tipo.replace(/^&(mut )?/, "")) : texto(v))));
-      out.push((closureDe(m) ? "Se llama a la closure de la línea " + m.linea : "Se llama a " + cod(m.funcion)) + (args.length ? " con " + lista(args) : "") + (abajo ? ": encima del marco de " + cod(abajo.funcion) + " aparece el suyo." : "."));
+      out.push((m.async ? "Se le pregunta a " + cod(m.funcion) : closureDe(m) ? "Se llama a la closure de la línea " + m.linea : "Se llama a " + cod(m.funcion)) + (args.length ? " con " + lista(args) : "") + (abajo ? ": encima del marco de " + (closureDe(abajo) ? "la closure" : cod(abajo.funcion)) + " aparece el suyo." : "."));
     }
     const quien = vu ? (a.pila.find(f => f.marco === p.pila[0].marco) || a.pila[0]).linea : a.linea;
     const hechos = [];
@@ -710,6 +739,8 @@ function dibuja(el, C, D) {
       const viejas = Object.fromEntries(ma.variables.map(v => [clave(v), v])), ahora = new Set(m.variables.map(clave));
       m.variables.forEach(v => {
         const w = viejas[clave(v)];
+        // una función async que vuelve por donde iba
+        if (!w && m.async && n === 0 && /^\s*(pub )?async fn /.test(lineas[ma.linea - 1]) && m.linea > ma.linea + 1) { hechos.push("recupera " + cod(v.nombre + " = " + texto(v))); return; }
         if (!w) { if (v.clase !== "movida" && !m.variables.some(x => viejas[clave(x)] && (x.clase === "movida" && x.movida.variable === v.nombre && viejas[clave(x)].clase !== "movida" || (x.campos || []).some((c, j) => c.clase === "movida" && c.movida.variable === v.nombre && viejas[clave(x)].campos && viejas[clave(x)].campos[j] && viejas[clave(x)].campos[j].clase !== "movida")))) { const tapa = m.variables.some(x => x !== v && x.nombre === v.nombre && x.tapada);
           hechos.push((tapa ? "aparece otra variable llamada " : "aparece ") + cod(v.nombre) + (["closure", "iter", "recibo", "canal"].includes(v.clase) || /^(Ref(Mut)?|MutexGuard)</.test(v.tipo) ? ", " : ", de tipo " + cod(v.tipo) + ", con ") + (["ref", "trozo", "dyn", "closure", "iter", "funcion", "recibo", "canal"].includes(v.clase) ? "" : v.clase === "ref" ? "" : "el valor ") + dice(v, p) + (tapa ? ". La de antes sigue en su sitio, pero queda <b>tapada</b>" : ""));
           } return; }
@@ -763,7 +794,7 @@ function dibuja(el, C, D) {
       else if (e.tipo === "libera") hechos.push("se <b>libera</b> el " + cod(bloqueDe(e.dir, p)) + " del montón: su dueña desaparece");
       if (e.tipo === "crece") hechos.push("el bloque crece hasta " + e.tam + " bytes" + (e.antes !== e.dir ? ": no cabía donde estaba, así que se copia a otro sitio y se libera el viejo" : ", sin moverse de sitio"));
     });
-    const ctl = nuevos > 0 || (p.hilo !== antesDe.hilo && a.linea === p.linea) || (vu && !/^(\} else )?(if|while) /.test((lineas[quien - 1] || "").trim())) ? "" : control(quien, p.linea);
+    const ctl = nuevos > 0 || (p.hilo !== antesDe.hilo && a.linea === p.linea) || (vu && !/^(\} else )?(if|while) /.test((lineas[quien - 1] || "").trim())) ? "" : control(quien, p.linea, p);
     if (ctl) hechos.unshift(ctl);
     // lo que entra en un canal y lo que sale de él
     const ca = (antesDe.canales || [])[0], cp = (p.canales || [])[0];

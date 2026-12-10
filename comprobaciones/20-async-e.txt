@@ -1,0 +1,8 @@
+$ rustc --edition 2024 programa.rs
+$ ./programa
+pongo el agua
+pongo el pan
+sirvo el café
+unto la mantequilla
+a desayunar
+(código de salida 0)

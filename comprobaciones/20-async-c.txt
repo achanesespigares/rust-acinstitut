@@ -1,0 +1,6 @@
+$ rustc --edition 2024 programa.rs
+$ ./programa
+true
+true
+400 gramos, lista
+(código de salida 0)

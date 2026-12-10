@@ -1,0 +1,6 @@
+$ rustc --edition 2024 programa.rs
+$ ./programa
+bizcocho
+2 preguntas
+~ 20866546 preguntas
+(código de salida 0)
