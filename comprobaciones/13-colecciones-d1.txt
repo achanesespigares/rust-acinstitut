@@ -1,0 +1,33 @@
+$ rustc --edition 2024 programa.rs
+warning: variable does not need to be mutable
+ --> programa.rs:2:9
+  |
+2 |     let mut v = vec![7, 9, 5];
+  |         ----^
+  |         |
+  |         help: remove this `mut`
+  |
+  = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+error[E0382]: borrow of moved value: `v`
+ --> programa.rs:6:20
+  |
+2 |     let mut v = vec![7, 9, 5];
+  |         ----- move occurs because `v` has type `Vec<i32>`, which does not implement the `Copy` trait
+3 |     for n in v {
+  |              - `v` moved due to this implicit call to `.into_iter()`
+...
+6 |     println!("{}", v.len());
+  |                    ^ value borrowed here after move
+  |
+note: the `for` loop is desugared into a call to `std::iter::IntoIterator::into_iter`, which takes ownership of the receiver `self`, which moves `v`
+ --> /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/core/src/iter/traits/collect.rs:312:17
+help: consider iterating over a slice of the `Vec<i32>`'s content to avoid moving into the `for` loop
+  |
+3 |     for n in &v {
+  |              +
+
+error: aborting due to 1 previous error; 1 warning emitted
+
+For more information about this error, try `rustc --explain E0382`.
+(no compila)

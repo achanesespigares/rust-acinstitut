@@ -1,0 +1,20 @@
+$ rustc --edition 2024 programa.rs
+error[E0382]: borrow of moved value: `nombre`
+ --> programa.rs:7:16
+  |
+5 |     let nombre = String::from("Ana");
+  |         ------ move occurs because `nombre` has type `String`, which does not implement the `Copy` trait
+6 |     agenda.insert(nombre, 600);
+  |                   ------ value moved here
+7 |     println!("{nombre}");
+  |                ^^^^^^ value borrowed here after move
+  |
+help: consider cloning the value if the performance cost is acceptable
+  |
+6 |     agenda.insert(nombre.clone(), 600);
+  |                         ++++++++
+
+error: aborting due to 1 previous error
+
+For more information about this error, try `rustc --explain E0382`.
+(no compila)

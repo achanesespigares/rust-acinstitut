@@ -222,6 +222,21 @@ def valor(v, tipo=None, hondo=0):
         d.update(clase="vec", ptr=p, len=n, cap=cap)
         pp = gdb.Value(p).cast(dentro.pointer())
         d["elementos"] = [valor((pp + i).dereference(), hondo=hondo + 1) for i in range(min(n, 32))]
+    elif nombre.startswith("std::collections::hash::map::HashMap<"):
+        # una tabla de casillas; delante de ellas, un byte por casilla que dice si está ocupada
+        tabla = v["base"]["table"]
+        par = tabla.type.strip_typedefs().template_argument(0)
+        dentro = tabla["table"]
+        ctrl, casillas, n = numero(dentro["ctrl"]), int(dentro["bucket_mask"]) + 1, int(dentro["items"])
+        pp = gdb.Value(ctrl).cast(par.pointer())
+        pares = []
+        for i, b in enumerate(lee(ctrl, casillas)) if casillas > 1 else []:
+            if b < 0x80:
+                x = (pp - i - 1).dereference()
+                pares.append({"casilla": i, "clave": valor(x["__0"], hondo=hondo + 1), "valor": valor(x["__1"], hondo=hondo + 1)})
+        largo = casillas * par.sizeof
+        d.update(clase="mapa", ptr=ctrl - largo - -largo % 16 if casillas > 1 else ctrl, len=n, cap=n + int(dentro["growth_left"]),
+                 casillas=casillas if casillas > 1 else 0, pares=sorted(pares, key=lambda x: x["clave"].get("texto") or x["clave"].get("valor") or ""))
     elif c == gdb.TYPE_CODE_STRUCT and [f.name for f in t.fields()] == ["data_ptr", "length"]:
         p, n = int(v["data_ptr"]), int(v["length"])
         d.update(clase="trozo", ptr=p, len=n)
@@ -390,8 +405,11 @@ def bloques(pila):
 
     def busca(v):
         p = v.get("ptr")
-        if p in monton and v["clase"] in ("string", "vec", "caja"):
+        if p in monton and v["clase"] in ("string", "vec", "caja", "mapa"):
             que.setdefault(p, v)
+        for x in v.get("pares", []):
+            busca(x["clave"])
+            busca(x["valor"])
         for x in v.get("elementos", []) + v.get("campos", []) + ([v["dentro"]] if "dentro" in v else []):
             busca(x)
 
@@ -411,6 +429,9 @@ def bloques(pila):
             elif q and q["clase"] == "vec":
                 x["elementos"], x["len"] = q["elementos"], q["len"]
                 x["bytes"] = encaja(x["bytes"], [(e["dir"] - d, e["bytes"]) for e in q["elementos"] if e.get("bytes") and e["dir"] + e["tam"] <= d + 96])
+            elif q and q["clase"] == "mapa":     # sus bytes no: las casillas vacías tienen basura
+                x["pares"], x["casillas"], x["len"] = q["pares"], q["casillas"], q["len"]
+                del x["bytes"]
             elif q and q["clase"] == "caja" and "dentro" in q:
                 x["elementos"], x["len"] = [q["dentro"]], 1
         out.append(x)

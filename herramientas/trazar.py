@@ -138,8 +138,16 @@ def del_mir():
             destino = local.get(m.group(1), {}).get("nombre")
             a = {"variable": destino} if destino else {"devuelve": True} if m.group(1) == "_0" else {}
             if not a:
-                u = re.search(rf"= ([\w:<>&' ]+?)\([^;\n]*move {m.group(1)}\b", cuerpo)
-                if u:
+                u = re.search(rf"= ([\w:<>&', ]+?)\(([^;\n]*)move {m.group(1)}\b", cuerpo)
+                # «Vec::push(move _6, move _7)», con _6 = &mut _1: se guarda dentro de esa variable
+                quien = u and re.match(r"(?:copy|move) (_\d+), ", u.group(2))
+                quien = quien and re.search(rf"\n\s+{quien.group(1)} = &mut (_\d+);", cuerpo)
+                quien = quien and local.get(quien.group(1), {}).get("nombre")
+                if quien and re.search(r"::(push|push_back|push_front|insert)$", u.group(1)):
+                    a = {"variable": quien, "dentro": True}
+                elif u and u.group(1).endswith("IntoIterator>::into_iter"):
+                    a = {"bucle": True}
+                elif u:
                     a = {"funcion": re.sub(r"::<.*", "", limpio(u.group(1)))}
             x = {"linea": int(m.group(6)), "nombre": origen["nombre"], "declarada": origen["linea"], "a": a}
             mueve.append(dict(x, campo=int(m.group(5))) if m.group(5) else x)
@@ -155,7 +163,8 @@ def del_mir():
 
 
 def para_gdb():
-    subprocess.run(["cc", "-O1", "-c", str(RAIZ / "herramientas" / "vigia.c"), "-o", "vigia.o"], cwd=RUTA, check=True)
+    azar = ["-DAZAR_FIJO"] if re.search(r"\bHash(Map|Set)\b", (RUTA / "programa.rs").read_text(encoding="utf-8")) else []
+    subprocess.run(["cc", "-O1", "-c", *azar, str(RAIZ / "herramientas" / "vigia.c"), "-o", "vigia.o"], cwd=RUTA, check=True)
     envueltas = ",".join("--wrap=" + f for f in ("malloc", "calloc", "realloc", "free"))
     r = rustc("-g", "-C", "codegen-units=1", "-Zmir-opt-level=0", "-C", "link-arg=vigia.o", "-C", "link-arg=-Wl," + envueltas,
               "-o", "programa-gdb", nocturno=True)

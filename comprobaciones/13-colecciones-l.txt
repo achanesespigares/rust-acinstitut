@@ -1,0 +1,8 @@
+$ rustc --edition 2024 programa.rs
+$ ./programa
+La caja de los tres lenguajes: Python
+(código de salida 0)
+$ printf 'v = [5, 5, 7]\nfor n in v:\n    if n == 5: v.remove(n)\nprint(v)\ntry: v[8]\nexcept IndexError: print("IndexError")\nd = {}\nd["z"] = 1\nd["a"] = 2\ntry: d["x"]\nexcept KeyError: print("KeyError", d.get("x"), list(d))\n' | python3 -
+[5, 7]
+IndexError
+KeyError None ['z', 'a']

@@ -1,0 +1,19 @@
+$ rustc --edition 2024 programa.rs
+$ ./programa
+Ana: 600
+Luis: 700
+1 parejas, sitio para 3
+2 parejas, sitio para 3
+3 parejas, sitio para 3
+4 parejas, sitio para 7
+5 parejas, sitio para 7
+6 parejas, sitio para 7
+7 parejas, sitio para 7
+8 parejas, sitio para 14
+9 parejas, sitio para 14
+1 de 4
+
+thread 'main' panicked at programa.rs:18:21:
+index out of bounds: the len is 1 but the index is 8
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+(código de salida 101)

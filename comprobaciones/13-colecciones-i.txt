@@ -1,0 +1,15 @@
+$ rustc --edition 2024 programa.rs
+error[E0599]: the method `insert` exists for struct `HashMap<f64, &str>`, but its trait bounds were not satisfied
+ --> programa.rs:5:11
+  |
+5 |     notas.insert(7.5, "Ana");
+  |           ^^^^^^
+  |
+  = note: the following trait bounds were not satisfied:
+          `f64: Eq`
+          `f64: Hash`
+
+error: aborting due to 1 previous error
+
+For more information about this error, try `rustc --explain E0599`.
+(no compila)
