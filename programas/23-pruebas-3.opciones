@@ -1,0 +1,1 @@
+{"pruebas": [{}, {"        assert!(n <= self.monedas);\n        self.monedas -= n;": "        self.monedas = self.monedas.saturating_sub(n);"}, {"n <= self.monedas": "n < self.monedas"}]}

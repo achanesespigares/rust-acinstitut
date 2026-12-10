@@ -1,0 +1,9 @@
+$ rustc --edition 2024 programa.rs
+$ ./programa
+true
+(código de salida 0)
+$ printf 'struct Hucha {\n    monedas: u32,\n}\n\nimpl Hucha {\n    fn saca(&mut self, n: u32) {\n        assert!(n < self.monedas);\n        self.monedas -= n;\n    }\n}\n\n#[test]\nfn saca_todas() {\n    let mut h = Hucha { monedas: 5 };\n    h.saca(5);\n    assert_eq!(h.monedas, 0);\n}\n' > h.rs; rustc --edition 2024 --test h.rs && ./h 2>&1 | grep '^test '| sed 's/; finished.*//'; sed -i 's/n < self/n <= self/' h.rs; rustc --edition 2024 --test h.rs && ./h 2>&1 | grep '^test ' | sed 's/; finished.*//'
+test saca_todas ... FAILED
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out
+test saca_todas ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out

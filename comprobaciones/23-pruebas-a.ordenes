@@ -1,0 +1,3 @@
+cargo new -q --vcs none --lib panaderia 2>/dev/null; sed '/^fn main/,$d' programa.rs > panaderia/src/lib.rs; cd panaderia && cargo test -q --lib -- --test-threads=1 2>&1 | grep result | sed 's/; finished.*//'; cargo test 2>/dev/null | grep -E '^test ' | sed 's/; finished.*//' | sort
+cd panaderia && sed -i 's/^    2$/    3/' src/lib.rs && cargo test --doc 2>/dev/null | grep -E '^test ' | sed 's/; finished.*//'
+cd panaderia && cargo build -q --release 2>/dev/null; strings target/release/libpanaderia.rlib 2>/dev/null | grep -c tres_barras

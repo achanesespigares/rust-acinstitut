@@ -1,0 +1,16 @@
+$ rustc --edition 2024 programa.rs
+$ ./programa
+6
+(código de salida 0)
+$ cargo new -q --vcs none --lib panaderia 2>/dev/null; sed '/^fn main/,$d' programa.rs > panaderia/src/lib.rs; cd panaderia && cargo test -q --lib -- --test-threads=1 2>&1 | grep result | sed 's/; finished.*//'; cargo test 2>/dev/null | grep -E '^test ' | sed 's/; finished.*//' | sort
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test pruebas::la_unidad ... ok
+test pruebas::tres_barras ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test src/lib.rs - precio (line 4) ... ok
+$ cd panaderia && sed -i 's/^    2$/    3/' src/lib.rs && cargo test --doc 2>/dev/null | grep -E '^test ' | sed 's/; finished.*//'
+test src/lib.rs - precio (line 4) ... FAILED
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out
+$ cd panaderia && cargo build -q --release 2>/dev/null; strings target/release/libpanaderia.rlib 2>/dev/null | grep -c tres_barras
+0

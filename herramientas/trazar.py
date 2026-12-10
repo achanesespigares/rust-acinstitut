@@ -53,8 +53,13 @@ def compila(fuente):
     for m in re.findall(r"^mod (\w+);", pathlib.Path(fuente).read_text(encoding="utf-8"), re.M):
         shutil.copy(RAIZ / "apoyo" / f"{m}.rs", RUTA)
     r = rustc("--error-format=json")
+    return (r.returncode == 0, *diagnosticos(r.stderr))
+
+
+def diagnosticos(salida):
+    """Lo que dice rustc (o Clippy): el texto y sus avisos y errores en piezas."""
     texto, piezas = "", []
-    for linea in r.stderr.splitlines():
+    for linea in salida.splitlines():
         d = json.loads(linea)
         if d.get("$message_type") != "diagnostic":
             continue
@@ -64,7 +69,7 @@ def compila(fuente):
         if d["level"] in ("error", "warning") and marcas:
             ayudas = [{"nivel": c["level"], "texto": c["message"]} for c in d["children"]]
             piezas.append({"nivel": d["level"], "codigo": (d.get("code") or {}).get("code"), "mensaje": d["message"], "marcas": marcas, "ayudas": ayudas})
-    return r.returncode == 0, texto, piezas
+    return texto, piezas
 
 
 def sin_pid(t):
@@ -238,6 +243,18 @@ def con_miri():
     return t
 
 
+def con_clippy():
+    """Lo que anota Clippy al margen de lo último que se ha compilado."""
+    r = subprocess.run(["clippy-driver", "--edition", "2024", "--error-format=json", "programa.rs", "-o", "clippy"], cwd=RUTA, capture_output=True, text=True, env=ENTORNO)
+    texto, piezas = diagnosticos(r.stderr)
+    # el enlace a la explicación y la nota de qué regla es, fuera: son muy largos
+    texto = re.sub(r"\n\s*= (help: for further information visit|note: `#\[(warn|deny)\().*", "", texto)
+    texto = re.sub(r"\n\s*\|(?=\n(\n|$))", "", texto)
+    texto = texto.rstrip("\n") + "\n"
+    piezas.sort(key=lambda p: next((m["linea"], m["col"]) for m in p["marcas"] if m["principal"]))
+    return {"mensajes": texto, "piezas": piezas}
+
+
 def opciones(ruta):
     """Lo que extraer.py deja apuntado junto al programa: si es de ensamblador, o el orden de sus hilos."""
     o = pathlib.Path(ruta).with_suffix(".opciones")
@@ -255,7 +272,9 @@ def traza(ruta):
          "compilacion": {"orden": " ".join(ORDEN), "mensajes": mensajes, "piezas": piezas, "ok": ok}}
     if entrada:
         t["entrada"] = entrada.read_text(encoding="utf-8")
-    if ok:
+    if ok and opciones(ruta).get("clippy"):
+        t["clippy"] = con_clippy()
+    elif ok:
         t["ejecucion"] = ejecuta(entrada)
         mir = del_mir()
         para_gdb()
@@ -292,5 +311,5 @@ def traza(ruta):
 
 
 if __name__ == "__main__":
-    for r in sys.argv[1:] or sorted(str(p) for p in (RAIZ / "programas").glob("*.rs") if not opciones(p).get("ensamblador")):
+    for r in sys.argv[1:] or sorted(str(p) for p in (RAIZ / "programas").glob("*.rs") if not opciones(p).keys() & {"ensamblador", "pruebas"}):
         traza(r)

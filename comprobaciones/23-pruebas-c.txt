@@ -1,0 +1,25 @@
+$ rustc --edition 2024 programa.rs
+warning: incorrect NaN comparison, NaN cannot be directly compared to itself
+  --> programa.rs:23:20
+   |
+23 |     println!("{}", media(&[]) == f64::NAN);
+   |                    ^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(invalid_nan_comparisons)]` on by default
+help: use `f32::is_nan()` or `f64::is_nan()` instead
+   |
+23 -     println!("{}", media(&[]) == f64::NAN);
+23 +     println!("{}", media(&[]).is_nan());
+   |
+
+warning: 1 warning emitted
+
+$ ./programa
+true false true
+0.30000000000000004
+[false, true, false, true, false]
+7.5 NaN
+false
+[40, 41]
+true
+(código de salida 0)

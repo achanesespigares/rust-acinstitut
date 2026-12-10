@@ -1,0 +1,1 @@
+{"pruebas": [{}, {"barras * 2": "barras + 3"}, {"barras * 2": "2 + 2 * (barras - 1)"}, {"barras * 2": "if barras == 0 { 0 } else { 2 + 2 * (barras - 1) }"}]}

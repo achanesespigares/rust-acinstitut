@@ -1,7 +1,7 @@
 # Comprobación con Rust de verdad. En cada push, GitHub instala Rust 1.100.1 y gdb y:
 #   1. saca de los capítulos los programas con visualizador (herramientas/extraer.py),
 #   2. los compila, los traza con gdb (herramientas/trazar.py), guarda el ensamblador
-#      de algunos (herramientas/ensamblar.py) y ejecuta las comprobaciones de cada
+#      de algunos (herramientas/ensamblar.py), pasa las pruebas de otros (probar.py) y ejecuta las comprobaciones de cada
 #      capítulo (herramientas/comprobar.py),
 #   3. falla si algo no coincide con lo guardado en el repositorio.
 # Lo que generan rustc y gdb queda como artefacto «rust» del trabajo, para guardarlo si cambia.
@@ -25,7 +25,7 @@ jobs:
           git diff --stat --exit-code programas || { echo "::error::programas/ no está al día con los capítulos"; exit 1; }
       - name: Instalar Rust 1.100.1, gdb y Miri
         run: |
-          rustup toolchain install 1.100.1 --profile minimal -c clippy
+          rustup toolchain install 1.100.1 --profile minimal -c clippy -c rustfmt
           rustup toolchain install nightly-2026-12-10 --profile minimal -c miri -c rust-src
           cargo +nightly-2026-12-10 miri setup
           sudo apt-get update -qq
@@ -38,6 +38,7 @@ jobs:
         run: |
           python3 herramientas/trazar.py
           python3 herramientas/ensamblar.py
+          python3 herramientas/probar.py
           python3 herramientas/comprobar.py
       - uses: actions/upload-artifact@v4
         if: always()
@@ -46,6 +47,7 @@ jobs:
           path: |
             datos/trazas/
             datos/ensamblador/
+            datos/pruebas/
             comprobaciones/*.txt
       - name: ¿Coincide con lo guardado?
         run: |

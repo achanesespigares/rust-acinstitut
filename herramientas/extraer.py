@@ -11,7 +11,8 @@ y su programa es el bloque de código Rust que tiene justo encima. Este script e
 programas/01-compilar-1.rs, con el mismo nombre que la traza. Después, herramientas/trazar.py lo
 compila con rustc, lo traza con gdb y escribe la traza. Si el visualizador es el de ensamblador
 (widgets/ensamblador.mjs), deja además un .opciones con las funciones que se comparan, para
-herramientas/ensamblar.py.
+herramientas/ensamblar.py. Y si es el de pruebas (widgets/pruebas.mjs), uno con las versiones del
+programa, para herramientas/probar.py.
 
 Uso:  python3 herramientas/extraer.py [capitulos/*.md]
 """
@@ -21,7 +22,7 @@ import re
 import sys
 
 RAIZ = pathlib.Path(__file__).resolve().parent.parent
-BLOQUE = re.compile(r"^(`{3,})\s*(rust|\{anywidget\}\s*\S*(?:traza-rust|ensamblador)\.mjs)\s*$")
+BLOQUE = re.compile(r"^(`{3,})\s*(rust|\{anywidget\}\s*\S*(?:traza-rust|ensamblador|pruebas)\.mjs)\s*$")
 EXTENSION = {"rust": ".rs"}
 
 
@@ -61,8 +62,11 @@ def main(archivos):
             fichas = datos.get("config", {}).get("fichas")
             if fichas:                        # el de ensamblador: qué funciones, y con qué nivel
                 (destino / f"{nombre}.opciones").write_text(json.dumps({"ensamblador": [[f["fn"], f.get("nivel", "O")] for f in fichas]}) + "\n", encoding="utf-8")
-            # hilos: el orden en que se siguen; azar: la salida cambia cada vez; miri: se ejecuta también con Miri
-            mas = {c: datos["config"][c] for c in ("hilos", "azar", "miri") if datos.get("config", {}).get(c)}
+            versiones = datos.get("config", {}).get("versiones")
+            if versiones:                     # el de pruebas: qué cambia en cada versión
+                (destino / f"{nombre}.opciones").write_text(json.dumps({"pruebas": [v.get("cambia", {}) for v in versiones]}, ensure_ascii=False) + "\n", encoding="utf-8")
+            # hilos: el orden en que se siguen; azar: la salida cambia cada vez; miri: se ejecuta también con Miri; clippy: lo lee Clippy
+            mas = {c: datos["config"][c] for c in ("hilos", "azar", "miri", "clippy") if datos.get("config", {}).get(c)}
             if mas:
                 (destino / f"{nombre}.opciones").write_text(json.dumps(mas) + "\n", encoding="utf-8")
             escritos.append(nombre)

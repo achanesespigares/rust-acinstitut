@@ -300,7 +300,9 @@ function dibuja(el, C, D) {
   const lista = xs => xs.length <= 1 ? xs.join("") : xs.slice(0, -1).join(", ") + (/^(<[^>]*>)*h?i/i.test(xs[xs.length - 1]) ? " e " : " y ") + xs[xs.length - 1];
   const conCodigo = s => esc(s).replace(/`([^`]+)`/g, "<code>$1</code>");
 
-  const compila = D.compilacion.ok;
+  // Clippy: el programa compila y va bien, pero al margen hay anotaciones; se recorren como los errores
+  const lapiz = D.clippy ? D.clippy.piezas : null;
+  const compila = D.compilacion.ok && !lapiz;
   const pasos = compila ? D.pasos : [];
   // «todas»: los marcos de todos los hilos, que pueden señalarse unos a otros
   const multi = pasos.some(p => p.hilos);
@@ -316,7 +318,7 @@ function dibuja(el, C, D) {
     for (const [re, es] of TRADUCE) if (re.test(t)) return t.replace(re, es);
     return "";
   };
-  const errores = D.compilacion.piezas.filter(p => p.nivel === "error");
+  const errores = lapiz || D.compilacion.piezas.filter(p => p.nivel === "error");
   const marcas = [];
   errores.forEach((p, n) => p.marcas.slice().sort((a, b) => a.principal - b.principal || a.linea - b.linea || a.col - b.col)
     .filter(m => m.principal || m.etiqueta || p.marcas.length === 1)
@@ -427,9 +429,9 @@ function dibuja(el, C, D) {
     q(".tc-codigo").innerHTML = lineas.map((l, n) => {
       const act = n + 1 === linea;
       const otros = (act || !multi || !enHilos ? [] : enHilos.filter(h => h.pila.length && h.pila[0].linea === n + 1).map(h => h.hilo)).join(",");
-      const aviso = D.compilacion.piezas.some(p => p.marcas.some(m => m.principal && m.linea === n + 1));
+      const aviso = (lapiz || D.compilacion.piezas).some(p => p.marcas.some(m => m.principal && m.linea === n + 1));
       const suyas = vistas.map((m, i) => ({ m, i })).filter(x => x.m.linea === n + 1);
-      const error = !compila && errores.some(p => p.marcas.some(m => m.principal && m.linea === n + 1)) || enMiri() && marcasMiri.some(m => m.principal && m.linea === n + 1);
+      const error = !compila && !lapiz && errores.some(p => p.marcas.some(m => m.principal && m.linea === n + 1)) || enMiri() && marcasMiri.some(m => m.principal && m.linea === n + 1);
       const cl = act ? " " + (clase || "activa") : error ? " error" : aviso ? " aviso" : "";
       let h = '<span class="ln' + cl + '"><span class="fl' + (otros ? " otro" : "") + '">' + (act ? "▶" + (quienVa || "") : otros ? otros : error || aviso ? "!" : "") + '</span><span class="no">' + (n + 1) + "</span>" + barras(n + 1) + "<span>" + (colorea(l) || " ") + "</span></span>";
       suyas.forEach(({ m, i }) => {
@@ -449,20 +451,20 @@ function dibuja(el, C, D) {
   }
 
   function pintaTerminal(hasta, fin) {
-    q(".tc-quien").textContent = enMiri() ? "Miri" : "rustc y el programa";
+    q(".tc-quien").textContent = enMiri() ? "Miri" : lapiz ? "Clippy" : "rustc y el programa";
     if (enMiri()) {
       q(".tc-term").innerHTML = '<span class="prompt">$ </span>cargo +nightly miri run\n' + esc(miri.salida) + (miri.texto || "").split("\n").map(m => /^error/.test(m) || /\^/.test(m) ? '<span class="err">' + esc(m) + "</span>" : esc(m)).join("\n") +
         (miri.ok ? '<span class="fin">(Miri no ha visto nada raro)</span>' : '<span class="fin">(Miri no deja seguir al programa)</span>');
       return;
     }
-    let h = '<span class="prompt">$ </span>' + esc(D.compilacion.orden) + "\n", clase = "";
-    (D.compilacion.mensajes || "").split("\n").forEach((m, i, xs) => {
+    let h = '<span class="prompt">$ </span>' + (lapiz ? "cargo clippy" : esc(D.compilacion.orden)) + "\n", clase = "";
+    ((lapiz ? D.clippy : D.compilacion).mensajes || "").split("\n").forEach((m, i, xs) => {
       if (!m && i === xs.length - 1) return;
       if (/^error/.test(m)) clase = "err"; else if (/^warning/.test(m)) clase = "avi"; else if (!m) clase = "";
       const c = /^(error|warning)/.test(m) || /\^/.test(m) ? clase : "";
       h += (c ? '<span class="' + c + '">' + esc(m) + "</span>" : esc(m)) + "\n";
     });
-    if (!compila) { q(".tc-term").innerHTML = h + '<span class="fin">(no se ha creado el programa)</span>'; return; }
+    if (!compila) { q(".tc-term").innerHTML = lapiz ? h : h + '<span class="fin">(no se ha creado el programa)</span>'; return; }
     h += '<span class="prompt">$ </span>./programa\n';
     let escrito = "";
     for (let i = 0; i < hasta; i++) {
@@ -673,6 +675,11 @@ function dibuja(el, C, D) {
   }
 
   function narraError(i) {
+    if (lapiz) {
+      if (i === 0) return "El programa compila y se ejecuta. Pero Clippy lo ha leído y ha dejado " + (lapiz.length === 1 ? "<b>una nota</b>" : "<b>" + lapiz.length + " notas</b>") + " al margen. Avanza para " + (lapiz.length === 1 ? "leerla." : "leerlas.");
+      const m = marcas[i - 1], ayuda = m.pieza.ayudas.map(a => traduce(a.texto)).find(Boolean), dice = traduce(m.pieza.mensaje);
+      return "Línea " + m.linea + (lapiz.length > 1 ? ", nota " + (m.n + 1) + " de " + lapiz.length : "") + ": Clippy dice " + cod(m.pieza.mensaje) + (dice ? ", o sea: " + conCodigo(dice) : "") + "." + (ayuda ? " " + conCodigo(ayuda) + "." : "");
+    }
     if (i === 0) return "El compilador ha leído el programa entero y no lo acepta: " + (errores.length === 1 ? "hay un error" : "hay " + errores.length + " errores") +
       (/^E\d+$/.test(errores[0].codigo || "") ? ", el " + cod(errores[0].codigo) : "") + ". No hay programa que ejecutar. Avanza para ver cómo lo razona.";
     const m = marcas[i - 1], es = traduce(m.etiqueta) || (!m.etiqueta ? traduce(m.pieza.mensaje) : "");
@@ -850,8 +857,8 @@ function dibuja(el, C, D) {
     const n = q(".tc-narr");
     if (!compila) {
       const m = k ? marcas[k - 1] : null;
-      pintaCodigo(m ? m.linea : null, "error");
-      q(".tc-donde").textContent = "no compila";
+      pintaCodigo(m ? m.linea : null, lapiz ? "aviso" : "error");
+      q(".tc-donde").textContent = lapiz ? "con Clippy" : "no compila";
       pintaTerminal(0, false);
     } else if (enMiri()) {
       const m = marcasMiri[k - deMiri - 1];
@@ -871,7 +878,7 @@ function dibuja(el, C, D) {
       else pintaMemoria(paso, k > 0 ? pasos[k - 1] : null);
     }
     n.innerHTML = narra(k) + (notas[k + 1] ? " " + notas[k + 1] : "");
-    n.classList.toggle("error", !compila || enMiri() && !miri.ok || (k === pasos.length && !!D.fin.panico));
+    n.classList.toggle("error", !compila && !lapiz || enMiri() && !miri.ok || (compila && k === pasos.length && !!D.fin.panico));
     q(".tc-cuenta").textContent = "paso " + (k - inicio + 1) + " de " + (total - inicio);
     q(".atras").disabled = k === inicio;
     q(".paso").disabled = k === total - 1;
