@@ -1,0 +1,27 @@
+$ rustc --edition 2024 programa.rs
+error[E0004]: non-exhaustive patterns: `Figura::Rectangulo(_, _)` not covered
+  --> programa.rs:8:11
+   |
+ 8 |     match figura {
+   |           ^^^^^^ pattern `Figura::Rectangulo(_, _)` not covered
+   |
+note: `Figura` defined here
+  --> programa.rs:1:6
+   |
+ 1 | enum Figura {
+   |      ^^^^^^
+ 2 |     Circulo(f64),
+ 3 |     Rectangulo(f64, f64),
+   |     ---------- not covered
+   = note: the matched value is of type `Figura`
+   = note: match arms with guards don't count towards exhaustivity
+help: ensure that all possible cases are being handled by adding a match arm with a wildcard pattern or an explicit pattern as shown
+   |
+10 ~         Figura::Circulo(_) => println!("Un círculo"),
+11 ~         Figura::Rectangulo(_, _) => todo!(),
+   |
+
+error: aborting due to 1 previous error
+
+For more information about this error, try `rustc --explain E0004`.
+(no compila)

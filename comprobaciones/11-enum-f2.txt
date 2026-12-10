@@ -1,0 +1,16 @@
+$ rustc --edition 2024 programa.rs
+warning: variant `Vacio` is never constructed
+ --> programa.rs:1:14
+  |
+1 | enum Buzon { Vacio, Carta(String) }
+  |      -----   ^^^^^
+  |      |
+  |      variant in this enum
+  |
+  = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: 1 warning emitted
+
+$ ./programa
+Hola
+(código de salida 0)

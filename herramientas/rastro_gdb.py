@@ -203,6 +203,18 @@ def valor(v, tipo=None, hondo=0):
     elif c == gdb.TYPE_CODE_STRUCT and re.match(rf"{CAJA}::\w+$", nombre) and all(f.name for f in t.fields()) and not any(f.is_base_class for f in t.fields()):
         d["clase"] = "struct"
         d["campos"] = [dict(valor(v[f.name], hondo=hondo + 1), nombre=f.name.removeprefix("__"), desp=f.bitpos // 8) for f in t.fields()]
+    elif c == gdb.TYPE_CODE_ENUM and "::" in str(v):
+        d.update(clase="enum", variante=str(v).split("::")[-1], campos=[])
+    elif c == gdb.TYPE_CODE_STRUCT and [f.name for f in t.fields()][:1] == [None] and len(t.fields()) == 2:
+        # un enum con datos: gdb enseña la etiqueta (sin nombre) y la variante que toca
+        eti, var = t.fields()
+        dentro = v[var]
+        d.update(clase="enum", variante=var.name)
+        d["campos"] = [dict(valor(dentro[f.name], hondo=hondo + 1), nombre=f.name.removeprefix("__"), desp=(var.bitpos + f.bitpos) // 8) for f in dentro.type.fields()]
+        de, n = eti.bitpos // 8, eti.type.sizeof
+        # si cae encima de los datos, es que Rust la ha escondido en un valor imposible
+        if d.get("bytes") and not any(x["desp"] < de + n and de < x["desp"] + x["tam"] for x in d["campos"]):
+            d["etiqueta"] = {"desp": de, "tam": n, "bytes": d["bytes"][2 * de:2 * (de + n)]}
     else:
         # «Option<u8>::Some(3)» se lee mejor como se escribe: Some(3)
         d["clase"], d["valor"] = "otro", re.sub(r"\b(?:Option|Result)<.*?>::(?=None|Some|Ok|Err)", "", limpio(str(v)))
@@ -262,6 +274,9 @@ def marcos():
                     continue
                 # «let x;»: hasta que recibe un valor, lo que hay en su sitio es basura
                 if re.match(rf"\s*let (mut )?{re.escape(s.name)}\s*(:[^=]+)?;", LINEAS[s.line - 1]) and f"{s.name}:{s.line}" not in llenas.get((int(f.read_register("rsp")), nombre_funcion(f)), ()):
+                    continue
+                # la línea que la crea aún no se ha ejecutado
+                if s.line == sal.line and not s.is_argument:
                     continue
                 clave = f"{s.name}:{s.line}"
                 ida = movidas.get((int(f.read_register("rsp")), nombre_funcion(f)), {}).get(clave)

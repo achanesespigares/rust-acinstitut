@@ -26,13 +26,13 @@ Elige aquí tu ruta. La elección se recuerda en todo el libro, y puedes cambiar
 
 ## Lo que hay ahora
 
-El libro está en marcha. Puedes leer [Cómo leer este libro](capitulos/00-como-leer.md) y la parte I completa: [Compilar y ejecutar](capitulos/01-compilar.md), [Variables y tipos](capitulos/02-variables.md), [Expresiones, conversiones y desbordamiento](capitulos/03-expresiones.md), [Decidir y repetir](capitulos/04-decidir.md) y [Funciones y la pila](capitulos/05-funciones.md). También la parte II, el corazón del libro: [La propiedad: un solo dueño](capitulos/06-propiedad.md), [Prestar: `&` y `&mut`](capitulos/07-prestar.md), [Trozos: `String`, `&str` y `&[T]`](capitulos/08-trozos.md), [`struct` y métodos](capitulos/09-struct.md) y [Tiempos de vida](capitulos/10-vidas.md). El plan completo (en negrita, lo que ya está escrito):
+El libro está en marcha. Puedes leer [Cómo leer este libro](capitulos/00-como-leer.md) y la parte I completa: [Compilar y ejecutar](capitulos/01-compilar.md), [Variables y tipos](capitulos/02-variables.md), [Expresiones, conversiones y desbordamiento](capitulos/03-expresiones.md), [Decidir y repetir](capitulos/04-decidir.md) y [Funciones y la pila](capitulos/05-funciones.md). También la parte II, el corazón del libro: [La propiedad: un solo dueño](capitulos/06-propiedad.md), [Prestar: `&` y `&mut`](capitulos/07-prestar.md), [Trozos: `String`, `&str` y `&[T]`](capitulos/08-trozos.md), [`struct` y métodos](capitulos/09-struct.md) y [Tiempos de vida](capitulos/10-vidas.md). Y ha empezado la parte III: [`enum` y `match`](capitulos/11-enum.md). El plan completo (en negrita, lo que ya está escrito):
 
 | Parte | Capítulos |
 |---|---|
 | I · Primeros pasos | **Compilar y ejecutar** · **Variables y tipos: `let` y `mut`** · **Expresiones, conversiones y desbordamiento** · **Decidir y repetir** · **Funciones y la pila** |
 | II · De quién es cada dato | **La propiedad: un solo dueño** · **Prestar: `&` y `&mut`** · **Trozos: `String`, `&str` y `&[T]`** · **`struct` y métodos** · **Tiempos de vida** |
-| III · Dar forma a los datos | `enum` y `match` · `Option` y `Result`: errores sin sorpresas · Colecciones: `Vec` y `HashMap` · Traits y genéricos · Closures e iteradores · `Box`, `Rc` y `RefCell` |
+| III · Dar forma a los datos | **`enum` y `match`** · `Option` y `Result`: errores sin sorpresas · Colecciones: `Vec` y `HashMap` · Traits y genéricos · Closures e iteradores · `Box`, `Rc` y `RefCell` |
 | IV · Rust por dentro | Cómo razona el verificador de préstamos · Abstraer sin pagar · Hilos, canales y `Mutex` · `async` y `await` · `unsafe` y Miri |
 | V · Trabajar como profesional | Módulos, crates y Cargo · Pruebas y Clippy · Rust desde Python y con C · Rendimiento: medir |
 | Proyectos | Contar palabras, de C a Rust · Un módulo rápido para Python |

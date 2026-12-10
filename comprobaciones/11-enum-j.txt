@@ -1,0 +1,16 @@
+$ rustc --edition 2024 programa.rs
+$ ./programa
+La caja de los tres lenguajes: C y Python
+(código de salida 0)
+$ printf '#include <stdio.h>\nenum luz { ROJO, AMBAR, VERDE };\nint main(void) { enum luz l = 7; switch (l) { case ROJO: puts("rojo"); break; case AMBAR: puts("ambar"); break; } printf("%%d\\n", l); }\n' > c.c && cc c.c -o c && ./c && cc -Wall c.c -o c
+7
+c.c: In function 'main':
+c.c:3:34: warning: enumeration value 'VERDE' not handled in switch [-Wswitch]
+    3 | int main(void) { enum luz l = 7; switch (l) { case ROJO: puts("rojo"); break; case AMBAR: puts("ambar"); break; } printf("%d\n", l); }
+      |                                  ^~~~~~
+$ printf '#include <stdio.h>\nunion u { double d; int n; };\nint main(void) { union u x; x.d = 8.5; printf("%%d\\n", x.n); }\n' > u.c && cc u.c -o u && ./u
+0
+$ printf 'from enum import Enum\nclass Semaforo(Enum):\n    ROJO = 0\n    AMBAR = 1\n    VERDE = 2\ntry: Semaforo(7)\nexcept ValueError: print("ValueError")\nclass Efectivo: pass\nclass Tarjeta:\n    def __init__(self, banco): self.banco = banco\ntry: Efectivo().banco\nexcept AttributeError: print("AttributeError")\nmatch Semaforo.VERDE:\n    case Semaforo.ROJO: print("rojo")\nprint("fin")\n' | python3 -
+ValueError
+AttributeError
+fin

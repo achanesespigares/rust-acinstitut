@@ -33,6 +33,7 @@ pre.tc-codigo{ margin:0; font:400 14px/1.85 var(--mono); overflow-x:auto; backgr
 .tc .vd i.mal, .tc-vidas i.mal{ background:repeating-linear-gradient(45deg, #A3152E 0 4px, #F3C9D1 4px 8px); }
 .tc .vd i.ini{ border-radius:4px 4px 0 0; margin-top:6px; } .tc .vd i.ult{ border-radius:0 0 4px 4px; margin-bottom:6px; } .tc .vd i.ini.ult{ border-radius:4px; }
 .tc-vidas{ display:flex; flex-wrap:wrap; gap:4px 18px; padding:8px 12px; border-bottom:1px solid var(--fila); font-size:13.5px; color:var(--sub); }
+.tc-vidas[hidden]{ display:none; }
 .tc-vidas span{ display:inline-flex; align-items:center; gap:7px; } .tc-vidas i{ width:8px; height:16px; border-radius:4px; flex:none; }
 .tc-vidas code{ font:600 13px/1.3 var(--mono); color:var(--tinta); background:none; padding:0; }
 .tc .ln.activa{ border-left-color:var(--acento); background:#F2DDE2; }
@@ -166,6 +167,7 @@ const TRADUCE = [
   [/^no implementation for (`.*`)$/, "no se sabe hacer $1"],
   [/^cannot find (?:macro|function|value) .*$/, ""],
   [/^borrow of moved value: (`.*`)$/, "se quiere leer $1, que ya se ha movido"],
+  [/^use of moved value$/, "se quiere usar un valor que ya se ha movido"],
   [/^use of moved value: (`.*`)$/, "se quiere usar $1, que ya se ha movido"],
   [/^first assignment to (`.*`)$/, "aquí recibe $1 su primer valor"],
   [/^cannot assign twice to immutable variable(?: `.*`)?$/, "no se le puede dar otro valor: esta variable no puede cambiar"],
@@ -182,6 +184,15 @@ const TRADUCE = [
   [/^expected due to this$/, "por esto se sabe qué tipo toca"],
   [/^expected integer, found floating-point number$/, "se esperaba un entero, y hay un número con decimales"],
   [/^mismatched types$/, "los tipos no coinciden"],
+  [/^non-exhaustive patterns: (`.*`) not covered$/, "el `match` no está completo: nadie se ocupa de $1"],
+  [/^patterns? (`.*`) not covered$/, "falta el caso $1"],
+  [/^unknown field$/, "aquí no hay ningún campo con ese nombre"],
+  [/^no field (`.*`) on type (`.*`)$/, "un $2 no tiene ningún campo $1"],
+  [/^recursive without indirection$/, "se contiene a sí mismo, sin nada de por medio"],
+  [/^recursive type (`.*`) has infinite size$/, "$1 ocuparía un sitio infinito"],
+  [/^value partially moved here$/, "aquí se mueve lo que lleva dentro"],
+  [/^value (?:borrowed|used) here after partial move$/, "aquí se quiere usar, cuando lo de dentro ya se ha movido"],
+  [/^(?:borrow|use) of partially moved value: (`.*`)$/, "se quiere usar $1, y lo que llevaba dentro ya se ha movido"],
   [/^not found in this scope$/, "nadie ha definido este nombre"],
 ];
 
@@ -207,6 +218,7 @@ function texto(v) {
     case "vec": case "array": return "[" + v.elementos.map(texto).join(", ") + "]";
     case "tupla": return "(" + v.campos.map(texto).join(", ") + ")";
     case "struct": return v.tipo + " { " + v.campos.map(c => c.nombre + ": " + texto(c)).join(", ") + " }";
+    case "enum": return v.variante + (!v.campos.length ? "" : /^\d/.test(v.campos[0].nombre) ? "(" + v.campos.map(texto).join(", ") + ")" : " { " + v.campos.map(c => c.nombre + ": " + texto(c)).join(", ") + " }");
     case "ref": case "caja": return v.dentro ? texto(v.dentro) : hex(v.ptr);
     case "char": return "'" + v.valor + "'";
     case "movida": return "…";
@@ -279,7 +291,7 @@ function dibuja(el, C, D) {
     const out = [];
     const mira = (v, nombre) => {
       if (["string", "vec", "caja"].includes(v.clase) && v.ptr === b.dir) out.push(nombre);
-      (v.campos || []).forEach(c => mira(c, nombre + "." + c.nombre));
+      (v.campos || []).forEach(c => mira(c, v.clase === "enum" ? nombre : nombre + "." + c.nombre));
       (v.elementos || []).forEach((e, i) => mira(e, nombre + "[" + i + "]"));
       if (v.dentro) mira(v.dentro, "*" + nombre);
     };
@@ -375,7 +387,7 @@ function dibuja(el, C, D) {
 
   // ── la memoria ──
   const fila = (ix, vl, extra, cl) => '<div class="tc-el' + (cl ? " " + cl : "") + '"><span class="ix">' + ix + '</span><span class="vl">' + vl + "</span>" + (extra || "") + "</div>";
-  const simple = v => ["entero", "real", "bool", "char", "otro"].includes(v.clase);
+  const simple = v => ["entero", "real", "bool", "char", "otro"].includes(v.clase) || (v.clase === "enum" && !v.campos.length && v.tam <= 8);
 
   // lo que va debajo del nombre y el valor: las piezas de un String o un Vec, los elementos, los campos
   function dentro(v, ant, paso) {
@@ -389,12 +401,26 @@ function dibuja(el, C, D) {
       return '<div class="tc-elems">' + v.elementos.map((e, j) => fila("[" + j + "]", esc(texto(e)) + (simple(e) ? "" : " " + flecha(e, paso)),
         '<span class="bytes">' + bytesHtml(e.bytes, 8) + "</span>", ant && ant.elementos && ant.elementos[j] && ant.elementos[j].bytes !== e.bytes ? "cambia" : en(v.dir + j * e.tam) ? "tz" : "")).join("") + "</div>";
     }
+    if (v.clase === "enum") {
+      if (simple(v)) return "";
+      // la etiqueta dice cuál de las opciones es; detrás va lo que lleva esa opción
+      const suelto = /^\d/.test((v.campos[0] || {}).nombre || "");
+      const filas = [v.etiqueta ? fila("etiqueta", esc(v.variante), '<span class="off">+' + v.etiqueta.desp + '</span><span class="bytes">' + bytesHtml(v.etiqueta.bytes, 8) + "</span>") : fila("etiqueta", esc(v.variante), '<span class="off">metida entre los datos</span>')];
+      v.campos.forEach((c, j) => {
+        const nm = !suelto ? esc(c.nombre) : v.campos.length === 1 ? "dato" : "dato " + (j + 1);
+        filas.push(c.clase === "movida" ? fila("<s>" + nm + "</s>", '<span class="nota">' + esc(aDonde(c.movida)) + "</span>", '<span class="off">+' + c.desp + "</span>", "relleno")
+          : fila(nm, esc(texto(c)) + (c.ptr !== undefined ? " " + flecha(c, paso) : ""), '<span class="off">+' + c.desp + '</span><span class="bytes">' + bytesHtml(c.bytes, 8) + "</span>"));
+      });
+      return '<div class="tc-elems tc-campos">' + filas.join("") + "</div>";
+    }
     if (v.campos)
       return '<div class="tc-elems tc-campos">' + v.campos.map((c, j) => c.clase === "movida" ? fila("<s>." + esc(c.nombre) + "</s>", '<span class="nota">' + esc(aDonde(c.movida)) + "</span>", '<span class="off">+' + c.desp + "</span>", "relleno") : fila("." + esc(c.nombre), esc(texto(c)) + (c.ptr !== undefined ? " " + flecha(c, paso) : ""),
         '<span class="off">+' + c.desp + '</span><span class="bytes">' + bytesHtml(c.bytes, 8) + "</span>", ant && ant.campos && ant.campos[j] && ant.campos[j].bytes !== c.bytes ? "cambia" : "")).join("") + "</div>";
     return "";
   }
-  const aDonde = a => a.variable ? "movida a " + a.variable : a.funcion ? "movida a " + a.funcion + "()" : a.devuelve ? "devuelta" : "movida";
+  // «Tarjeta(visa)» parece una llamada, pero construye una opción de un enum (o un struct sin nombres)
+  const construye = a => a.funcion && /^[A-Z]/.test(a.funcion);
+  const aDonde = a => a.variable ? "movida a " + a.variable : construye(a) ? "guardada en " + a.funcion : a.funcion ? "movida a " + a.funcion + "()" : a.devuelve ? "devuelta" : "movida";
   const clave = v => v.nombre + ":" + v.linea;
 
   function pintaMemoria(paso, antes) {
@@ -407,8 +433,8 @@ function dibuja(el, C, D) {
       m.variables.forEach(v => {
         const ant = previa[m.marco + m.funcion + clave(v)];
         const movida = v.clase === "movida";
-        const cl = movida ? " movida" : antes && !ant ? " nueva" : ant && ant.bytes !== v.bytes && !v.campos && v.clase !== "array" ? " cambia" : "";
-        const val = movida ? "" : v.clase === "ref" ? flecha(v, paso) : v.clase === "caja" ? "= " + esc(texto(v)) + " " + flecha(v, paso) : v.campos || v.clase === "array" ? "" : "= " + esc(texto(v));
+        const cl = movida ? " movida" : antes && !ant ? " nueva" : ant && ant.bytes !== v.bytes && (!v.campos || v.clase === "enum") && v.clase !== "array" ? " cambia" : "";
+        const val = movida ? "" : v.clase === "ref" ? flecha(v, paso) : v.clase === "caja" ? "= " + esc(texto(v)) + " " + flecha(v, paso) : (v.campos && v.clase !== "enum") || v.clase === "array" ? "" : "= " + esc(texto(v));
         const nota = movida ? aDonde(v.movida) : v.tapada ? "tapada" : /^&mut /.test(v.tipo) ? "prestado, para cambiarlo" : /^&/.test(v.tipo) && (v.clase === "ref" || v.clase === "trozo" && destino(v.ptr, paso)) ? "prestado" : "";
         h += '<div class="tc-var' + cl + '"><div class="l1"><span class="nm">' + esc(v.nombre) + '</span><span class="ty">' + esc(v.tipo) + '</span><span class="vl">' + val + "</span>" +
           (nota ? '<span class="nota">' + esc(nota) + "</span>" : "") + '</div><div class="l2"><span>' + hex(v.dir) + " · " + v.tam + (v.tam === 1 ? " byte" : " bytes") + "</span>" +
@@ -447,6 +473,8 @@ function dibuja(el, C, D) {
     let m;
     if ((m = t.match(/^(?:let .*= |\} else )?if (.*) \{$/)) && !/^let /.test(m[1]))
       return "la condición " + cod(m[1]) + (sigue ? " se cumple, y entra en su bloque" : " no se cumple: la flecha salta a " + va);
+    if ((m = t.match(/^(?:\} else )?(if|while) let (.*?) = (.*) \{$/)))
+      return cod(m[3].replace(/^&(mut )?/, "")) + (sigue ? " encaja con " + cod(m[2]) + ", y entra en su bloque" : " no encaja con " + cod(m[2]) + (m[1] === "if" ? ": la flecha salta a " + va : ": el bucle termina"));
     if ((m = t.match(/^while (.*) \{$/)) && !/^let /.test(m[1])) return "la condición " + cod(m[1]) + (sigue ? " se cumple: una vuelta más" : " no se cumple: el bucle termina");
     if ((m = t.match(/^for (.*) in (.*) \{$/))) return sigue ? "el bucle toma el siguiente valor de " + cod(m[2]) : cod(m[2]) + " ya no da más valores: el bucle termina";
     if (/^(?:let .*= )?(?:'\w+: )?loop \{$/.test(t)) return cod("loop") + " da otra vuelta";
@@ -464,6 +492,10 @@ function dibuja(el, C, D) {
     if (v.clase === "trozo") { const d = destino(v.ptr, paso), u = v.texto !== undefined ? " byte" : " elemento"; return "un préstamo de " + v.len + u + (v.len === 1 ? "" : "s") + " " + (d ? (d.monton ? "del " + cod(d.nombre) + " del montón" : "de " + cod(d.nombre)) : "del texto del propio programa") + ": " + cod(texto(v)); }
     if (simple(v) && v.bytes && v.tam <= 8) return cod(texto(v)) + (v.tam === 1 ? ": su byte es " : ": sus " + v.tam + " bytes son ") + cod(pares(v.bytes).join(" "));
     if (v.clase === "struct") return cod(texto(v)) + ". En la pila ocupa " + v.tam + " bytes, los de todos sus campos";
+    if (v.clase === "enum" && v.campos.length) {
+      const d = v.campos.find(x => x.ptr && ["string", "vec", "caja"].includes(x.clase) && destino(x.ptr, paso));
+      return cod(texto(v)) + ". En la pila ocupa " + v.tam + " bytes, sea la opción que sea" + (d ? "; lo que lleva dentro está en el " + cod(bloqueDe(d.ptr, paso)) + " del montón" : "");
+    }
     return cod(texto(v));
   }
 
@@ -508,15 +540,15 @@ function dibuja(el, C, D) {
       const viejas = Object.fromEntries(ma.variables.map(v => [clave(v), v])), ahora = new Set(m.variables.map(clave));
       m.variables.forEach(v => {
         const w = viejas[clave(v)];
-        if (!w) { if (v.clase !== "movida" && !m.variables.some(x => viejas[clave(x)] && (x.clase === "movida" && x.movida.variable === v.nombre && viejas[clave(x)].clase !== "movida" || (x.campos || []).some((c, j) => c.clase === "movida" && c.movida.variable === v.nombre && viejas[clave(x)].campos && viejas[clave(x)].campos[j].clase !== "movida")))) { const tapa = m.variables.some(x => x !== v && x.nombre === v.nombre && x.tapada);
+        if (!w) { if (v.clase !== "movida" && !m.variables.some(x => viejas[clave(x)] && (x.clase === "movida" && x.movida.variable === v.nombre && viejas[clave(x)].clase !== "movida" || (x.campos || []).some((c, j) => c.clase === "movida" && c.movida.variable === v.nombre && viejas[clave(x)].campos && viejas[clave(x)].campos[j] && viejas[clave(x)].campos[j].clase !== "movida")))) { const tapa = m.variables.some(x => x !== v && x.nombre === v.nombre && x.tapada);
           hechos.push((tapa ? "aparece otra variable llamada " : "aparece ") + cod(v.nombre) + ", de tipo " + cod(v.tipo) + ", con " + (v.clase === "ref" || v.clase === "trozo" ? "" : "el valor ") + dice(v, p) + (tapa ? ". La de antes sigue en su sitio, pero queda <b>tapada</b>" : ""));
           } return; }
         if (v.clase === "movida") { if (w.clase !== "movida") mueven.push(v); return; }
         if (w.clase === "movida") { hechos.push(cod(v.nombre) + " recibe otro valor, " + dice(v, p) + ". Ya se puede usar otra vez"); return; }
-        if (v.campos && w.campos) v.campos.forEach((c, j) => { if (c.clase === "movida" && w.campos[j].clase !== "movida") mueven.push(Object.assign({}, c, { nombre: v.nombre + "." + c.nombre })); });
+        if (v.campos && w.campos) v.campos.forEach((c, j) => { if (c.clase === "movida" && w.campos[j] && w.campos[j].clase !== "movida") mueven.push(Object.assign({}, c, v.clase === "enum" ? { de: v.nombre } : { nombre: v.nombre + "." + c.nombre })); });
         if (w.bytes === v.bytes) return;
         if (v.elementos && w.elementos && v.clase === "array") v.elementos.forEach((e, j) => { if (w.elementos[j] && w.elementos[j].bytes !== e.bytes) hechos.push(cod(v.nombre + "[" + j + "]") + " pasa a valer " + cod(texto(e))); });
-        else if (v.campos && w.campos) v.campos.forEach((c, j) => { if (w.campos[j] && w.campos[j].bytes !== c.bytes && c.clase !== "movida") hechos.push(cod(v.nombre + "." + c.nombre) + " pasa a valer " + cod(texto(c))); });
+        else if (v.campos && w.campos && (v.clase !== "enum" || (v.variante === w.variante && v.campos.length))) v.campos.forEach((c, j) => { if (w.campos[j] && w.campos[j].bytes !== c.bytes && c.clase !== "movida") hechos.push(cod(v.nombre + "." + c.nombre) + " pasa a valer " + cod(texto(c))); });
         else hechos.push(cod(v.nombre) + " pasa a valer " + (v.clase === "string" || v.clase === "vec" ? cod(texto(v)) : dice(v, p)));
       });
       if (n === 0) {
@@ -525,9 +557,10 @@ function dibuja(el, C, D) {
           (ma.variables.some(v => !ahora.has(clave(v)) && m.variables.some(x => x.nombre === v.nombre)) ? ". Vuelve a verse la que estaba tapada" : ""));
       }
     });
-    mueven.forEach(v => hechos.push(v.movida.devuelve ? cod(v.nombre) + " se mueve: se va con el resultado de la función" : v.movida.funcion
+    mueven.forEach(v => hechos.push(v.movida.devuelve ? cod(v.nombre) + " se mueve: se va con el resultado de la función" : construye(v.movida)
+      ? cod(v.nombre) + " se <b>mueve</b>: ahora está dentro de " + cod(v.movida.funcion + "(…)") + ". Desde aquí, el compilador no deja usar " + cod(v.nombre) : v.movida.funcion
       ? cod(v.nombre) + " se entrega a " + cod(v.movida.funcion) + ", que pasa a ser su dueña. Desde aquí, el compilador no deja usar " + cod(v.nombre)
-      : cod(v.nombre) + " se <b>mueve</b>" + (v.movida.variable ? " a " + cod(v.movida.variable) : "") + ". Se copian sus " + v.tam + " bytes; " + (["String", "Vec"].some(x => (v.tipo || "").startsWith(x)) ? "en el montón no se toca nada, pero la dueña " : "pero la dueña ") + (v.movida.variable ? "es ahora " + cod(v.movida.variable) : "cambia") + ". Desde aquí, el compilador no deja usar " + cod(v.nombre)));
+      : (v.de ? "lo que " + cod(v.de) + " lleva dentro se <b>mueve</b>" : cod(v.nombre) + " se <b>mueve</b>") + (v.movida.variable ? " a " + cod(v.movida.variable) : "") + ". Se copian sus " + v.tam + " bytes; " + (["String", "Vec"].some(x => (v.tipo || "").startsWith(x)) ? "en el montón no se toca nada, pero la dueña " : "pero la dueña ") + (v.movida.variable ? "es ahora " + cod(v.movida.variable) : "cambia") + ". Desde aquí, el compilador no deja usar " + cod(v.de || v.nombre)));
     (p.eventos || []).forEach(e => {
       if (e.tipo === "libera") hechos.push("se <b>libera</b> el " + cod(bloqueDe(e.dir, p)) + " del montón: su dueña desaparece");
       if (e.tipo === "crece") hechos.push("el bloque crece hasta " + e.tam + " bytes" + (e.antes !== e.dir ? ": no cabía donde estaba, así que se copia a otro sitio y se libera el viejo" : ", sin moverse de sitio"));
@@ -541,7 +574,7 @@ function dibuja(el, C, D) {
     const t = (lineas[a.linea - 1] || "").trim(), sale = t.match(/^return\b ?(.*);$/);
     if (!out.length && p.pila[0].funcion !== "main" && /^\s*\}$/.test(lineas[p.linea - 1] || "")) {
       if (sale) out.push("Línea " + a.linea + ": " + cod("return") + " termina " + cod(p.pila[0].funcion) + " aquí mismo" + (sale[1] ? ", y su resultado es " + cod(sale[1]) : "") + ".");
-      else if (!/[;{]$/.test(t) && !/^[})\],]+$/.test(t)) out.push("Línea " + a.linea + ": " + cod(t) + " es el resultado de " + cod(p.pila[0].funcion) + ".");
+      else if (!/[;{]$/.test(t) && !/^[})\],]+$/.test(t)) out.push("Línea " + a.linea + ": " + cod((t.match(/ => (.+?),?$/) || [0, t])[1]) + " es el resultado de " + cod(p.pila[0].funcion) + ".");
     }
     if (!out.length) out.push("Línea " + a.linea + ": no cambia nada de lo que se ve en la memoria.");
     return out.join(" ");

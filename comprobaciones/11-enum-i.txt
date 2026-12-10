@@ -1,0 +1,11 @@
+$ rustc --edition 2024 programa.rs
+$ ./programa
+Un cuadrado
+Un rectángulo
+Un círculo
+Visa, de una vez
+Visa, en 3 cuotas
+En efectivo
+Solo se admiten tarjetas
+Cobrado con Visa
+(código de salida 0)

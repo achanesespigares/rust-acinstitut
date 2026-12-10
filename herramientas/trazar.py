@@ -129,9 +129,10 @@ def del_mir():
                 tipos[f"{m.group(1)}:{m.group(3)}"] = local[m.group(2)]["tipo"]
         # «_2 = move _1;»: el valor de una variable con nombre se va a otra, o a un sitio de paso
         # que después recibe una función («consume(move _17)»)
-        # «_3 = move (_1.0: String);»: lo mismo, con un campo de un struct
-        for m in re.finditer(r"(_\d+) = move (?:(_\d+)|\((_\d+)\.(\d+): [^;\n]*\));\s*// scope \d+ at programa\.rs:(\d+):", cuerpo):
-            origen = local.get(m.group(2) or m.group(3), {})
+        # «_3 = move (_1.0: String);»: lo mismo, con un campo de un struct, o con lo que lleva
+        # dentro un enum: «_7 = move ((_1 as Tarjeta).0: String);»
+        for m in re.finditer(r"(_\d+) = move (?:(_\d+)|\((?:\((_\d+) as \w+\)|(_\d+))\.(\d+): [^;\n]*\));\s*// scope \d+ at programa\.rs:(\d+):", cuerpo):
+            origen = local.get(m.group(2) or m.group(3) or m.group(4), {})
             if "nombre" not in origen or origen["tipo"].startswith("&"):
                 continue
             destino = local.get(m.group(1), {}).get("nombre")
@@ -140,8 +141,8 @@ def del_mir():
                 u = re.search(rf"= ([\w:<>&' ]+?)\([^;\n]*move {m.group(1)}\b", cuerpo)
                 if u:
                     a = {"funcion": re.sub(r"::<.*", "", limpio(u.group(1)))}
-            x = {"linea": int(m.group(5)), "nombre": origen["nombre"], "declarada": origen["linea"], "a": a}
-            mueve.append(dict(x, campo=int(m.group(4))) if m.group(4) else x)
+            x = {"linea": int(m.group(6)), "nombre": origen["nombre"], "declarada": origen["linea"], "a": a}
+            mueve.append(dict(x, campo=int(m.group(5))) if m.group(5) else x)
         # «_1 = …;» en otra línea que la de su declaración: la variable recibe otro valor
         for m in re.finditer(r"\n\s+(_\d+) = [^\n]*?// scope \d+ at programa\.rs:(\d+):", cuerpo):
             x = local.get(m.group(1), {})
