@@ -1,0 +1,15 @@
+$ rustc --edition 2024 programa.rs
+error[E0502]: cannot borrow `v` as mutable because it is also borrowed as immutable
+ --> programa.rs:4:14
+  |
+3 |     let p = &v[0];
+  |              - immutable borrow occurs here
+4 |     for x in v.iter_mut() {
+  |              ^ mutable borrow occurs here
+5 |         *x += p;
+  |               - immutable borrow later used here
+
+error: aborting due to 1 previous error
+
+For more information about this error, try `rustc --explain E0502`.
+(no compila)

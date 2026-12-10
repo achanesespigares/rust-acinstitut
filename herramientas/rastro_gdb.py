@@ -433,9 +433,20 @@ def al_ejecutar(linea, marco):
                 del m[k]
 
 
+VISTAS = {}       # (marco, función, variable, línea, dirección) → su tipo en gdb y en el programa
+
+
 def ya_movida(v, marco):
     """Una variable que gdb ya no ve: si la última línea la ha movido, sale movida."""
     ida = movidas.get((marco["marco"], marco["funcion"]), {}).get(f"{v['nombre']}:{v['linea']}")
+    if ida is None and v["clase"] != "movida" and v.get("dir") is not None and not any(x["clase"] == "movida" for x in v.get("campos", [])):
+        # sigue en su sitio: se vuelve a leer, por si la última línea la ha cambiado
+        t, tipo = VISTAS.get((marco["marco"], marco["funcion"], v["nombre"], v["linea"], v["dir"]), (None, None))
+        if t is not None:
+            try:
+                return valor(gdb.Value(v["dir"]).cast(t.pointer()).dereference(), tipo) | {x: v[x] for x in ("nombre", "linea", "argumento", "tapada", "capturada") if x in v}
+            except (gdb.error, gdb.MemoryError):
+                pass
     if ida is None or v["clase"] == "movida":
         return v
     return {x: v[x] for x in ("tipo", "tam", "dir", "bytes", "nombre", "linea", "argumento", "tapada") if x in v} | {"clase": "movida", "movida": ida}
@@ -492,6 +503,8 @@ def marcos():
                 except (gdb.error, gdb.MemoryError):
                     continue
                 var.update(nombre=s.name, linea=s.line, argumento=s.is_argument)
+                if v.address is not None:
+                    VISTAS[int(f.read_register("rsp")), nombre_funcion(f), s.name, s.line, int(v.address)] = (v.type, concreto(TIPOS.get(clave), f))
                 if s.name in vistos:
                     var["tapada"] = True      # otra variable con el mismo nombre, más nueva, la tapa
                 vistos.add(s.name)

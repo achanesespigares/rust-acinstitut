@@ -1,0 +1,1 @@
+RUSTC_BOOTSTRAP=1 rustc --edition 2024 -Zpolonius=next programa.rs && ./programa

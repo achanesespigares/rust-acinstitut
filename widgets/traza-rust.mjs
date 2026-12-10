@@ -303,7 +303,12 @@ function dibuja(el, C, D) {
 
   // ── quién es quién en la memoria ──
   const partes = v => [].concat(v.elementos || [], v.campos || [], v.dentro ? [v.dentro] : []);
-  function destino(dir, paso, uno) {
+  function destino(dir, paso, uno, tipo) {
+    // un préstamo de un campo: se nombra el campo («ana.nota») si es de su tipo, y no del struct entero
+    for (const m of paso.pila) for (const v of m.variables) {
+      const c = tipo && v.clase === "struct" && v.campos.find(c => c.dir === dir && c.clase !== "movida" && tipo.replace(/^&(mut )?/, "") === c.tipo);
+      if (c) return { nombre: v.nombre + "." + c.nombre };
+    }
     for (const m of paso.pila) for (const v of m.variables)
       if (v.clase !== "movida" && dir >= v.dir && dir < v.dir + Math.max(v.tam, 1)) return { nombre: v.nombre + (uno && v.clase === "array" && v.elementos.length ? "[" + Math.floor((dir - v.dir) / v.elementos[0].tam) + "]" : "") };
     const n = (paso.monton || []).findIndex(b => dir >= b.dir && dir < b.dir + Math.max(b.tam, 1));
@@ -337,7 +342,7 @@ function dibuja(el, C, D) {
   }
   function flecha(v, paso) {
     if (v.ptr === undefined) return "";
-    const d = destino(v.ptr, paso, v.clase === "ref" && !/^&(mut )?\[/.test(v.tipo));
+    const d = destino(v.ptr, paso, v.clase === "ref" && !/^&(mut )?\[/.test(v.tipo), v.tipo);
     if (!d) return v.clase === "trozo" && v.texto !== undefined ? '<span class="ptr">→ texto del programa (solo lectura)</span>' : "";
     return '<span class="ptr' + (d.monton ? " mon" : "") + (d.libre ? " mal" : "") + '">→ ' + esc(d.nombre) + (d.libre ? " (liberado)" : "") + "</span>";
   }
@@ -578,7 +583,7 @@ function dibuja(el, C, D) {
     if (v.clase === "dyn") { const d = destino(v.ptr, paso); return "un préstamo" + (d ? " de " + cod(d.nombre) : "") + " con 16 bytes: dónde está el dato y dónde están los métodos de " + cod(v.de); }
     if (v.clase === "mapa") return cod(texto(v)) + (v.casillas ? ". En la pila ocupa " + v.tam + " bytes; sus parejas están en el " + cod(bloqueDe(v.ptr, paso)) + " del montón" : ". Todavía está vacío: no ha pedido sitio en el montón");
     if (v.clase === "caja") return cod(texto(v)) + ", guardado en el " + cod(bloqueDe(v.ptr, paso)) + " del montón; " + cod(v.nombre) + " es su dueña";
-    if (v.clase === "ref") { const d = destino(v.ptr, paso, !/^&(mut )?\[/.test(v.tipo)); return "un préstamo" + (d ? (/^bloque/.test(d.nombre) ? " del " : " de ") + cod(d.nombre) : "") + (/^&mut /.test(v.tipo) ? ", para cambiarlo" : ", para mirarlo"); }
+    if (v.clase === "ref") { const d = destino(v.ptr, paso, !/^&(mut )?\[/.test(v.tipo), v.tipo); return "un préstamo" + (d ? (/^bloque/.test(d.nombre) ? " del " : " de ") + cod(d.nombre) : "") + (/^&mut /.test(v.tipo) ? ", para cambiarlo" : ", para mirarlo"); }
     if (v.clase === "trozo") { const d = destino(v.ptr, paso), u = v.texto !== undefined ? " byte" : " elemento"; return "un préstamo de " + v.len + u + (v.len === 1 ? "" : "s") + " " + (d ? (d.monton ? "del " + cod(d.nombre) + " del montón" : "de " + cod(d.nombre)) : "del texto del propio programa") + ": " + cod(texto(v)); }
     if (simple(v) && v.bytes && v.tam <= 8 && !v.bytes.includes("·")) return cod(texto(v)) + (v.tam === 1 ? ": su byte es " : ": sus " + v.tam + " bytes son ") + cod(pares(v.bytes).join(" "));
     if (v.clase === "struct") return cod(texto(v)) + ". En la pila ocupa " + v.tam + " bytes, los de todos sus campos";
@@ -619,7 +624,7 @@ function dibuja(el, C, D) {
     const nuevos = Math.max(0, p.pila.length - (a.pila.length - (p.vuelve ? 1 : 0)));
     const closureDe = m => m.funcion.startsWith("closure de ");
     for (let n = nuevos - 1; n >= 0; n--) {
-      const m = p.pila[n], abajo = p.pila[n + 1], args = m.variables.filter(v => v.argumento).map(v => cod(v.nombre + " = " + (v.clase === "ref" && v.vale && !destino(v.ptr, p) ? texto(v) : v.clase === "ref" || v.clase === "dyn" ? (/^&mut /.test(v.tipo) ? "&mut " : "&") + ((destino(v.ptr, p, v.clase === "ref" && !/^&(mut )?\[/.test(v.tipo)) || {}).nombre || v.tipo.replace(/^&(mut )?/, "")) : texto(v))));
+      const m = p.pila[n], abajo = p.pila[n + 1], args = m.variables.filter(v => v.argumento).map(v => cod(v.nombre + " = " + (v.clase === "ref" && v.vale && !destino(v.ptr, p) ? texto(v) : v.clase === "ref" || v.clase === "dyn" ? (/^&mut /.test(v.tipo) ? "&mut " : "&") + ((destino(v.ptr, p, v.clase === "ref" && !/^&(mut )?\[/.test(v.tipo), v.tipo) || {}).nombre || v.tipo.replace(/^&(mut )?/, "")) : texto(v))));
       out.push((closureDe(m) ? "Se llama a la closure de la línea " + m.linea : "Se llama a " + cod(m.funcion)) + (args.length ? " con " + lista(args) : "") + (abajo ? ": encima del marco de " + cod(abajo.funcion) + " aparece el suyo." : "."));
     }
     const quien = p.vuelve ? (a.pila.find(f => f.marco === p.pila[0].marco) || a.pila[0]).linea : a.linea;

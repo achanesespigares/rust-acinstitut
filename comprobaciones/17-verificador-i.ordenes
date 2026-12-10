@@ -1,0 +1,1 @@
+RUSTC_BOOTSTRAP=1 rustc --edition 2024 programa.rs -Zunpretty=mir -Zmir-opt-level=0 | sed -n '/fn cuenta/,/^}/p'

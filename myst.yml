@@ -40,6 +40,9 @@ project:
         - file: capitulos/14-traits.md
         - file: capitulos/15-closures.md
         - file: capitulos/16-box.md
+    - title: Parte IV · Rust por dentro
+      children:
+        - file: capitulos/17-verificador.md
 site:
   template: book-theme
   # Vuelta al hub (regla hub ↔ satélites de antonychanes.com), como en los otros libros de la colección.

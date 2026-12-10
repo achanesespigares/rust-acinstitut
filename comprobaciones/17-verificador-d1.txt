@@ -1,0 +1,25 @@
+$ rustc --edition 2024 programa.rs
+error[E0502]: cannot borrow `ana.nombre` as immutable because it is also borrowed as mutable
+  --> programa.rs:14:27
+   |
+13 |     let m = premia(&mut ana);
+   |                    -------- mutable borrow occurs here
+14 |     println!("{} {} {m}", ana.nombre, ana.nota);
+   |                      -    ^^^^^^^^^^ immutable borrow occurs here
+   |                      |
+   |                      mutable borrow later used here
+
+error[E0502]: cannot borrow `ana.nota` as immutable because it is also borrowed as mutable
+  --> programa.rs:14:39
+   |
+13 |     let m = premia(&mut ana);
+   |                    -------- mutable borrow occurs here
+14 |     println!("{} {} {m}", ana.nombre, ana.nota);
+   |                      -                ^^^^^^^^ immutable borrow occurs here
+   |                      |
+   |                      mutable borrow later used here
+
+error: aborting due to 2 previous errors
+
+For more information about this error, try `rustc --explain E0502`.
+(no compila)

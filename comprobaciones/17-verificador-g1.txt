@@ -1,0 +1,33 @@
+$ rustc --edition 2024 programa.rs
+error[E0499]: cannot borrow `*m` as mutable more than once at a time
+ --> programa.rs:7:5
+  |
+3 | fn busca(m: &mut HashMap<i32, String>) -> &mut String {
+  |             - let's call the lifetime of this reference `'1`
+4 |     if let Some(s) = m.get_mut(&1) {
+  |                      - first mutable borrow occurs here
+5 |         return s;
+  |                - returning this value requires that `*m` is borrowed for `'1`
+6 |     }
+7 |     m.insert(1, String::from("nuevo"));
+  |     ^ second mutable borrow occurs here
+
+error[E0499]: cannot borrow `*m` as mutable more than once at a time
+ --> programa.rs:8:5
+  |
+3 | fn busca(m: &mut HashMap<i32, String>) -> &mut String {
+  |             - let's call the lifetime of this reference `'1`
+4 |     if let Some(s) = m.get_mut(&1) {
+  |                      - first mutable borrow occurs here
+5 |         return s;
+  |                - returning this value requires that `*m` is borrowed for `'1`
+...
+8 |     m.get_mut(&1).unwrap()
+  |     ^ second mutable borrow occurs here
+
+error: aborting due to 2 previous errors
+
+For more information about this error, try `rustc --explain E0499`.
+(no compila)
+$ RUSTC_BOOTSTRAP=1 rustc --edition 2024 -Zpolonius=next programa.rs && ./programa
+nuevo
