@@ -1,0 +1,4 @@
+rustc --edition 2024 --crate-type lib -O --emit asm -C codegen-units=1 -C llvm-args=--x86-asm-syntax=intel programa.rs -o p.s
+v(){ sed -n "/^$1:/,/^.Lfunc_end/p" p.s | grep -P "^\t[a-z]" ; }; v bonita
+rustc --edition 2024 --crate-type lib -O -C overflow-checks=on --emit asm -C codegen-units=1 -C llvm-args=--x86-asm-syntax=intel programa.rs -o p.s
+sed -n "/^hasta:/,/^.Lfunc_end/p" p.s | grep -P "^(\t[a-z]|.L)"

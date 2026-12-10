@@ -9,7 +9,9 @@ Cada visualizador del libro es un bloque
 
 y su programa es el bloque de código Rust que tiene justo encima. Este script escribe ese programa en
 programas/01-compilar-1.rs, con el mismo nombre que la traza. Después, herramientas/trazar.py lo
-compila con rustc, lo traza con gdb y escribe la traza.
+compila con rustc, lo traza con gdb y escribe la traza. Si el visualizador es el de ensamblador
+(widgets/ensamblador.mjs), deja además un .opciones con las funciones que se comparan, para
+herramientas/ensamblar.py.
 
 Uso:  python3 herramientas/extraer.py [capitulos/*.md]
 """
@@ -19,7 +21,7 @@ import re
 import sys
 
 RAIZ = pathlib.Path(__file__).resolve().parent.parent
-BLOQUE = re.compile(r"^(`{3,})\s*(rust|\{anywidget\}\s*\S*traza-rust\.mjs)\s*$")
+BLOQUE = re.compile(r"^(`{3,})\s*(rust|\{anywidget\}\s*\S*(?:traza-rust|ensamblador)\.mjs)\s*$")
 EXTENSION = {"rust": ".rs"}
 
 
@@ -56,6 +58,9 @@ def main(archivos):
                 sys.exit(f"{ruta}: el visualizador {datos['archivo']} no tiene un programa encima")
             nombre = pathlib.Path(datos["archivo"]).stem
             (destino / f"{nombre}{EXTENSION[lengua]}").write_text(previo.rstrip("\n") + "\n", encoding="utf-8")
+            fichas = datos.get("config", {}).get("fichas")
+            if fichas:                        # el de ensamblador: qué funciones, y con qué nivel
+                (destino / f"{nombre}.opciones").write_text(json.dumps({"ensamblador": [[f["fn"], f.get("nivel", "O")] for f in fichas]}) + "\n", encoding="utf-8")
             escritos.append(nombre)
             previo = None
     print("Programas:", ", ".join(escritos) if escritos else "ninguno")

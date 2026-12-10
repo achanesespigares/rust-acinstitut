@@ -1,0 +1,10 @@
+$ rustc --edition 2024 programa.rs
+$ ./programa
+3
+4
+2.5
+hola
+hola
+(código de salida 0)
+$ nm programa | grep -c 7muestra
+4

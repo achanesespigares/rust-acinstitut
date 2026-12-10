@@ -244,5 +244,5 @@ def traza(ruta):
 
 
 if __name__ == "__main__":
-    for r in sys.argv[1:] or sorted(str(p) for p in (RAIZ / "programas").glob("*.rs")):
+    for r in sys.argv[1:] or sorted(str(p) for p in (RAIZ / "programas").glob("*.rs") if not p.with_suffix(".opciones").exists()):
         traza(r)

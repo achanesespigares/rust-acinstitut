@@ -1,0 +1,33 @@
+$ rustc --edition 2024 programa.rs
+$ ./programa
+7 7
+14 14
+14 2 2 9
+28 28
+(código de salida 0)
+$ rustc --edition 2024 --crate-type lib -O --emit asm -C codegen-units=1 -C llvm-args=--x86-asm-syntax=intel programa.rs -o p.s
+$ v(){ sed -n "/^$1:/,/^.Lfunc_end/p" p.s | grep -P "^\t[a-z]" ; }; limpia() { sed -E 's/\.L[A-Za-z0-9_]+/L/g'; }; v con_for | limpia > 1; v bonita | limpia > 2; echo "con_for: $(wc -l < 1); bonita: $(wc -l < 2)"; cmp -s 1 2 && echo "las mismas" || echo "distintas"
+con_for: 15; bonita: 15
+las mismas
+$ v(){ sed -n "/^$1:/,/^.Lfunc_end/p" p.s | grep -P "^\t[a-z]" ; }; limpia() { sed -E 's/\.L[A-Za-z0-9_]+/L/g'; }; v suma | limpia > 1; v suma_a_mano | limpia > 2; echo "suma: $(wc -l < 1); suma_a_mano: $(wc -l < 2)"; cmp -s 1 2 && echo "las mismas" || echo "distintas"
+suma: 35; suma_a_mano: 35
+distintas
+$ v(){ sed -n "/^$1:/,/^.Lfunc_end/p" p.s | grep -P "^\t[a-z]" ; }; limpia() { sed -E 's/\.L[A-Za-z0-9_]+/L/g'; }; v pares_for | limpia > 1; v pares | limpia > 2; echo "pares_for: $(wc -l < 1); pares: $(wc -l < 2)"; cmp -s 1 2 && echo "las mismas" || echo "distintas"
+pares_for: 47; pares: 42
+distintas
+$ v(){ sed -n "/^$1:/,/^.Lfunc_end/p" p.s | grep -P "^\t[a-z]" ; }; v suma | grep -E "paddd|movdqu|add\s+r"
+	movdqu	xmm2, xmmword ptr [rdi + rdx]
+	paddd	xmm1, xmm2
+	movdqu	xmm2, xmmword ptr [rdi + rdx + 16]
+	paddd	xmm0, xmm2
+	add	rdx, 32
+	paddd	xmm0, xmm1
+	paddd	xmm1, xmm0
+	paddd	xmm0, xmm1
+$ v(){ sed -n "/^$1:/,/^.Lfunc_end/p" p.s | grep -P "^\t[a-z]" ; }; v f; v a_la_vista
+	mov	eax, 14
+	ret
+	mulsd	xmm0, xmm0
+	ret
+$ v(){ sed -n "/^$1:/,/^.Lfunc_end/p" p.s | grep -P "^\t[a-z]" ; }; echo "con collect, al montón: $(v total_collect | grep -c _rust_alloc)  sin collect: $(v total | grep -c _rust_alloc)"
+con collect, al montón: 1  sin collect: 0

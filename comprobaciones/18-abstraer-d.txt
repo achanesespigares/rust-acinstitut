@@ -1,0 +1,16 @@
+$ rustc --edition 2024 programa.rs
+$ ./programa
+[] 0 0
+[3, 4, -1, 8] 7 7
+[-2, 5] 0 0
+[1, 2, 3] 6 6
+5050
+8 8
+(código de salida 0)
+$ printf '#include <stdlib.h>\nstatic int compara(const void *a, const void *b) { return *(const int *)a - *(const int *)b; }\nvoid ordena(int *v, size_t n) { qsort(v, n, sizeof(int), compara); }\nint cien(void) { int t = 0; for (int i = 1; i <= 100; i++) t += i; return t; }\nstatic int doble(int n) { return n * 2; }\nint bonita(int n) { return doble(doble(n)) + 1; }\n' > c.c && gcc -O2 -S -masm=intel c.c -o c.s && grep -E 'qsort|5050|call|lea|doble' c.s
+	lea	rcx, compara[rip]
+	jmp	qsort@PLT
+	mov	eax, 5050
+	lea	eax, 1[0+rdi*4]
+$ python3 -c 'import dis; exec("def doble(n): return n * 2\ndef f(n): return doble(doble(n)) + 1"); print(sum(i.opname == "CALL" for i in dis.get_instructions(f)))'
+2

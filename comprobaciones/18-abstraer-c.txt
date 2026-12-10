@@ -1,0 +1,37 @@
+$ rustc --edition 2024 programa.rs
+$ ./programa
+21 10 5050
+(código de salida 0)
+$ rustc --edition 2024 --crate-type lib -O --emit asm -C codegen-units=1 -C llvm-args=--x86-asm-syntax=intel programa.rs -o p.s
+$ v(){ sed -n "/^$1:/,/^.Lfunc_end/p" p.s | grep -P "^\t[a-z]" ; }; v bonita
+	push	rax
+	call	_RNvCsigI2LV1Rlot_8programa5doble
+	mov	edi, eax
+	call	_RNvCsigI2LV1Rlot_8programa5doble
+	inc	eax
+	pop	rcx
+	ret
+$ rustc --edition 2024 --crate-type lib -O -C overflow-checks=on --emit asm -C codegen-units=1 -C llvm-args=--x86-asm-syntax=intel programa.rs -o p.s
+$ sed -n "/^hasta:/,/^.Lfunc_end/p" p.s | grep -P "^(\t[a-z]|.L)"
+	test	edi, edi
+	je	.LBB2_5
+	xor	eax, eax
+	xor	ecx, ecx
+.LBB2_3:
+	add	eax, ecx
+	jb	.LBB2_4
+	inc	ecx
+	cmp	edi, ecx
+	jne	.LBB2_3
+.LBB2_5:
+	mov	eax, edi
+	dec	edi
+	imul	rdi, rax
+	shr	rdi
+	mov	eax, edi
+	ret
+.LBB2_4:
+	push	rax
+	lea	rdi, [rip + .Lanon.4cab879692c9317de0d85913ec57b479.1]
+	call	qword ptr [rip + _RNvNtNtCsiNekjdl96nZ_4core9panicking11panic_const24panic_const_add_overflow@GOTPCREL]
+.Lfunc_end2:

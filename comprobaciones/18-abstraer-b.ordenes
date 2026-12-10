@@ -1,0 +1,1 @@
+nm programa | grep -c 7muestra
