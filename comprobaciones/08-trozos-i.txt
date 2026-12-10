@@ -1,0 +1,16 @@
+$ rustc --edition 2024 programa.rs
+$ ./programa
+1: 5 de 8
+2: 10 de 16
+3: 15 de 16
+4: 20 de 32
+5: 25 de 32
+6: 30 de 32
+8
+11
+(código de salida 0)
+$ printf '#include <stdio.h>\n#include <string.h>\nint main(void) { printf("%%zu\\n", strlen("año")); }\n' > c.c && cc c.c -o c && ./c
+4
+$ printf 's = "año"\nprint(len(s), repr("El Quijote"[3:100]))\ntry: [7, 9, 4, 6][4]\nexcept IndexError: print("IndexError")\n' | python3 -
+3 'Quijote'
+IndexError

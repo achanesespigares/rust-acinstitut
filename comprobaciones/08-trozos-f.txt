@@ -1,0 +1,8 @@
+$ rustc --edition 2024 programa.rs
+$ ./programa
+true
+
+thread 'main' panicked at programa.rs:2:6:
+end byte index 1 is not a char boundary; it is inside 'ñ' (bytes 0..2 of string)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+(código de salida 101)

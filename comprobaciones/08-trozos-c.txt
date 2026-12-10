@@ -1,0 +1,13 @@
+$ rustc --edition 2024 programa.rs
+$ ./programa
+casa 4 4
+mañana 7 6
+canción 8 7
+Zaragoza 8 8
+pingüino 9 8
+€ 3 1
+é 2 1
+é 3 2
+👍 4 1
+👨‍👩‍👧 18 5
+(código de salida 0)

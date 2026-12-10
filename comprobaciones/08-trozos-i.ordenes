@@ -1,0 +1,2 @@
+printf '#include <stdio.h>\n#include <string.h>\nint main(void) { printf("%%zu\\n", strlen("año")); }\n' > c.c && cc c.c -o c && ./c
+printf 's = "año"\nprint(len(s), repr("El Quijote"[3:100]))\ntry: [7, 9, 4, 6][4]\nexcept IndexError: print("IndexError")\n' | python3 -

@@ -394,9 +394,10 @@ while len(pasos) < MAX and vivo() and not panico and not senales:
         al_ejecutar(ultimo["linea"], (ultimo["pila"][0]["marco"], ultimo["pila"][0]["funcion"]))
     pila = marcos()
     # en la llave de cierre, gdb ya no ve algunas variables, pero siguen ahí: se liberan justo ahora
-    if pasos and pila and sal.line == ultima_linea(f) and (pasos[-1]["pila"][0]["marco"], pasos[-1]["pila"][0]["funcion"]) == (pila[0]["marco"], pila[0]["funcion"]):
+    previo = next((m for m in pasos[-1]["pila"] if (m["marco"], m["funcion"]) == (pila[0]["marco"], pila[0]["funcion"])), None) if pasos and pila else None
+    if previo and sal.line == ultima_linea(f):
         estan = {(v["nombre"], v["linea"]) for v in pila[0]["variables"]}
-        pila[0]["variables"] += [v for v in pasos[-1]["pila"][0]["variables"] if (v["nombre"], v["linea"]) not in estan]
+        pila[0]["variables"] += [v for v in previo["variables"] if (v["nombre"], v["linea"]) not in estan]
         pila[0]["variables"].sort(key=lambda x: (not x["argumento"], x["linea"]))
     # y en la de un bloque de dentro, lo mismo: las del bloque siguen ahí hasta que se pasa la llave
     elif pasos and pila and LINEAS[sal.line - 1].strip() == "}" and (pasos[-1]["pila"][0]["marco"], pasos[-1]["pila"][0]["funcion"]) == (pila[0]["marco"], pila[0]["funcion"]) and len(pasos[-1]["pila"]) == len(pila):
@@ -504,6 +505,10 @@ for i in range(len(pasos) - 2, 0, -1):
         sig["vuelve"] = p["vuelve"]
         sig["eventos"], sig["escribe"] = p["eventos"] + sig["eventos"], p["escribe"] + sig["escribe"]
         del pasos[i]
+# si el programa entra en pánico, la línea que falla es la última: lo que gdb ve después no existe
+if fin.get("panico") and len(pasos) > 1 and mismo(pasos[-2], pasos[-1]) and pasos[-2]["linea"] == fin["panico"] != pasos[-1]["linea"] and not pasos[-1]["eventos"] and not pasos[-1]["escribe"]:
+    del pasos[-1]
+    fin["linea"] = fin["panico"]
 utiles = []
 for i, p in enumerate(pasos):
     sig = pasos[i + 1] if i + 1 < len(pasos) else None

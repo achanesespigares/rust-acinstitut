@@ -1,0 +1,5 @@
+$ rustc --edition 2024 programa.rs
+$ ./programa
+"abe" "cedario" "abece" ""
+"Quijote" "El" "El Quijote"
+(código de salida 0)
