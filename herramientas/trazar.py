@@ -145,6 +145,9 @@ def del_mir():
             if not a:
                 u = re.search(rf"= ([^=\n(]+?)\(([^;\n]*)move {m.group(1)}\b", cuerpo)
                 # «_3 = <Iter as Iterator>::map(move _4, …)»: el iterador nuevo lleva dentro el de antes
+                # «_5 = Nodo { valor: _6, sig: move _7 }»: se guarda en un campo de otra variable
+                campo = re.search(rf"\n\s+(_\d+) = [\w:<>&', ]+ \{{ [^;\n]*\bmove {m.group(1)}\b", cuerpo)
+                campo = campo and local.get(campo.group(1), {}).get("nombre")
                 cadena = u and re.match(r"<.* as Iterator>::(\w+)", u.group(1))
                 nuevo = cadena and local.get(re.search(r"(_\d+) $", cuerpo[:u.start()]).group(1), {})
                 # «Vec::push(move _6, move _7)», con _6 = &mut _1: se guarda dentro de esa variable
@@ -159,8 +162,14 @@ def del_mir():
                     a = {"funcion": cadena.group(1)}
                 elif u and u.group(1).endswith("IntoIterator>::into_iter"):
                     a = {"bucle": True}
+                elif campo:
+                    a = {"variable": campo, "dentro": True}
+                elif u and re.match(r"(?:std::rc::)?(Box|Rc)::<.*>::new$", u.group(1)):
+                    a = {"monton": True}
                 elif u:
                     n = u.group(1)
+                    if not n.startswith("<") and n.endswith(">"):       # «drop::<Rc<i32>>» → «drop»
+                        n = re.sub(r"::<.*>$", "", n)
                     while re.search(r"::<[^<>]*>", n):           # «Pareja::<i32>::gira» → «Pareja::gira»
                         n = re.sub(r"::<[^<>]*>", "", n)
                     n = re.sub(r"^<(.+) as [^<>]+>::", r"\1::", n)      # «<Punto as Add>::add» → «Punto::add»

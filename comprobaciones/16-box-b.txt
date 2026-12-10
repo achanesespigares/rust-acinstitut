@@ -1,0 +1,4 @@
+$ rustc --edition 2024 programa.rs
+$ ./programa
+2 Some(20) None
+(código de salida 0)

@@ -1,0 +1,20 @@
+$ rustc --edition 2024 programa.rs
+error[E0382]: borrow of moved value: `x`
+ --> programa.rs:4:16
+  |
+2 |     let x = Box::new(5);
+  |         - move occurs because `x` has type `Box<i32>`, which does not implement the `Copy` trait
+3 |     let y = x;
+  |             - value moved here
+4 |     println!("{x} {y}");
+  |                ^ value borrowed here after move
+  |
+help: consider cloning the value if the performance cost is acceptable
+  |
+3 |     let y = x.clone();
+  |              ++++++++
+
+error: aborting due to 1 previous error
+
+For more information about this error, try `rustc --explain E0382`.
+(no compila)

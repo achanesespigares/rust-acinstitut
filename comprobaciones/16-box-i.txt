@@ -1,0 +1,24 @@
+$ rustc --edition 2024 programa.rs
+error[E0507]: cannot move out of `self.cima` which is behind a mutable reference
+  --> programa.rs:12:21
+   |
+12 |         let antes = self.cima;
+   |                     ^^^^^^^^^ move occurs because `self.cima` has type `Option<Box<Nodo>>`, which does not implement the `Copy` trait
+   |
+note: if `Nodo` implemented `Clone`, you could clone the value
+  --> programa.rs:1:1
+   |
+ 1 | struct Nodo {
+   | ^^^^^^^^^^^ consider implementing `Clone` for this type
+...
+12 |         let antes = self.cima;
+   |                     --------- you could clone this value
+help: consider borrowing here
+   |
+12 |         let antes = &self.cima;
+   |                     +
+
+error: aborting due to 1 previous error
+
+For more information about this error, try `rustc --explain E0507`.
+(no compila)

@@ -1,0 +1,8 @@
+$ rustc --edition 2024 programa.rs
+$ ./programa
+(código de salida 0)
+$ printf 'import gc, weakref\ngc.disable()\nclass P: pass\na = P(); w = weakref.ref(a)\nb = a\ndel a\nprint(w() is None)\ndel b\nprint(w() is None)\nx, y = P(), P(); x.amiga, y.amiga = y, x; w = weakref.ref(x)\ndel x, y\nprint(w() is None)\ngc.collect()\nprint(w() is None)\n' | python3 -
+False
+True
+False
+True

@@ -1,0 +1,21 @@
+$ rustc --edition 2024 programa.rs
+error[E0382]: the type `Rc` does not implement `Copy`
+ --> programa.rs:6:16
+  |
+4 |     let x = Rc::new(5);
+  |         - this move could be avoided by cloning the original `Rc`, which is inexpensive
+5 |     let y = x;
+  |             - value moved here
+6 |     println!("{x} {y}");
+  |                ^ value borrowed here after move
+  |
+  = note: consider using `Rc::clone`
+help: clone the value to increment its reference count
+  |
+5 |     let y = x.clone();
+  |              ++++++++
+
+error: aborting due to 1 previous error
+
+For more information about this error, try `rustc --explain E0382`.
+(no compila)

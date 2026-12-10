@@ -32,6 +32,8 @@ MUEVE = MIR["mueve"]                                     # qué variable pierde 
 REVIVE = MIR["revive"]                                   # en qué línea recibe otro valor
 CAMBIA = MIR["cambia"]                                   # qué tiene prestado una closure para cambiarlo
 LINEAS = open(FUENTE, encoding="utf-8").read().split("\n")
+# de qué tipos se guardan cajas (Box) dentro de otros datos: gdb no distingue un Box de un préstamo
+EN_BOX = set(re.findall(r"Box<(\w+)>", "\n".join(LINEAS)))
 CAJA = "programa"                                         # el nombre del crate
 
 for orden in ("set pagination off", "set confirm off", "set width 0", "set print pretty off",
@@ -208,7 +210,12 @@ def variante(v, t):
     return next((f for f in campos[1:] if m and f.name == m.group(1)), None)
 
 
+presta = [False]      # el dato que se está leyendo lleva préstamos dentro: «Option<&Nodo>»
+
+
 def valor(v, tipo=None, hondo=0):
+    if not hondo:
+        presta[0] = "&" in (tipo or "")
     t = v.type.strip_typedefs()
     nombre = str(t)
     d = {"tipo": tipo or limpio(nombre), "tam": t.sizeof, "dir": int(v.address) if v.address is not None else None}
@@ -242,10 +249,26 @@ def valor(v, tipo=None, hondo=0):
     elif c == gdb.TYPE_CODE_STRUCT and [f.name for f in t.fields()] == ["pointer", "vtable"]:
         # un &dyn: dónde está el dato y dónde está la lista de sus métodos, que dice de qué tipo es
         # (la lista empieza por cómo se borra, cuánto ocupa y cómo se alinea; después van los métodos)
-        metodo = int.from_bytes(lee(int(v["vtable"]) + 24, 8), "little")
-        b = gdb.block_for_pc(metodo)
+        # en la de una closure hay tres (una por Fn, FnMut y FnOnce), y alguno es el que ha escrito el programa
+        for hueco in (24, 32, 40) if "dyn Fn" in d["tipo"] else (24,):
+            b = gdb.block_for_pc(int.from_bytes(lee(int(v["vtable"]) + hueco, 8), "little"))
+            if b is not None and b.function is not None and b.function.symtab.fullname() == FUENTE:
+                break
         de = re.match(r"\s*impl\b.* for ([\w:]+)", cabecera(b.function.line)) if b is not None and b.function is not None and b.function.symtab.fullname() == FUENTE else None
-        d.update(clase="dyn", ptr=int(v["pointer"]), tabla=int(v["vtable"]), de=de.group(1) if de else "")
+        d.update(clase="dyn", ptr=int(v["pointer"]), tabla=int(v["vtable"]), de=de.group(1) if de else f"la closure de la línea {b.function.line}" if b is not None and b.function is not None and "dyn Fn" in d["tipo"] else "")
+        if d["tipo"].startswith("Box<"):
+            d["caja"] = True
+    elif re.match(r"alloc::rc::Rc<", nombre) and v["ptr"]["pointer"].type.strip_typedefs().code == gdb.TYPE_CODE_PTR:
+        # un Rc: la dirección de un bloque con dos contadores y, detrás, el dato
+        x = v["ptr"]["pointer"].dereference()
+        d.update(clase="rc", ptr=int(v["ptr"]["pointer"]), fuertes=int(x["strong"]["value"]["value"]), debiles=int(x["weak"]["value"]["value"]) - 1)
+        if hondo < 2:
+            d["dentro"] = valor(x["value"], hondo=hondo + 1)
+    elif re.match(r"core::cell::RefCell<", nombre):
+        # un RefCell: el dato y la libreta del conserje, que dice cuántos préstamos hay (-1: uno para cambiar)
+        d.update(clase="refcell", prestado=int(v["borrow"]["value"]["value"]), dentro=valor(v["value"]["value"], hondo=hondo + 1))
+    elif re.match(r"core::cell::Ref(Mut)?<", nombre) and v["value"]["pointer"].type.strip_typedefs().code == gdb.TYPE_CODE_PTR:
+        d.update(clase="ref", ptr=int(v["value"]["pointer"]), tam_destino=v["value"]["pointer"].type.strip_typedefs().target().sizeof, vale=valor(v["value"]["pointer"].dereference(), hondo=hondo + 1))
     elif c == gdb.TYPE_CODE_STRUCT and [f.name for f in t.fields()] == ["data_ptr", "length"]:
         p, n = int(v["data_ptr"]), int(v["length"])
         d.update(clase="trozo", ptr=p, len=n)
@@ -258,8 +281,11 @@ def valor(v, tipo=None, hondo=0):
         d.update(clase="funcion", valor=limpio(b.function.name) if b is not None and b.function is not None else "")
     elif c == gdb.TYPE_CODE_PTR:
         destino = t.target().strip_typedefs()
-        d.update(clase="caja" if (tipo or "").startswith("Box<") else "ref", ptr=int(v), tam_destino=destino.sizeof)
-        if hondo < 4 and destino.sizeof and destino.code != gdb.TYPE_CODE_VOID:
+        caja = (tipo or "").startswith("Box<") or hondo and not presta[0] and limpio(destino) in EN_BOX and monton.get(int(v), {}).get("vivo")
+        d.update(clase="caja" if caja else "ref", ptr=int(v), tam_destino=destino.sizeof)
+        if caja:
+            d["tipo"] = tipo or f"Box<{limpio(destino)}>"
+        if hondo < (24 if caja else 4) and destino.sizeof and destino.code != gdb.TYPE_CODE_VOID:
             try:
                 w = v.dereference()
                 if d["clase"] == "caja":
@@ -317,6 +343,8 @@ def valor(v, tipo=None, hondo=0):
         # «Option<u8>::Some(3)» se lee mejor como se escribe: Some(3)
         d["clase"], d["valor"] = "otro", re.sub(r"\b(?:Option|Result)<.*?>::(?=None|Some|Ok|Err)", "", limpio(str(v)))
         d["valor"] = re.sub(r" ?\{(.+)\}", r" { \1 }", d["valor"])     # como lo escribe {:?}
+    if d["clase"] == "refcell" and d.get("bytes"):
+        d["bytes"] = encaja("··" * t.sizeof, [(d["dentro"]["dir"] - d["dir"], d["dentro"].get("bytes", "")), (int(v["borrow"].address) - d["dir"], lee(int(v["borrow"].address), 8).hex())])
     # los bytes que una variante no usa son basura, distinta en cada ordenador: se guardan como «··»
     if d["clase"] == "enum" and c == gdb.TYPE_CODE_STRUCT and d.get("bytes"):
         usados = [(x["desp"], x["bytes"]) for x in d["campos"] + ([d["etiqueta"]] if "etiqueta" in d else []) if x.get("bytes")]
@@ -405,6 +433,14 @@ def al_ejecutar(linea, marco):
                 del m[k]
 
 
+def ya_movida(v, marco):
+    """Una variable que gdb ya no ve: si la última línea la ha movido, sale movida."""
+    ida = movidas.get((marco["marco"], marco["funcion"]), {}).get(f"{v['nombre']}:{v['linea']}")
+    if ida is None or v["clase"] == "movida":
+        return v
+    return {x: v[x] for x in ("tipo", "tam", "dir", "bytes", "nombre", "linea", "argumento", "tapada") if x in v} | {"clase": "movida", "movida": ida}
+
+
 def marcos():
     out, f = [], gdb.newest_frame()
     while f is not None:
@@ -478,8 +514,9 @@ def bloques(pila):
 
     def busca(v):
         p = v.get("ptr")
-        if p in monton and v["clase"] in ("string", "vec", "caja", "mapa"):
-            que.setdefault(p, v)
+        if p in monton and (v["clase"] in ("string", "vec", "caja", "mapa", "rc") or v.get("caja")):
+            if p not in que or "dentro" in v and "dentro" not in que[p]:
+                que[p] = v
         for x in v.get("pares", []):
             busca(x["clave"])
             busca(x["valor"])
@@ -506,7 +543,13 @@ def bloques(pila):
                 x["pares"], x["casillas"], x["len"] = q["pares"], q["casillas"], q["len"]
                 del x["bytes"]
             elif q and q["clase"] == "caja" and "dentro" in q:
-                x["elementos"], x["len"] = [q["dentro"]], 1
+                x["elementos"], x["len"], x["uno"] = [q["dentro"]], 1, True
+                x["bytes"] = encaja(x["bytes"], [(0, q["dentro"].get("bytes", ""))]) if b["tam"] <= 96 else x["bytes"]
+            elif q and q["clase"] == "rc":      # sus bytes no: entre los contadores y el dato puede haber basura
+                x["fuertes"], x["debiles"] = q["fuertes"], q["debiles"]
+                if "dentro" in q:
+                    x["elementos"], x["len"] = [q["dentro"]], 1
+                del x["bytes"]
         out.append(x)
     return out
 
@@ -614,12 +657,12 @@ while len(pasos) < MAX and vivo() and not panico and not senales:
     previo = next((m for m in pasos[-1]["pila"] if (m["marco"], m["funcion"]) == (pila[0]["marco"], pila[0]["funcion"])), None) if pasos and pila else None
     if previo and sal.line == ultima_linea(f):
         estan = {(v["nombre"], v["linea"]) for v in pila[0]["variables"]}
-        pila[0]["variables"] += [v for v in previo["variables"] if (v["nombre"], v["linea"]) not in estan]
+        pila[0]["variables"] += [ya_movida(v, pila[0]) for v in previo["variables"] if (v["nombre"], v["linea"]) not in estan]
         pila[0]["variables"].sort(key=lambda x: (not x["argumento"], x["linea"]))
     # y en la de un bloque de dentro, lo mismo: las del bloque siguen ahí hasta que se pasa la llave
     elif previo and LINEAS[sal.line - 1].strip() == "}":
         estan = {(v["nombre"], v["linea"]) for v in pila[0]["variables"]}
-        pila[0]["variables"] += [v for v in previo["variables"] if (v["nombre"], v["linea"]) not in estan]
+        pila[0]["variables"] += [ya_movida(v, pila[0]) for v in previo["variables"] if (v["nombre"], v["linea"]) not in estan]
         pila[0]["variables"].sort(key=lambda x: (not x["argumento"], x["linea"]))
     ahora = lo_escrito()
     paso = {"linea": sal.line, "pila": pila, "monton": bloques(pila), "escribe": ahora[len(escrito):], "eventos": eventos[:]}
