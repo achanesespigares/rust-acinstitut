@@ -12,7 +12,7 @@ las diez primeras, iguales: True
 [('que', 20769), ('de', 18410), ('y', 18272)]
 distintas: 22943
 la ayuda: Cuántas veces sale cada palabra, en minúsculas.
-{'señor': 1, 'él': 2}
+{'él': 2, 'señor': 1}
 [('él', 2)]
 {}
 palabras.cuenta(b"hola") → TypeError: 'bytes' object is not an instance of 'str' | ¿es Exception? True
@@ -25,7 +25,7 @@ hola
 dos hilos, con el GIL, igual: True
 dos hilos, sin el GIL, igual: True
 Counter(cuenta).most_common(10) == mas_comunes(10): True
-~ Python con Counter 260 ms; Rust, el dict entero 32.6 ms
-~ solo contar 25.3 ms; diez primeras 29.9 ms
-~ dos hilos con el GIL 42.9 ms; sin el GIL 24.8 ms
-~ diez primeras en Python, sobre el dict de Rust 34.5 ms
+~ Python con Counter 265 ms; Rust, el dict entero 32.1 ms
+~ solo contar 25.8 ms; diez primeras 27.7 ms
+~ dos hilos con el GIL 41.8 ms; sin el GIL 24.2 ms
+~ diez primeras en Python, sobre el dict de Rust 35.1 ms

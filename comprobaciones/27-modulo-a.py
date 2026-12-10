@@ -26,7 +26,8 @@ print("distintas:", palabras.distintas(texto))
 print("la ayuda:", palabras.cuenta.__doc__)
 
 # Apartado 2: la frontera, llamada a llamada
-print(palabras.cuenta("¡Él, SEÑOR! Él"))
+# un HashMap no guarda orden: se ordena por veces para que la salida sea siempre la misma
+print(dict(sorted(palabras.cuenta("¡Él, SEÑOR! Él").items(), key=lambda kv: -kv[1])))
 print(palabras.mas_comunes("¡Él, SEÑOR! Él", 1))
 print(palabras.cuenta(""))
 for llamada in ['palabras.cuenta(b"hola")', 'palabras.cuenta(None)', 'palabras.cuenta("\\ud800 hola")',
