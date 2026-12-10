@@ -1,0 +1,36 @@
+$ rustc --edition 2024 programa.rs
+$ ./programa
+de la 11 a la 20: con 4275, por 3945, lo 3492, las 3486, le 3420, su 3388, don 2714, del 2536, me 2345, como 2270
+quijote: Some(2241)
+sancho: Some(2174)
+dulcinea: Some(286)
+rocinante: Some(207)
+rust: None
+una sola vez: 11151
+las más largas (letras, bytes): [(18, 18, "desembarazadamente"), (18, 19, "correspondiéndoles"), (19, 19, "estraordinariamente"), (19, 19, "extraordinariamente"), (21, 21, "bienintencionadamente")]
+sin filtro: 459386 trozos, 22944 distintos; el primero ("", 75753)
+la mitad, 1084144, ¿entre dos letras? true
+alrededor del corte: « puede c|aber e»
+sin mirar: 383634 palabras, 22944 distintas; las diez primeras iguales: true
+«İ» en minúsculas: ['i', '\u{307}']
+partiendo primero: ["i\u{307}stanbul"]; pasando antes a minúsculas: ["i", "stanbul"]
+Zipf: puesto 1, «que», 20769 veces, 1 × 20769 = 20769
+Zipf: puesto 2, «de», 18410 veces, 2 × 18410 = 36820
+Zipf: puesto 10, «se», 4752 veces, 10 × 4752 = 47520
+Zipf: puesto 20, «como», 2270 veces, 20 × 2270 = 45400
+Zipf: puesto 100, «mis», 388 veces, 100 × 388 = 38800
+Zipf: puesto 1000, «obligado», 36 veces, 1000 × 36 = 36000
+Zipf: puesto 10000, «hermosean», 2 veces, 10000 × 2 = 20000
+Zipf, del puesto 2 al 1000: de 35640 a 57855
+(código de salida 0)
+$ rustc --edition 2024 -O programa.rs -o rapido && ./rapido | grep -E "^~|lo mismo"
+con djb2, lo mismo: true
+~ SipHash 18.8 ms, djb2 16.9 ms
+1 hilos, lo mismo: true
+2 hilos, lo mismo: true
+3 hilos, lo mismo: true
+4 hilos, lo mismo: true
+~ 1 hilos 19.8 ms, 2 hilos 11.5 ms, 3 hilos 16.0 ms, 4 hilos 15.7 ms
+$ python3 26-palabras-d.py
+383633 palabras, 22943 distintas
+~ Python, contar: 0.28 s

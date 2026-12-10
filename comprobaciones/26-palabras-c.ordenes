@@ -1,0 +1,1 @@
+./programa | head -11 > rust.txt && python3 26-palabras-c.py > python.txt && diff rust.txt python.txt && echo "Rust con dos hilos y Python escriben lo mismo"

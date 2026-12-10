@@ -2,7 +2,8 @@
 """medir.py · mide de verdad, en este ordenador, los programas del capítulo 25.
 
 Para cada apoyo/medidas/NOMBRE.json ({"programa": …, "pasadas": [{"serie"?, "ruido"}]}):
-  1. compila apoyo/medidas/PROGRAMA con rustc -O, como el lector;
+  1. compila apoyo/medidas/PROGRAMA con rustc -O, como el lector (o con gcc -O2, si es un .c;
+     cada pasada puede llevar su propio "programa");
   2. lo ejecuta una vez por pasada. Con "ruido": n, mientras tanto hay n programas más trabajando
      (yes > /dev/null), para que se vea lo que les pasa a las medidas en un ordenador ocupado;
   3. el programa escribe una línea por medida, «serie<tab>nanosegundos», y todo se guarda en
@@ -15,6 +16,7 @@ Uso:  python3 herramientas/medir.py [apoyo/medidas/NOMBRE.json ...]
 """
 import datetime
 import json
+import re
 import pathlib
 import shutil
 import subprocess
@@ -38,16 +40,30 @@ def mide(spec):
     if RUTA.exists():
         shutil.rmtree(RUTA)
     RUTA.mkdir(parents=True)
-    shutil.copy(spec.parent / d["programa"], RUTA / "programa.rs")
-    r = subprocess.run(["rustc", "--edition", "2024", "-O", "programa.rs"], cwd=RUTA, capture_output=True, text=True, env=ENTORNO)
-    if r.returncode or r.stderr:
-        sys.exit(f"{spec.name}: rustc dice\n{r.stderr}")
+    # cada pasada puede llevar su propio programa; uno en C se compila con gcc -O2, para comparar
+    ejecutables = {}
+    for prog in {p.get("programa", d["programa"]) for p in d["pasadas"]}:
+        fuente = spec.parent / prog
+        texto = fuente.read_text(encoding="utf-8")
+        for nombre in set(re.findall(r'"([\w.-]+\.txt)"', texto)):     # los textos que lee
+            for carpeta in (RAIZ / "apoyo" / "textos", RAIZ / "textos"):
+                if (carpeta / nombre).exists():
+                    shutil.copy(carpeta / nombre, RUTA)
+                    break
+        shutil.copy(fuente, RUTA / prog)
+        salida = fuente.stem + ("-c" if prog.endswith(".c") else "-rs")
+        orden = (["gcc", "-O2", prog, "-o", salida] if prog.endswith(".c")
+                 else ["rustc", "--edition", "2024", "-O", prog, "-o", salida])
+        r = subprocess.run(orden, cwd=RUTA, capture_output=True, text=True, env=ENTORNO)
+        if r.returncode or r.stderr:
+            sys.exit(f"{spec.name}: {orden[0]} dice\n{r.stderr}")
+        ejecutables[prog] = "./" + salida
     series = {}
     for p in d["pasadas"]:
         ocupa = [subprocess.Popen(["yes"], stdout=subprocess.DEVNULL) for _ in range(p.get("ruido", 0))]
         time.sleep(0.3 if ocupa else 0)
         try:
-            salida = subprocess.run(["./programa"], cwd=RUTA, capture_output=True, text=True, check=True).stdout
+            salida = subprocess.run([ejecutables[p.get("programa", d["programa"])]], cwd=RUTA, capture_output=True, text=True, check=True).stdout
         finally:
             for o in ocupa:
                 o.kill()

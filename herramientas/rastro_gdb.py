@@ -91,7 +91,8 @@ class Vigia(gdb.Breakpoint):
             else:
                 monton[p] = dict({"orden": cuenta[0]}, **dict(viejo, tam=tam, vivo=True, suyo=suyo))
         elif p in monton:
-            suyo = monton[p]["suyo"]
+            # un bloque que pidió la biblioteca (fs::read_to_string) pero que suelta el programa
+            suyo = monton[p]["suyo"] or de_quien()
             monton[p]["vivo"] = False
         else:
             return False

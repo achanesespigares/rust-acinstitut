@@ -1,0 +1,1 @@
+{"pruebas": [{}, {"!c.is_alphabetic()": "!c.is_alphanumeric()"}, {".split(|c: char| !c.is_alphabetic())": ".split_whitespace()"}, {"        .filter(|p| !p.is_empty())\n": ""}]}

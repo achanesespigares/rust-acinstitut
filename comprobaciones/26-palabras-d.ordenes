@@ -1,0 +1,2 @@
+rustc --edition 2024 -O programa.rs -o rapido && ./rapido | grep -E "^~|lo mismo"
+python3 26-palabras-d.py

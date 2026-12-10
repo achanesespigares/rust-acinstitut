@@ -1,0 +1,4 @@
+./programa > rust.txt && python3 26-palabras-a.py > python.txt && diff rust.txt python.txt && echo "Rust y Python escriben lo mismo"
+gcc -O2 26-palabras-a.c -o c && ./c > c.txt && diff rust.txt c.txt && echo "Rust y C escriben lo mismo"
+rustc --edition 2024 -O programa.rs -o rapido && valgrind ./rapido 2>&1 >/dev/null | grep -E "total heap usage|definitely lost|still reachable" | sed 's/^==[0-9]*== */Rust: /'
+valgrind ./c 2>&1 >/dev/null | grep -E "total heap usage|definitely lost|All heap" | sed 's/^==[0-9]*== */C: /'

@@ -52,6 +52,12 @@ def compila(fuente):
     # «mod cocina;»: el programa usa un archivo de apoyo
     for m in re.findall(r"^mod (\w+);", pathlib.Path(fuente).read_text(encoding="utf-8"), re.M):
         shutil.copy(RAIZ / "apoyo" / f"{m}.rs", RUTA)
+    # «"mancha.txt"»: un archivo de texto que el programa lee, de apoyo/textos/ o de textos/
+    for nombre in set(re.findall(r'"([\w.-]+\.txt)"', pathlib.Path(fuente).read_text(encoding="utf-8"))):
+        for carpeta in (RAIZ / "apoyo" / "textos", RAIZ / "textos"):
+            if (carpeta / nombre).exists():
+                shutil.copy(carpeta / nombre, RUTA)
+                break
     r = rustc("--error-format=json")
     return (r.returncode == 0, *diagnosticos(r.stderr))
 
