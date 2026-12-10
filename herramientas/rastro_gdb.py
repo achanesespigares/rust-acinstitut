@@ -35,6 +35,9 @@ LINEAS = open(FUENTE, encoding="utf-8").read().split("\n")
 # de qué tipos se guardan cajas (Box) dentro de otros datos: gdb no distingue un Box de un préstamo
 EN_BOX = set(re.findall(r"Box<(\w+)>", "\n".join(LINEAS)))
 CAJA = "programa"                                         # el nombre del crate
+# un programa con hilos: solo corre uno a la vez, y siempre en el mismo orden (ver «los hilos»)
+HILOS = any("thread::" in t for t in LINEAS)
+ORDEN = list(os.environ.get("RASTRO_ORDEN", ""))          # de quién es cada paso, a partir de que hay dos («1122»)
 
 for orden in ("set pagination off", "set confirm off", "set width 0", "set print pretty off",
               "set disable-randomization on", "set debuginfod enabled off",
@@ -140,6 +143,54 @@ def numero(v):
     while v.type.strip_typedefs().code == gdb.TYPE_CODE_STRUCT:
         v = v[v.type.strip_typedefs().fields()[0]]
     return int(v)
+
+
+def suelto(v):
+    """El número que hay dentro de varios structs de un solo campo (AtomicU32, UnsafeCell…)."""
+    while v.type.strip_typedefs().code == gdb.TYPE_CODE_STRUCT:
+        v = v[next(f for f in v.type.strip_typedefs().fields() if f.type.sizeof)]
+    return int(v)
+
+
+canales = {}      # dónde está el canal → su valor en gdb
+
+
+def apunta_canal(v):
+    """Un Sender o un Receiver: se apunta dónde está su canal, para enseñar lo que hay dentro."""
+    x = re.search(r"0x[0-9a-f]+", str(v))
+    if x and int(x.group(), 16) not in canales:
+        m = re.match(r"std::sync::(?:mpsc|mpmc)::(?:Sender|Receiver)<(.*)>$", str(v.type.strip_typedefs()))
+        try:
+            t = gdb.lookup_type(f"std::sync::mpmc::counter::Counter<std::sync::mpmc::list::Channel<{m.group(1)}>>")
+        except gdb.error:
+            return
+        canales[int(x.group(), 16)] = t
+
+
+def los_canales():
+    """Lo que hay en cada canal, esperando a que alguien lo recoja (en su primer bloque: 31 sitios)."""
+    out = []
+    for p, t in canales.items():
+        try:
+            c = gdb.Value(p).cast(t.pointer()).dereference()
+            if not suelto(c["senders"]) and not suelto(c["receivers"]):      # ya no tiene a nadie: se ha liberado
+                continue
+            c = c["chan"]
+            ini, fin_ = suelto(c["head"]["value"]["index"]) >> 1, suelto(c["tail"]["value"]["index"]) >> 1
+            elementos = []
+            if fin_ > ini:
+                bloque = c["head"]["value"]["block"]
+                while bloque.type.strip_typedefs().code == gdb.TYPE_CODE_STRUCT:
+                    bloque = bloque[next(f for f in bloque.type.strip_typedefs().fields() if f.type.sizeof)]
+                for i in range(ini, min(fin_, ini + 8)):
+                    x = bloque.dereference()["slots"][i % 32]["msg"]["value"]["value"]
+                    while [f.name for f in x.type.strip_typedefs().fields()] in (["uninit", "value"], ["value"]):
+                        x = x["value"]
+                    elementos.append(valor(x))
+            out.append({"elementos": elementos})
+        except (gdb.error, gdb.MemoryError, KeyError) as e:
+            print("rastro: un canal que no se deja leer:", e)
+    return out
 
 
 def vec_de(v):
@@ -264,6 +315,26 @@ def valor(v, tipo=None, hondo=0):
         d.update(clase="rc", ptr=int(v["ptr"]["pointer"]), fuertes=int(x["strong"]["value"]["value"]), debiles=int(x["weak"]["value"]["value"]) - 1)
         if hondo < 2:
             d["dentro"] = valor(x["value"], hondo=hondo + 1)
+    elif re.match(r"alloc::sync::Arc<", nombre) and v["ptr"]["pointer"].type.strip_typedefs().code == gdb.TYPE_CODE_PTR:
+        # un Arc: como un Rc, con los contadores a prueba de hilos
+        x = v["ptr"]["pointer"].dereference()
+        d.update(clase="rc", ptr=int(v["ptr"]["pointer"]), fuertes=suelto(x["strong"]), debiles=suelto(x["weak"]) - 1)
+        if hondo < 2:
+            d["dentro"] = valor(x["data"], hondo=hondo + 1)
+    elif re.match(r"std::sync::poison::mutex::Mutex<", nombre):
+        # un Mutex: el dato y su cerrojo (0, abierto; 1, cerrado; 2, cerrado y con gente esperando)
+        d.update(clase="mutex", cerrojo=suelto(v["inner"]["futex"]), envenenado=bool(suelto(v["poison"])), dentro=valor(v["data"]["value"], hondo=hondo + 1))
+    elif re.match(r"std::sync::poison::mutex::MutexGuard<", nombre):
+        x = v["lock"].dereference()["data"]["value"]
+        d.update(clase="ref", ptr=int(x.address), tam_destino=x.type.sizeof, vale=valor(x, hondo=hondo + 1))
+        d["tipo"] = re.sub(r"^.*MutexGuard<(?:'\w+, )?", "MutexGuard<", d["tipo"])
+    elif re.match(r"std::thread::(join_handle::|scoped::)?(Scoped)?JoinHandle<", nombre):
+        d.update(clase="recibo")
+    elif m := re.match(r"std::sync::(?:mpsc|mpmc)::(Sender|Receiver)<", nombre):
+        d.update(clase="canal", extremo="emisor" if m.group(1) == "Sender" else "receptor")
+        apunta_canal(v)
+    elif re.match(r"core::sync::atomic::Atomic", nombre):
+        d.update(clase="entero", valor=str(suelto(v)))
     elif re.match(r"core::cell::RefCell<", nombre):
         # un RefCell: el dato y la libreta del conserje, que dice cuántos préstamos hay (-1: uno para cambiar)
         d.update(clase="refcell", prestado=int(v["borrow"]["value"]["value"]), dentro=valor(v["value"]["value"], hondo=hondo + 1))
@@ -343,6 +414,11 @@ def valor(v, tipo=None, hondo=0):
         # «Option<u8>::Some(3)» se lee mejor como se escribe: Some(3)
         d["clase"], d["valor"] = "otro", re.sub(r"\b(?:Option|Result)<.*?>::(?=None|Some|Ok|Err)", "", limpio(str(v)))
         d["valor"] = re.sub(r" ?\{(.+)\}", r" { \1 }", d["valor"])     # como lo escribe {:?}
+    # lo que hay dentro de estos es cosa de la biblioteca, y puede llevar basura
+    if d["clase"] in ("recibo", "canal") or d["tipo"].startswith("MutexGuard<"):
+        d.pop("bytes", None)
+    if d["clase"] == "mutex" and d.get("bytes"):
+        d["bytes"] = encaja("··" * t.sizeof, [(d["dentro"]["dir"] - d["dir"], d["dentro"].get("bytes", "")), (int(v["inner"].address) - d["dir"], lee(int(v["inner"].address), 4).hex())])
     if d["clase"] == "refcell" and d.get("bytes"):
         d["bytes"] = encaja("··" * t.sizeof, [(d["dentro"]["dir"] - d["dir"], d["dentro"].get("bytes", "")), (int(v["borrow"].address) - d["dir"], lee(int(v["borrow"].address), 8).hex())])
     # los bytes que una variante no usa son basura, distinta en cada ordenador: se guardan como «··»
@@ -399,7 +475,7 @@ def nombre_funcion(f):
     if m and f.function() is not None:
         de = re.match(r"\s*impl\b.* for ([\w:]+)", cabecera(f.function().line))
         return f"{de.group(1)}::{m.group(1)}" if de else m.group(1)
-    m = re.match(r"(.*)::\{closure#(\d+)\}$", n)
+    m = re.match(r"(.*?)(::\{closure#\d+\})+$", n)
     if m:
         return f"closure de {limpio(m.group(1))}"
     n = re.sub(r"<closure(, closure)*>$", "", limpio(n))        # «filtra<closure>», con una closure en lugar de un tipo: «filtra»
@@ -468,7 +544,7 @@ def marcos():
         while bloque is not None:
             for s in bloque:
                 # solo lo que escribe el programa: lo que hay dentro de println! y otras macros no
-                if not (s.is_variable or s.is_argument) or s.symtab.fullname() != FUENTE or s.name in ("args", "iter"):
+                if not (s.is_variable or s.is_argument) or s.symtab.fullname() != FUENTE or s.name in ("args", "iter") or re.search(r"\bScope\b", str(s.type)):
                     continue
                 # «let x;»: hasta que recibe un valor, lo que hay en su sitio es basura
                 if re.match(rf"\s*let (mut )?{re.escape(s.name)}\s*(:[^=]+)?;\s*$", LINEAS[s.line - 1]) and f"{s.name}:{s.line}" not in llenas.get((int(f.read_register("rsp")), nombre_funcion(f)), ()):
@@ -484,7 +560,8 @@ def marcos():
                         var = {"tipo": concreto(TIPOS.get(clave), f) or limpio(v.type), "tam": v.type.sizeof, "dir": int(v.address),
                                "bytes": lee(int(v.address), v.type.sizeof).hex(), "clase": "movida", "movida": ida}
                         try:
-                            var["bytes"] = valor(v, concreto(TIPOS.get(clave), f)).get("bytes", var["bytes"])
+                            x = valor(v, concreto(TIPOS.get(clave), f))
+                            var["bytes"] = x.get("bytes", "" if x["clase"] in ("recibo", "canal") else var["bytes"])
                         except (gdb.error, gdb.MemoryError):
                             pass
                     else:
@@ -515,10 +592,14 @@ def marcos():
         variables.sort(key=lambda x: (not x["argumento"], x["linea"]))
         out.append({"funcion": nombre_funcion(f), "linea": sal.line, "variables": variables, "marco": int(f.read_register("rsp"))})
         f = f.older()
-    vivos = {(m["marco"], m["funcion"]) for m in out}
+    return out
+
+
+def olvida(pilas):
+    """Los marcos que ya no están en ninguna pila: lo que se movió en ellos ya no cuenta."""
+    vivos = {(m["marco"], m["funcion"]) for pila in pilas for m in pila}
     for k in [k for k in movidas if k not in vivos]:
         del movidas[k]
-    return out
 
 
 def bloques(pila):
@@ -538,6 +619,9 @@ def bloques(pila):
 
     for m in pila:
         for v in m["variables"]:
+            busca(v)
+    for c in los_canales() if HILOS else []:
+        for v in c["elementos"]:
             busca(v)
     out = []
     for d, b in sorted(monton.items(), key=lambda x: x[1]["orden"]):
@@ -651,6 +735,94 @@ def lo_escrito():
         return s.read().decode("utf-8", "replace")
 
 
+# ── los hilos ───────────────────────────────────────────────────────────────────────────────────────
+# En un programa con hilos, cada ejecución puede ir en un orden distinto. Para que la traza salga
+# siempre igual, gdb deja correr solo uno (scheduler-locking), y sigue con él hasta que termina o
+# tiene que esperar a otro; entonces le toca al primero que pueda seguir. RASTRO_ORDEN lo cambia.
+esperas = {}       # hilo → a qué espera: ("futex", dirección, valor) o ("fin", hilo)
+aquis = {}         # hilo → dónde estaba antes de dar su último paso
+
+
+def hilos():
+    return {t.num: t for t in gdb.selected_inferior().threads() if t.is_valid()}
+
+
+def actual():
+    try:
+        t = gdb.selected_thread()
+        return t.num if t is not None and t.is_valid() else None
+    except SystemError:         # acaba de terminar
+        return None
+
+
+def espera(n):
+    """¿Sigue esperando este hilo?"""
+    if n not in esperas:
+        return False
+    tipo, a, b = esperas[n]
+    if tipo == "futex":
+        return int.from_bytes(lee(a, 4), "little") == b
+    return any(int.from_bytes(t.handle(), "little") == a for t in hilos().values())
+
+
+class Espera(gdb.Breakpoint):
+    """El hilo está a punto de ponerse a esperar: a otro hilo (pthread_join) o a que cambie un número
+    de la memoria (futex: así esperan un Mutex cerrado, un canal vacío o el final de un scope)."""
+    def stop(self):
+        if self.location == "pthread_join":
+            x = ("fin", registro("rdi"), 0)
+        elif registro("rdi") == 202 and registro("rdx") & 0x7f in (0, 9):
+            x = ("futex", registro("rsi"), registro("rcx") & 0xFFFFFFFF)
+        else:
+            return False
+        n = gdb.selected_thread().num
+        esperas[n] = x
+        if espera(n):
+            return True
+        del esperas[n]
+        return False
+
+
+if HILOS:
+    gdb.execute("set print thread-events off")
+    gdb.execute("set scheduler-locking on")
+    Espera("pthread_join", internal=True)
+    Espera("syscall", internal=True)
+
+
+def reparte(pide=None):
+    """Elige el hilo que sigue. Devuelve False si nadie puede seguir."""
+    libres = [n for n in sorted(hilos()) if not espera(n)]
+    if not libres:
+        return False
+    n = pide if pide in libres else actual() if actual() in libres else libres[0]
+    esperas.pop(n, None)
+    if n != actual():
+        gdb.execute(f"thread {n}", to_string=True)
+    return True
+
+
+def los_hilos():
+    """Todos los hilos: cada uno, con su pila y cómo está."""
+    yo, out = actual(), []
+    for n in sorted(hilos()):
+        gdb.execute(f"thread {n}", to_string=True)
+        pila = marcos()
+        out.append({"hilo": n, "pila": pila, "estado": "corre" if n == yo else "espera" if espera(n) else "nuevo" if not pila else "listo"})
+    gdb.execute(f"thread {yo}", to_string=True)
+    gdb.newest_frame().select()
+    return out
+
+
+def corre(orden):
+    """Una orden de gdb que hace avanzar el programa."""
+    try:
+        gdb.execute(orden, to_string=True)
+    except gdb.error:
+        if not HILOS or actual() is not None:
+            raise
+
+
 def sitio(f):
     return (f.find_sal().line, f.name(), int(f.read_register("rsp")))
 
@@ -665,9 +837,13 @@ while len(pasos) < MAX and vivo() and not panico and not senales:
         for m in ultimo["pila"]:
             if (m["marco"], m["funcion"]) == suyo:
                 al_dar_valor(m["linea"], suyo)
-    pila = marcos()
+    yo = actual()
+    todos = los_hilos() if HILOS and len(hilos()) > 1 else None
+    pila = next(x["pila"] for x in todos if x["hilo"] == yo) if todos else marcos()
+    olvida([x["pila"] for x in todos] if todos else [pila])
     # en la llave de cierre, gdb ya no ve algunas variables, pero siguen ahí: se liberan justo ahora
-    previo = next((m for m in pasos[-1]["pila"] if (m["marco"], m["funcion"]) == (pila[0]["marco"], pila[0]["funcion"])), None) if pasos and pila else None
+    mio = next((x for x in reversed(pasos) if x["hilo"] == yo), None)
+    previo = next((m for m in mio["pila"] if (m["marco"], m["funcion"]) == (pila[0]["marco"], pila[0]["funcion"])), None) if mio and pila else None
     if previo and sal.line == ultima_linea(f):
         estan = {(v["nombre"], v["linea"]) for v in pila[0]["variables"]}
         pila[0]["variables"] += [ya_movida(v, pila[0]) for v in previo["variables"] if (v["nombre"], v["linea"]) not in estan]
@@ -678,48 +854,66 @@ while len(pasos) < MAX and vivo() and not panico and not senales:
         pila[0]["variables"] += [ya_movida(v, pila[0]) for v in previo["variables"] if (v["nombre"], v["linea"]) not in estan]
         pila[0]["variables"].sort(key=lambda x: (not x["argumento"], x["linea"]))
     ahora = lo_escrito()
-    paso = {"linea": sal.line, "pila": pila, "monton": bloques(pila), "escribe": ahora[len(escrito):], "eventos": eventos[:]}
+    paso = {"linea": sal.line, "hilo": yo, "pila": pila, "monton": bloques([m for x in todos for m in x["pila"]] if todos else pila), "escribe": ahora[len(escrito):], "eventos": eventos[:]}
+    if todos:
+        paso["hilos"] = [x for x in todos if x["hilo"] != yo]
+    if HILOS and canales:
+        paso["canales"] = los_canales()
     if vuelta:
         paso["vuelve"], vuelta = vuelta, None
     pasos.append(paso)
     escrito = ahora
     eventos.clear()
-    aqui = sitio(f)
     if os.environ.get("RASTRO_VER"):
-        print("rastro:", aqui, hex(f.pc()))
+        print("rastro:", yo, sitio(f), hex(f.pc()))
+    if todos and ORDEN:
+        reparte(int(ORDEN.pop(0)))
+        f = gdb.selected_frame()
+        sal = f.find_sal()
+        yo = actual()
+    if es_del_programa(sal):
+        aquis[yo] = sitio(f)
     try:
-        if nombre_funcion(f) != "main" and sal.line == ultima_linea(f):
+        if es_del_programa(sal) and nombre_funcion(f) != "main" and sal.line == ultima_linea(f):
             vuelta = {"funcion": nombre_funcion(f)}
             tipo, rsp = f.function().type.target(), int(f.read_register("rsp"))
             for _ in range(4):
-                gdb.execute("finish", to_string=True)
+                corre("finish")
                 # si se ha parado antes de salir, en otra parte de la llave de cierre, falta un poco
                 if not vivo() or panico or int(gdb.selected_frame().read_register("rsp")) != rsp or not es_del_programa(gdb.selected_frame().find_sal()):
                     break
-            if vivo() and not panico and str(tipo) != "()" and tipo.sizeof:
+            # si ahora hay más pila que antes, no ha vuelto: en esa misma línea llama a otra función
+            if vivo() and not panico and actual() == yo and int(gdb.selected_frame().read_register("rsp")) < rsp and es_del_programa(gdb.selected_frame().find_sal()):
+                vuelta = None
+            elif vivo() and not panico and str(tipo) != "()" and tipo.sizeof:
                 try:
                     v = devuelto(tipo)
                     if v is not None:
                         vuelta["valor"] = valor(v)
                 except (gdb.error, gdb.MemoryError, KeyError):
                     pass
-        else:
-            gdb.execute("next", to_string=True)
+        elif es_del_programa(sal):
+            corre("next")
         # hasta la siguiente línea del programa: lo que queda de esta, o lo que hay fuera, se termina
         for _ in range(400):
             if not vivo() or panico or senales:
                 break
+            if HILOS and (actual() is None or actual() in esperas):     # ha terminado, o tiene que esperar
+                if actual() is None and vuelta:
+                    vuelta["hilo"] = yo
+                if not reparte():
+                    raise gdb.error("todos los hilos esperan")
             g = gdb.selected_frame()
             s2 = g.find_sal()
             if not es_del_programa(s2):
                 h = g.older()
                 while h is not None and not es_del_programa(h.find_sal()):
                     h = h.older()
-                gdb.execute("finish" if h is not None else "continue", to_string=True)
+                corre("finish" if h is not None else "continue")
             elif g.pc() in ENTRADAS:      # otra llamada, aunque sea a la misma closure desde el mismo sitio
                 break
-            elif vuelta and g.pc() != s2.pc or sitio(g) == aqui:
-                gdb.execute("next", to_string=True)
+            elif vuelta and "hilo" not in vuelta and actual() == yo and g.pc() != s2.pc or sitio(g) == aquis.get(actual()):
+                corre("next")
             else:
                 break
     except gdb.error as e:
@@ -746,7 +940,7 @@ except (gdb.error, TypeError):
 # una llave de cierre en la que no pasa nada (ni se libera ni se escribe) no es un paso que enseñe algo
 
 def mismo(a, b):
-    return len(a["pila"]) == len(b["pila"]) and a["pila"][0]["marco"] == b["pila"][0]["marco"] and a["pila"][0]["funcion"] == b["pila"][0]["funcion"]
+    return a["hilo"] == b["hilo"] and len(a["pila"]) == len(b["pila"]) and a["pila"][0]["marco"] == b["pila"][0]["marco"] and a["pila"][0]["funcion"] == b["pila"][0]["funcion"]
 
 
 # el compilador atribuye a veces a la llave de cierre unas instrucciones que son de la línea de antes:
@@ -825,10 +1019,15 @@ utiles = []
 for i, p in enumerate(pasos):
     sig = pasos[i + 1] if i + 1 < len(pasos) else None
     llave = re.fullmatch(r"[})\];,]+", LINEAS[p["linea"] - 1].strip() or "x")
-    if llave and sig and not p.get("vuelve") and not sig["eventos"] and not sig["escribe"] and not sig.get("vuelve") and len(sig["pila"]) == len(p["pila"]):
+    if llave and sig and not p.get("vuelve") and not sig["eventos"] and not sig["escribe"] and not sig.get("vuelve") and sig["hilo"] == p["hilo"] and len(sig["pila"]) == len(p["pila"]):
         sig["eventos"], sig["escribe"] = p["eventos"] + sig["eventos"], p["escribe"] + sig["escribe"]
         continue
     utiles.append(p)
+
+# el número del hilo solo se guarda si hay más de uno
+if not any("hilos" in p for p in utiles):
+    for p in utiles:
+        del p["hilo"]
 
 with open(os.environ["RASTRO_JSON"], "w", encoding="utf-8") as j:
     json.dump({"pasos": utiles, "fin": fin, "salida": lo_escrito(), "codigo_salida": codigo, "cortado": len(pasos) >= MAX}, j, ensure_ascii=False)

@@ -1,0 +1,1 @@
+grep -v 'drop(tx)' programa.rs > sin.rs; rustc --edition 2024 sin.rs && timeout 3 ./sin; echo "código $?"

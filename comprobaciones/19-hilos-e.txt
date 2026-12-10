@@ -1,0 +1,24 @@
+$ rustc --edition 2024 programa.rs
+error[E0499]: cannot borrow `v` as mutable more than once at a time
+ --> programa.rs:8:17
+  |
+6 |     thread::scope(|s| {
+  |                    - has type `&'1 Scope<'1, '_>`
+7 |         s.spawn(|| v.push(4));
+  |         ---------------------
+  |         |       |  |
+  |         |       |  first borrow occurs due to use of `v` in closure
+  |         |       first mutable borrow occurs here
+  |         argument requires that `v` is borrowed for `'1`
+8 |         s.spawn(|| v.push(5));
+  |                 ^^ - second borrow occurs due to use of `v` in closure
+  |                 |
+  |                 second mutable borrow occurs here
+  |
+note: requirement that the value outlives `'1` introduced here
+ --> /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/std/src/thread/scoped.rs:203:34
+
+error: aborting due to 1 previous error
+
+For more information about this error, try `rustc --explain E0499`.
+(no compila)

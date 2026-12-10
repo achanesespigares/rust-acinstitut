@@ -143,13 +143,14 @@ def del_mir():
             destino = local.get(m.group(1), {}).get("nombre")
             a = {"variable": destino} if destino else {"devuelve": True} if m.group(1) == "_0" else {}
             if not a:
-                u = re.search(rf"= ([^=\n(]+?)\(([^;\n]*)move {m.group(1)}\b", cuerpo)
+                sin_unidad = cuerpo.replace("<()>", "<__>")      # «JoinHandle::<()>::join(move _4)»
+                u = re.search(rf"= ([^=\n(]+?)\(([^;\n]*)move {m.group(1)}\b", sin_unidad)
                 # «_3 = <Iter as Iterator>::map(move _4, …)»: el iterador nuevo lleva dentro el de antes
                 # «_5 = Nodo { valor: _6, sig: move _7 }»: se guarda en un campo de otra variable
                 campo = re.search(rf"\n\s+(_\d+) = [\w:<>&', ]+ \{{ [^;\n]*\bmove {m.group(1)}\b", cuerpo)
                 campo = campo and local.get(campo.group(1), {}).get("nombre")
                 cadena = u and re.match(r"<.* as Iterator>::(\w+)", u.group(1))
-                nuevo = cadena and local.get(re.search(r"(_\d+) $", cuerpo[:u.start()]).group(1), {})
+                nuevo = cadena and local.get(re.search(r"(_\d+) $", sin_unidad[:u.start()]).group(1), {})
                 # «Vec::push(move _6, move _7)», con _6 = &mut _1: se guarda dentro de esa variable
                 quien = u and re.match(r"(?:copy|move) (_\d+), ", u.group(2))
                 quien = quien and re.search(rf"\n\s+{quien.group(1)} = &mut (_\d+);", cuerpo)
@@ -209,10 +210,17 @@ def para_gdb():
         sys.exit("No compila para gdb:\n" + r.stderr)
 
 
+def opciones(ruta):
+    """Lo que extraer.py deja apuntado junto al programa: si es de ensamblador, o el orden de sus hilos."""
+    o = pathlib.Path(ruta).with_suffix(".opciones")
+    return json.loads(o.read_text(encoding="utf-8")) if o.exists() else {}
+
+
 def traza(ruta):
     ruta = pathlib.Path(ruta)
     entrada = ruta.with_suffix(".entrada")
     entrada = entrada if entrada.exists() else None
+    hilos = opciones(ruta).get("hilos", {})
     ok, mensajes, piezas = compila(ruta)
     t = {"codigo": ruta.read_text(encoding="utf-8"),
          "compilacion": {"orden": " ".join(ORDEN), "mensajes": mensajes, "piezas": piezas, "ok": ok}}
@@ -227,6 +235,8 @@ def traza(ruta):
                "RASTRO_SALIDA": str(RUTA / "salida.txt"), "RASTRO_JSON": str(RUTA / "traza.json")}
         if entrada:
             env["RASTRO_ENTRADA"] = str(entrada.resolve())
+        if hilos.get("orden"):
+            env["RASTRO_ORDEN"] = hilos["orden"]
         r = subprocess.run(["gdb", "-q", "-nx", "-batch", "-x", str(RAIZ / "herramientas" / "rastro_gdb.py"), "./programa-gdb"],
                            cwd=RUTA, capture_output=True, text=True, env=env, timeout=600)
         if not (RUTA / "traza.json").exists():
@@ -235,7 +245,9 @@ def traza(ruta):
         for p in dentro["pasos"]:
             p["escribe"] = sin_pid(p["escribe"])
         t.update({k: dentro[k] for k in ("pasos", "fin", "cortado")})
-        if sin_pid(dentro["salida"]) != t["ejecucion"]["salida"] or dentro["codigo_salida"] != t["ejecucion"]["codigo_salida"]:
+        if hilos.get("azar"):      # cada ejecución sale en un orden: vale la que ha trazado gdb
+            t["ejecucion"] = {"salida": sin_pid(dentro["salida"]), "codigo_salida": dentro["codigo_salida"]}
+        elif sin_pid(dentro["salida"]) != t["ejecucion"]["salida"] or dentro["codigo_salida"] != t["ejecucion"]["codigo_salida"]:
             sys.exit(f"{ruta.name}: dentro de gdb hace otra cosa:\n{dentro['salida']!r} {dentro['codigo_salida']}\n{t['ejecucion']}\n{r.stdout[-1500:]}\n{r.stderr[-1500:]}")
     destino = RAIZ / "datos" / "trazas" / (ruta.stem + ".json")
     destino.write_text(json.dumps(t, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
@@ -244,5 +256,5 @@ def traza(ruta):
 
 
 if __name__ == "__main__":
-    for r in sys.argv[1:] or sorted(str(p) for p in (RAIZ / "programas").glob("*.rs") if not p.with_suffix(".opciones").exists()):
+    for r in sys.argv[1:] or sorted(str(p) for p in (RAIZ / "programas").glob("*.rs") if not opciones(p).get("ensamblador")):
         traza(r)

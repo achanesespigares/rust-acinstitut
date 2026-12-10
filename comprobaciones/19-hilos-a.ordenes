@@ -1,0 +1,2 @@
+for i in $(seq 500); do ./programa x > o.txt; head -1 o.txt; done | sort | uniq -c | sed 's/^/~ /'
+grep -v 'ayudante.join' programa.rs > sin.rs; rustc --edition 2024 -A unused sin.rs; for i in $(seq 100); do ./sin x | grep -c patatas; done | sort | uniq -c | sed 's/^/~ /'

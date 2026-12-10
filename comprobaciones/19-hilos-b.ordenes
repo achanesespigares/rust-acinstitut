@@ -1,0 +1,3 @@
+printf '#include <pthread.h>\n#include <stdio.h>\nint sal = 0;\nvoid *cocina(void *x) { for (int i = 0; i < 1000000; i++) sal += 1; return x; }\nint main(void) {\n    pthread_t a, b;\n    pthread_create(&a, NULL, cocina, NULL);\n    pthread_create(&b, NULL, cocina, NULL);\n    pthread_join(a, NULL);\n    pthread_join(b, NULL);\n    printf("%%d\\n", sal);\n}\n' > c.c; gcc -Wall -Wextra c.c -o c && echo "compila, sin avisos"
+for i in 1 2 3 4 5; do ./c; done | sed 's/^/~ /'
+printf 'import threading\nsal = 0\ndef cocina():\n    global sal\n    for _ in range(1000000):\n        sal += 1\nhs = [threading.Thread(target=cocina) for _ in range(2)]\nfor h in hs: h.start()\nfor h in hs: h.join()\nprint("~", sal)\n' > p.py; python3 p.py
