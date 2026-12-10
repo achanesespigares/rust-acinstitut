@@ -39,6 +39,11 @@ jobs:
           # las trazas de los visualizadores y la lista de libros de la colección
           mkdir -p _build/html/datos
           cp -r datos/. _build/html/datos/
+          # el laboratorio: su lector de errores, los ejemplos y el visualizador de los capítulos, en /lab/
+          # (MyST publica los widgets con un nombre que cambia; el laboratorio los busca aquí)
+          mkdir -p _build/html/lab
+          cp lab/diagnosticos.mjs lab/ejemplos.json lab/traduce.json lab/conformidad.json _build/html/lab/
+          cp widgets/traza-rust.mjs _build/html/lab/traza-rust.mjs
       - uses: actions/upload-pages-artifact@v3
         with:
           path: ./_build/html

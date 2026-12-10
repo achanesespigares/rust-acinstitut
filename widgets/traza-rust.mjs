@@ -302,6 +302,8 @@ function dibuja(el, C, D) {
 
   // Clippy: el programa compila y va bien, pero al margen hay anotaciones; se recorren como los errores
   const lapiz = D.clippy ? D.clippy.piezas : null;
+  // el laboratorio cambia algunos textos (D.textos): inicio, donde, quien, orden, fin, y «bien» (sin rojo)
+  const T = D.textos || {};
   const compila = D.compilacion.ok && !lapiz;
   const pasos = compila ? D.pasos : [];
   // «todas»: los marcos de todos los hilos, que pueden señalarse unos a otros
@@ -451,20 +453,20 @@ function dibuja(el, C, D) {
   }
 
   function pintaTerminal(hasta, fin) {
-    q(".tc-quien").textContent = enMiri() ? "Miri" : lapiz ? "Clippy" : "rustc y el programa";
+    q(".tc-quien").textContent = T.quien || (enMiri() ? "Miri" : lapiz ? "Clippy" : "rustc y el programa");
     if (enMiri()) {
       q(".tc-term").innerHTML = '<span class="prompt">$ </span>cargo +nightly miri run\n' + esc(miri.salida) + (miri.texto || "").split("\n").map(m => /^error/.test(m) || /\^/.test(m) ? '<span class="err">' + esc(m) + "</span>" : esc(m)).join("\n") +
         (miri.ok ? '<span class="fin">(Miri no ha visto nada raro)</span>' : '<span class="fin">(Miri no deja seguir al programa)</span>');
       return;
     }
-    let h = '<span class="prompt">$ </span>' + (lapiz ? "cargo clippy" : esc(D.compilacion.orden)) + "\n", clase = "";
+    let h = '<span class="prompt">$ </span>' + (T.orden ? esc(T.orden) : lapiz ? "cargo clippy" : esc(D.compilacion.orden)) + "\n", clase = "";
     ((lapiz ? D.clippy : D.compilacion).mensajes || "").split("\n").forEach((m, i, xs) => {
       if (!m && i === xs.length - 1) return;
       if (/^error/.test(m)) clase = "err"; else if (/^warning/.test(m)) clase = "avi"; else if (!m) clase = "";
       const c = /^(error|warning)/.test(m) || /\^/.test(m) ? clase : "";
       h += (c ? '<span class="' + c + '">' + esc(m) + "</span>" : esc(m)) + "\n";
     });
-    if (!compila) { q(".tc-term").innerHTML = lapiz ? h : h + '<span class="fin">(no se ha creado el programa)</span>'; return; }
+    if (!compila) { q(".tc-term").innerHTML = T.fin !== undefined ? h + (T.fin ? '<span class="fin">' + esc(T.fin) + "</span>" : "") : lapiz ? h : h + '<span class="fin">(no se ha creado el programa)</span>'; return; }
     h += '<span class="prompt">$ </span>./programa\n';
     let escrito = "";
     for (let i = 0; i < hasta; i++) {
@@ -675,18 +677,19 @@ function dibuja(el, C, D) {
   }
 
   function narraError(i) {
+    if (i === 0 && T.inicio) return T.inicio;
     if (lapiz) {
       if (i === 0) return "El programa compila y se ejecuta. Pero Clippy lo ha leído y ha dejado " + (lapiz.length === 1 ? "<b>una nota</b>" : "<b>" + lapiz.length + " notas</b>") + " al margen. Avanza para " + (lapiz.length === 1 ? "leerla." : "leerlas.");
       const m = marcas[i - 1], ayuda = m.pieza.ayudas.map(a => traduce(a.texto)).find(Boolean), dice = traduce(m.pieza.mensaje);
-      return "Línea " + m.linea + (lapiz.length > 1 ? ", nota " + (m.n + 1) + " de " + lapiz.length : "") + ": Clippy dice " + cod(m.pieza.mensaje) + (dice ? ", o sea: " + conCodigo(dice) : "") + "." + (ayuda ? " " + conCodigo(ayuda) + "." : "");
+      return "Línea " + m.linea + (lapiz.length > 1 ? ", nota " + (m.n + 1) + " de " + lapiz.length : "") + ": " + (T.dice || "Clippy dice") + " " + cod(m.pieza.mensaje) + (dice ? ", o sea: " + conCodigo(dice) : "") + "." + (ayuda ? " " + conCodigo(ayuda) + "." : "");
     }
     if (i === 0) return "El compilador ha leído el programa entero y no lo acepta: " + (errores.length === 1 ? "hay un error" : "hay " + errores.length + " errores") +
       (/^E\d+$/.test(errores[0].codigo || "") ? ", el " + cod(errores[0].codigo) : "") + ". No hay programa que ejecutar. Avanza para ver cómo lo razona.";
     const m = marcas[i - 1], es = traduce(m.etiqueta) || (!m.etiqueta ? traduce(m.pieza.mensaje) : "");
-    let t = "Línea " + m.linea + ": " + (m.etiqueta ? "el compilador dice " + cod(m.etiqueta) : "aquí está el error: " + cod(m.pieza.mensaje)) + (es ? ", o sea: " + conCodigo(es) : "") + ".";
+    let t = "Línea " + m.linea + ": " + (m.etiqueta ? (T.dice || "el compilador dice") + " " + cod(m.etiqueta) : "aquí está el error: " + cod(m.pieza.mensaje)) + (es ? ", o sea: " + conCodigo(es) : "") + ".";
     // si el mensaje del error dice lo mismo que la marca, no se repite
     const igual = m.etiqueta && traduce(m.pieza.mensaje) && traduce(m.pieza.mensaje) === es;
-    if (m.principal) t = (m.etiqueta ? igual ? t + " Este es el error." : t + " Este es el error: " + cod(m.pieza.mensaje) + (traduce(m.pieza.mensaje) ? " (" + conCodigo(traduce(m.pieza.mensaje)) + ")" : "") + "." : t);
+    if (m.principal && !T.unaVez) t = (m.etiqueta ? igual ? t + " Este es el error." : t + " Este es el error: " + cod(m.pieza.mensaje) + (traduce(m.pieza.mensaje) ? " (" + conCodigo(traduce(m.pieza.mensaje)) + ")" : "") + "." : t);
     return t;
   }
 
@@ -858,7 +861,7 @@ function dibuja(el, C, D) {
     if (!compila) {
       const m = k ? marcas[k - 1] : null;
       pintaCodigo(m ? m.linea : null, lapiz ? "aviso" : "error");
-      q(".tc-donde").textContent = lapiz ? "con Clippy" : "no compila";
+      q(".tc-donde").textContent = T.donde || (lapiz ? "con Clippy" : "no compila");
       pintaTerminal(0, false);
     } else if (enMiri()) {
       const m = marcasMiri[k - deMiri - 1];
@@ -878,7 +881,7 @@ function dibuja(el, C, D) {
       else pintaMemoria(paso, k > 0 ? pasos[k - 1] : null);
     }
     n.innerHTML = narra(k) + (notas[k + 1] ? " " + notas[k + 1] : "");
-    n.classList.toggle("error", !compila && !lapiz || enMiri() && !miri.ok || (compila && k === pasos.length && !!D.fin.panico));
+    n.classList.toggle("error", !T.bien && (!compila && !lapiz || enMiri() && !miri.ok || (compila && k === pasos.length && !!D.fin.panico)));
     q(".tc-cuenta").textContent = "paso " + (k - inicio + 1) + " de " + (total - inicio);
     q(".atras").disabled = k === inicio;
     q(".paso").disabled = k === total - 1;
@@ -896,4 +899,5 @@ function dibuja(el, C, D) {
   pinta();
 }
 
+export { dibuja, colorea, TRADUCE };
 export default { render };

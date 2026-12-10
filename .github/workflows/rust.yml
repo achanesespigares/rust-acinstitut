@@ -2,7 +2,7 @@
 #   1. saca de los capítulos los programas con visualizador (herramientas/extraer.py),
 #   2. los compila, los traza con gdb (herramientas/trazar.py), guarda el ensamblador
 #      de algunos (herramientas/ensamblar.py), pasa las pruebas de otros (probar.py) y ejecuta las comprobaciones de cada
-#      capítulo (herramientas/comprobar.py),
+#      capítulo (herramientas/comprobar.py), y comprueba el lector de errores del laboratorio (lab/prueba.mjs),
 #   3. falla si algo no coincide con lo guardado en el repositorio.
 # Lo que generan rustc y gdb queda como artefacto «rust» del trabajo, para guardarlo si cambia.
 name: Comprobación con Rust
@@ -40,6 +40,16 @@ jobs:
           python3 herramientas/ensamblar.py
           python3 herramientas/probar.py
           python3 herramientas/comprobar.py
+      - name: El lector de errores del laboratorio
+        run: |
+          # los ejemplos y las traducciones del laboratorio, al día con los capítulos
+          python3 herramientas/ejemplos_lab.py
+          git diff --exit-code lab/ejemplos.json lab/traduce.json || { echo "::error::lab/ no está al día: python3 herramientas/ejemplos_lab.py"; exit 1; }
+          # cada programa del libro, compilado como en el Rust Playground: el lector tiene que sacar
+          # del texto las mismas marcas que dan los datos de rustc (con rustc y con Clippy)
+          python3 herramientas/corpus_lab.py > /dev/null
+          node lab/prueba.mjs
+          git diff --exit-code lab/conformidad.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:

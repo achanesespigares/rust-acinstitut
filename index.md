@@ -37,6 +37,8 @@ Puedes leer [Cómo leer este libro](capitulos/00-como-leer.md) y la parte I comp
 | V · Trabajar como profesional | **Módulos, crates y Cargo** · **Pruebas y Clippy** · **Rust desde Python y con C** · **Rendimiento: medir** |
 | Proyectos | **Contar palabras, de C a Rust** · **Un módulo rápido para Python** |
 
+Y para tus propios programas, el [Laboratorio](capitulos/laboratorio.md): escribes, pulsas **Ejecutar**, y el compilador oficial en línea, el Rust Playground, te contesta con los errores dibujados sobre tu código, como en los capítulos.
+
 :::{note} Licencia
 Texto, diagramas y diseño: [CC BY-NC-ND 4.0](https://creativecommons.org/licenses/by-nc-nd/4.0/deed.es) © Antonio Chanes Espigares. Además, los programas de ejemplo del libro pueden copiarse, modificarse y compartirse libremente para aprender o enseñar.
 :::
