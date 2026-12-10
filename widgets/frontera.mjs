@@ -2,6 +2,7 @@
 // Enseña una llamada de Python a una función de Rust, paso a paso: qué bytes salen de Python, qué
 // entiende Rust y qué vuelve. Los pasos vienen en la configuración; lo que dicen lo comprueba
 // comprobaciones/24-frontera-a (Python con ctypes, de verdad, contra una biblioteca hecha con rustc).
+// «pyrotulo» y «rsrotulo» cambian lo que dicen las barras (capítulo 27: «con import», «el módulo»).
 const ESTILOS = `
 .fr{ --acento:#7A1F36; --suave:#F6F0EE; --oscuro:#5A1628; --banda:#6B6B6B; --filete:#9A9A9A; --fila:#D4D4D4; --fondo:#F4F4F4;
   --tinta:#111; --si:#2D5A48; --sisuave:#E6EFEA; --no:#A3152E; --nosuave:#F8E4E8; --azul:#1E4A6B; --azulsuave:#E8EFF5;
@@ -67,9 +68,9 @@ function colorea(linea) {
 function render({ model, el }) {
   const C = model.get("config") || {};
   el.innerHTML = "<style>" + ESTILOS + '</style><div class="fr"><div class="fr-cab"><p class="fr-tit">' + esc(C.titulo) + '</p><span class="fr-etq">' + esc(C.etiqueta) + '</span></div><p class="fr-idea">' + esc(C.idea) + '</p>' +
-    '<div class="fr-ll"></div><div class="fr-caja fr-py"><div class="fr-barra"><span>Python</span><span>con ctypes</span></div><pre class="fr-codigo fr-pyc"></pre><p class="fr-dice fr-sale" aria-live="polite"></p></div>' +
+    '<div class="fr-ll"></div><div class="fr-caja fr-py"><div class="fr-barra"><span>Python</span><span>' + esc(C.pyrotulo || "con ctypes") + '</span></div><pre class="fr-codigo fr-pyc"></pre><p class="fr-dice fr-sale" aria-live="polite"></p></div>' +
     '<div class="fr-paso"><b>La frontera</b><p class="fr-fila fr-ida"></p><p class="fr-fila fr-vuelta"></p></div>' +
-    '<div class="fr-caja fr-rs"><div class="fr-barra"><span>Rust</span><span>la biblioteca</span></div><pre class="fr-codigo fr-rsc"></pre><p class="fr-dice fr-entiende"></p></div>' +
+    '<div class="fr-caja fr-rs"><div class="fr-barra"><span>Rust</span><span>' + esc(C.rsrotulo || "la biblioteca") + '</span></div><pre class="fr-codigo fr-rsc"></pre><p class="fr-dice fr-entiende"></p></div>' +
     '<p class="fr-narr" aria-live="polite"></p><div class="fr-mandos"><button class="atras" aria-label="Paso atrás">◀</button><button class="pri paso">Paso ▶</button><button class="reini">Reiniciar</button><span class="fr-cuenta"></span></div></div>';
   const q = s => el.querySelector(s);
   let n = 0, k = 0;

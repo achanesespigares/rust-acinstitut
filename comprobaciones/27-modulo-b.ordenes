@@ -1,0 +1,1 @@
+cargo new -q --vcs none --lib mal 2>/dev/null; cd mal && cargo add -q pyo3@=0.30.1 2>/dev/null && cp ../27-modulo-b.librs src/lib.rs && cargo build -q 2>&1 | grep -E "^error|cannot be shared|required by a bound" | sed 's/^ *//' | sort -u

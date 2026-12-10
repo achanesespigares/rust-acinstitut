@@ -1,0 +1,74 @@
+use pyo3::prelude::*;
+
+/// Contar palabras, con el motor en Rust.
+#[pymodule]
+mod palabras {
+    use pyo3::exceptions::PyValueError;
+    use pyo3::prelude::*;
+    use std::collections::HashMap;
+
+    fn trozos(texto: &str) -> HashMap<&str, u32> {
+        let mut veces = HashMap::new();
+        for p in texto
+            .split(|c: char| !c.is_alphabetic())
+            .filter(|p| !p.is_empty())
+        {
+            *veces.entry(p).or_insert(0) += 1;
+        }
+        veces
+    }
+
+    /// Cuántas veces sale cada palabra, en minúsculas.
+    #[pyfunction]
+    fn cuenta(texto: &str) -> HashMap<String, u32> {
+        let minusculas = texto.to_lowercase();
+        trozos(&minusculas)
+            .into_iter()
+            .map(|(p, n)| (p.to_string(), n))
+            .collect()
+    }
+
+    /// Las n palabras que más salen, de más a menos.
+    #[pyfunction]
+    fn mas_comunes(texto: &str, n: usize) -> PyResult<Vec<(String, u32)>> {
+        if n == 0 {
+            return Err(PyValueError::new_err("n tiene que ser al menos 1"));
+        }
+        let minusculas = texto.to_lowercase();
+        let mut todas: Vec<(&str, u32)> = trozos(&minusculas).into_iter().collect();
+        todas.sort_by(|a, b| b.1.cmp(&a.1).then(a.0.cmp(b.0)));
+        Ok(todas
+            .into_iter()
+            .take(n)
+            .map(|(p, n)| (p.to_string(), n))
+            .collect())
+    }
+
+    /// Cuántas palabras distintas hay. Solo devuelve un número.
+    #[pyfunction]
+    fn distintas(texto: &str) -> usize {
+        trozos(&texto.to_lowercase()).len()
+    }
+
+    /// Como cuenta, pero suelta el GIL mientras cuenta.
+    #[pyfunction]
+    fn cuenta_suelta(py: Python<'_>, texto: &str) -> HashMap<String, u32> {
+        py.detach(|| {
+            let minusculas = texto.to_lowercase();
+            trozos(&minusculas)
+                .into_iter()
+                .map(|(p, n)| (p.to_string(), n))
+                .collect()
+        })
+    }
+
+    /// La primera palabra del texto. Tiene un fallo: no piensa en un texto sin palabras.
+    #[pyfunction]
+    fn primera(texto: &str) -> String {
+        let minusculas = texto.to_lowercase();
+        let p = minusculas
+            .split(|c: char| !c.is_alphabetic())
+            .find(|p| !p.is_empty());
+        p.unwrap().to_string()
+    }
+}

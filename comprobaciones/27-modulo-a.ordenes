@@ -1,0 +1,2 @@
+cargo new -q --vcs none --lib palabras 2>/dev/null; cd palabras && cargo add -q pyo3@=0.30.1 2>/dev/null && printf '\n[lib]\ncrate-type = ["cdylib"]\n' >> Cargo.toml && cp ../27-modulo-a.librs src/lib.rs && cargo build -q --release 2>&1 | grep -E '^(warning|error)'; cp target/release/libpalabras.so ../palabras.so
+RUST_BACKTRACE=0 python3 27-modulo-a.py 2>&1 | grep -vE '^( +[0-9]+:|stack backtrace|note:|  +at)'

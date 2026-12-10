@@ -40,7 +40,15 @@ def mide(spec):
     if RUTA.exists():
         shutil.rmtree(RUTA)
     RUTA.mkdir(parents=True)
-    # cada pasada puede llevar su propio programa; uno en C se compila con gcc -O2, para comparar
+    # archivos que necesita, y órdenes que preparan el terreno (por ejemplo, compilar un módulo de PyO3)
+    for destino, origen in d.get("archivos", {}).items():
+        shutil.copy(RAIZ / origen, RUTA / destino)
+    for orden in d.get("prepara", []):
+        r = subprocess.run(["sh", "-c", orden], cwd=RUTA, capture_output=True, text=True, env=ENTORNO)
+        if r.returncode:
+            sys.exit(f"{spec.name}: «{orden}» dice\n{r.stdout}{r.stderr}")
+    # cada pasada puede llevar su propio programa; uno en C se compila con gcc -O2, para comparar,
+    # y uno en Python se ejecuta tal cual
     ejecutables = {}
     for prog in {p.get("programa", d["programa"]) for p in d["pasadas"]}:
         fuente = spec.parent / prog
@@ -51,19 +59,22 @@ def mide(spec):
                     shutil.copy(carpeta / nombre, RUTA)
                     break
         shutil.copy(fuente, RUTA / prog)
+        if prog.endswith(".py"):
+            ejecutables[prog] = ["python3", prog]
+            continue
         salida = fuente.stem + ("-c" if prog.endswith(".c") else "-rs")
         orden = (["gcc", "-O2", prog, "-o", salida] if prog.endswith(".c")
                  else ["rustc", "--edition", "2024", "-O", prog, "-o", salida])
         r = subprocess.run(orden, cwd=RUTA, capture_output=True, text=True, env=ENTORNO)
         if r.returncode or r.stderr:
             sys.exit(f"{spec.name}: {orden[0]} dice\n{r.stderr}")
-        ejecutables[prog] = "./" + salida
+        ejecutables[prog] = ["./" + salida]
     series = {}
     for p in d["pasadas"]:
         ocupa = [subprocess.Popen(["yes"], stdout=subprocess.DEVNULL) for _ in range(p.get("ruido", 0))]
         time.sleep(0.3 if ocupa else 0)
         try:
-            salida = subprocess.run([ejecutables[p.get("programa", d["programa"])]], cwd=RUTA, capture_output=True, text=True, check=True).stdout
+            salida = subprocess.run(ejecutables[p.get("programa", d["programa"])], cwd=RUTA, capture_output=True, text=True, check=True).stdout
         finally:
             for o in ocupa:
                 o.kill()
