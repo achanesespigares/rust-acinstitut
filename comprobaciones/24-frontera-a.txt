@@ -1,0 +1,42 @@
+$ rustc --edition 2024 programa.rs
+$ ./programa
+8
+(código de salida 0)
+$ sed '/^fn main/,$d' programa.rs > frontera.rs; rustc --edition 2024 --crate-type cdylib frontera.rs 2>&1; nm -D --defined-only libfrontera.so | awk '{print $3}' | sort; nm libfrontera.so | grep -c '6triple$'
+aplica
+cuenta
+divide
+divide_bien
+doble
+media
+mete
+nueva
+suma
+tira
+vocales
+0
+$ python3 24-frontera-a.py
+42 10
+ArgumentError: argument 1: TypeError: Don't know how to convert parameter 1
+ArgumentError: argument 1: TypeError: Don't know how to convert parameter 1
+~ sin restype: 2
+7.5
+['00 00 00 00 00 00 1c 40', '00 00 00 00 00 00 20 40', '00 00 00 00 00 00 1e 40'] 15 00 00 00 2a 00 00 00
+AttributeError: ./libfrontera.so: undefined symbol: triple
+24 0
+7
+0 3 1
+7
+5
+$ python3 -c 'import ctypes; r = ctypes.CDLL("./libfrontera.so"); print(r.divide(7, 0)); print("sigo aquí")' > s.txt 2>&1; echo "código $?"; grep -E 'panicked|divide by zero|cannot unwind|aborting|sigo' s.txt
+código 134
+thread '<unnamed>' panicked at frontera.rs:20:5:
+attempt to divide by zero
+thread '<unnamed>' panicked at /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/core/src/panicking.rs:225:5:
+panic in a function that cannot unwind
+thread caused non-unwinding panic. aborting.
+$ python3 -c 'import ctypes; r = ctypes.CDLL("./libfrontera.so"); print(r.doble(1500000000))' > s.txt 2>&1; echo "código $?"; grep -E 'overflow|aborting' s.txt; rustc --edition 2024 -O --crate-type cdylib frontera.rs -o libo.so && python3 -c 'import ctypes; r = ctypes.CDLL("./libo.so"); print(r.doble(1500000000), r.doble(3000000000))'
+código 134
+attempt to multiply with overflow
+thread caused non-unwinding panic. aborting.
+-1294967296 1705032704

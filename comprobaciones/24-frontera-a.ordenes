@@ -1,0 +1,4 @@
+sed '/^fn main/,$d' programa.rs > frontera.rs; rustc --edition 2024 --crate-type cdylib frontera.rs 2>&1; nm -D --defined-only libfrontera.so | awk '{print $3}' | sort; nm libfrontera.so | grep -c '6triple$'
+python3 24-frontera-a.py
+python3 -c 'import ctypes; r = ctypes.CDLL("./libfrontera.so"); print(r.divide(7, 0)); print("sigo aquí")' > s.txt 2>&1; echo "código $?"; grep -E 'panicked|divide by zero|cannot unwind|aborting|sigo' s.txt
+python3 -c 'import ctypes; r = ctypes.CDLL("./libfrontera.so"); print(r.doble(1500000000))' > s.txt 2>&1; echo "código $?"; grep -E 'overflow|aborting' s.txt; rustc --edition 2024 -O --crate-type cdylib frontera.rs -o libo.so && python3 -c 'import ctypes; r = ctypes.CDLL("./libo.so"); print(r.doble(1500000000), r.doble(3000000000))'

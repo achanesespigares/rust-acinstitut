@@ -1,0 +1,53 @@
+$ rustc --edition 2024 programa.rs
+warning: type `Mezcla` is more private than the item `mezcla`
+ --> programa.rs:8:1
+  |
+8 | pub extern "C" fn mezcla(m: Mezcla) -> u32 {
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ function `mezcla` is reachable at visibility `pub`
+  |
+note: but type `Mezcla` is only usable at visibility `pub(crate)`
+ --> programa.rs:2:1
+  |
+2 | struct Mezcla {
+  | ^^^^^^^^^^^^^
+  = note: `#[warn(private_interfaces)]` on by default
+
+warning: `extern` fn uses type `Mezcla`, which is not FFI-safe
+ --> programa.rs:8:29
+  |
+8 | pub extern "C" fn mezcla(m: Mezcla) -> u32 {
+  |                             ^^^^^^ not FFI-safe
+  |
+  = help: consider adding a `#[repr(C)]` or `#[repr(transparent)]` attribute to this struct
+  = note: this struct has unspecified layout
+note: the type is defined here
+ --> programa.rs:2:1
+  |
+2 | struct Mezcla {
+  | ^^^^^^^^^^^^^
+  = note: `#[warn(improper_ctypes_definitions)]` on by default
+
+warning: `extern` fn uses type `String`, which is not FFI-safe
+  --> programa.rs:12:34
+   |
+12 | pub extern "C" fn saluda(nombre: String, v: Vec<i32>, ok: bool, p: *const u8) -> f64 {
+   |                                  ^^^^^^ not FFI-safe
+   |
+   = help: consider adding a `#[repr(C)]` or `#[repr(transparent)]` attribute to this struct
+   = note: this struct has unspecified layout
+
+warning: `extern` fn uses type `Vec<i32>`, which is not FFI-safe
+  --> programa.rs:12:45
+   |
+12 | pub extern "C" fn saluda(nombre: String, v: Vec<i32>, ok: bool, p: *const u8) -> f64 {
+   |                                             ^^^^^^^^ not FFI-safe
+   |
+   = help: consider adding a `#[repr(C)]` or `#[repr(transparent)]` attribute to this struct
+   = note: this struct has unspecified layout
+
+warning: 4 warnings emitted
+
+$ ./programa
+6
+1
+(código de salida 0)

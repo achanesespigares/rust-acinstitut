@@ -757,7 +757,7 @@ function dibuja(el, C, D) {
     const nuevos = Math.max(0, p.pila.length - (a.pila.length - (vu ? 1 : 0)));
     const closureDe = m => m.funcion.startsWith("closure de ");
     for (let n = nuevos - 1; n >= 0; n--) {
-      const m = p.pila[n], abajo = p.pila[n + 1], args = m.variables.filter(v => v.argumento).map(v => cod(v.nombre + " = " + (v.clase === "ref" && v.vale && !destino(v.ptr, p) ? texto(v) : v.clase === "ref" || v.clase === "dyn" ? (/^&mut /.test(v.tipo) ? "&mut " : "&") + ((destino(v.ptr, p, v.clase === "ref" && !/^&(mut )?\[/.test(v.tipo), v.tipo) || {}).nombre || v.tipo.replace(/^&(mut )?/, "")) : texto(v))));
+      const m = p.pila[n], abajo = p.pila[n + 1], args = m.variables.filter(v => v.argumento).map(v => cod(v.nombre + " = " + (v.clase === "ref" && v.vale && !destino(v.ptr, p) ? texto(v) : v.clase === "ref" || v.clase === "dyn" ? (/^\*/.test(v.tipo) ? "la dirección de " : /^&mut /.test(v.tipo) ? "&mut " : "&") + ((destino(v.ptr, p, v.clase === "ref" && !/^&(mut )?\[/.test(v.tipo), v.tipo) || {}).nombre || v.tipo.replace(/^&(mut )?/, "")) : texto(v))));
       out.push((m.async ? "Se le pregunta a " + cod(m.funcion) : closureDe(m) ? "Se llama a la closure de la línea " + m.linea : "Se llama a " + cod(m.funcion)) + (args.length ? " con " + lista(args) : "") + (abajo ? ": encima del marco de " + (closureDe(abajo) ? "la closure" : cod(abajo.funcion)) + " aparece el suyo." : "."));
     }
     const quien = vu ? (a.pila.find(f => f.marco === p.pila[0].marco) || a.pila[0]).linea : a.linea;
