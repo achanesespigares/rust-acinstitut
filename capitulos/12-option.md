@@ -73,7 +73,7 @@ fn main() {
 {"archivo":"datos/trazas/12-option-1.json","config":{"etiqueta":"Option<i32>","idea":"La función devuelve siempre un paquete. Unas veces, lleno; otras, vacío.","titulo":"Dividir, si se puede"}}
 ```
 
-`None`. En el capítulo 3, dividir entre cero hacía que el programa entrara en pánico. Ahora es una respuesta más.
+`None`. Sin ese `if`, dividir entre cero haría que el programa entrara en pánico. Ahora es una respuesta más.
 
 Lo importante está en la línea 1. La firma **avisa** de que quizá no haya resultado: quien use la función lo sabe antes de usarla.
 
