@@ -1,0 +1,1 @@
+grep -v 'c.p = \|let mut otra' programa.rs | sed 's/let mut c/let c/' > b.rs; rustc --edition 2024 b.rs && ./b

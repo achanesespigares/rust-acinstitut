@@ -1,0 +1,1 @@
+python3 -c 'C = type("C", (), {}); c = C(); c._x = 1; c._x = 2; print(c._x)'

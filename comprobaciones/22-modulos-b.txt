@@ -1,0 +1,18 @@
+$ rustc --edition 2024 programa.rs
+error[E0616]: field `monedas` of struct `Hucha` is private
+  --> programa.rs:22:7
+   |
+22 |     h.monedas += 1;
+   |       ^^^^^^^ private field
+
+error: aborting due to 1 previous error
+
+For more information about this error, try `rustc --explain E0616`.
+(no compila)
+$ sed '/h.monedas += 1/d; s/let mut h/let h/' programa.rs > e.rs; rustc --edition 2024 e.rs 2>&1 | head -6
+error[E0451]: field `monedas` of struct `Hucha` is private
+  --> e.rs:22:21
+   |
+22 |     let g = Hucha { monedas: 100 };
+   |                     ^^^^^^^ private field
+

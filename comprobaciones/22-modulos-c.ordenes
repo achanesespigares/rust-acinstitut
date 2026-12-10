@@ -1,0 +1,4 @@
+printf 'pub fn pide(barras: i32) -> i32 {\n    barras * precio()\n}\n\nfn precio() -> i32 {\n    2\n}\n' > panaderia.rs; printf 'mod panaderia;\n\nfn main() {\n    println!("{}", panaderia::pide(3));\n}\n' > main.rs; rustc --edition 2024 main.rs && ./main
+sed "1d" main.rs > sin.rs; rustc --edition 2024 sin.rs 2>&1 | head -14
+mv panaderia.rs fuera.rs; rustc --edition 2024 main.rs 2>&1 | head -2; mv fuera.rs panaderia.rs
+printf 'mod panaderia {\n    pub fn pide(barras: i32) -> i32 {\n        barras * 2\n    }\n}\n' > panaderia.rs; rustc --edition 2024 main.rs 2>&1 | head -12

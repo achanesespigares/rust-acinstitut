@@ -1,0 +1,37 @@
+$ rustc --edition 2024 programa.rs
+$ ./programa
+en .ordenes
+(código de salida 0)
+$ printf 'pub fn pide(barras: i32) -> i32 {\n    barras * precio()\n}\n\nfn precio() -> i32 {\n    2\n}\n' > panaderia.rs; printf 'mod panaderia;\n\nfn main() {\n    println!("{}", panaderia::pide(3));\n}\n' > main.rs; rustc --edition 2024 main.rs && ./main
+6
+$ sed "1d" main.rs > sin.rs; rustc --edition 2024 sin.rs 2>&1 | head -14
+error[E0433]: cannot find module or crate `panaderia` in this scope
+ --> sin.rs:3:20
+  |
+3 |     println!("{}", panaderia::pide(3));
+  |                    ^^^^^^^^^ use of unresolved module or unlinked crate `panaderia`
+  |
+help: to make use of source file panaderia.rs, use `mod panaderia` in this file to declare the module
+  |
+2 + mod panaderia;
+  |
+
+error: aborting due to 1 previous error
+
+For more information about this error, try `rustc --explain E0433`.
+$ mv panaderia.rs fuera.rs; rustc --edition 2024 main.rs 2>&1 | head -2; mv fuera.rs panaderia.rs
+error[E0583]: file not found for module `panaderia`
+ --> main.rs:1:1
+$ printf 'mod panaderia {\n    pub fn pide(barras: i32) -> i32 {\n        barras * 2\n    }\n}\n' > panaderia.rs; rustc --edition 2024 main.rs 2>&1 | head -12
+error[E0425]: cannot find function `pide` in module `panaderia`
+ --> main.rs:4:31
+  |
+4 |     println!("{}", panaderia::pide(3));
+  |                               ^^^^ not found in `panaderia`
+  |
+note: function `crate::panaderia::panaderia::pide` exists but is inaccessible
+ --> panaderia.rs:2:5
+  |
+2 |     pub fn pide(barras: i32) -> i32 {
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ not accessible
+

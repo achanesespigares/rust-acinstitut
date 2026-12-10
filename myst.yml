@@ -47,6 +47,7 @@ project:
         - file: capitulos/19-hilos.md
         - file: capitulos/20-async.md
         - file: capitulos/21-unsafe.md
+        - file: capitulos/22-modulos.md
 site:
   template: book-theme
   # Vuelta al hub (regla hub ↔ satélites de antonychanes.com), como en los otros libros de la colección.

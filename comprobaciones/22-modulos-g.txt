@@ -1,0 +1,8 @@
+$ rustc --edition 2024 programa.rs
+$ ./programa
+van 3
+6
+3
+(código de salida 0)
+$ python3 -c 'C = type("C", (), {}); c = C(); c._x = 1; c._x = 2; print(c._x)'
+2

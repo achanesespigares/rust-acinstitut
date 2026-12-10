@@ -1,0 +1,8 @@
+$ rustc --edition 2024 programa.rs
+$ ./programa
+5
+Some((3, 4))
+None
+(código de salida 0)
+$ sed 's/println!("{}", h.rompe());/println!("{}", h.rompe()); h.mete(1);/' programa.rs > g.rs; rustc --edition 2024 g.rs 2>&1 | grep '^error\['
+error[E0382]: borrow of moved value: `h`

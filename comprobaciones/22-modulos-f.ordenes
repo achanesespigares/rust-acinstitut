@@ -1,0 +1,1 @@
+sed 's/println!("{}", h.rompe());/println!("{}", h.rompe()); h.mete(1);/' programa.rs > g.rs; rustc --edition 2024 g.rs 2>&1 | grep '^error\['

@@ -1,0 +1,24 @@
+$ rustc --edition 2024 programa.rs
+$ ./programa
+en .ordenes
+(código de salida 0)
+$ cargo new -q --vcs none dado 2>/dev/null; cd dado && cargo add -q rand@=0.10.5 2>/dev/null && printf 'fn main() {\n    let cara = rand::random_range(1..=6);\n    println!("{}", (1..=6).contains(&cara));\n}\n' > src/main.rs && cargo run -q; cargo tree 2>/dev/null | sed 's/^/~ /'
+true
+~ dado v0.1.0 (/tmp/mirar-y-ver-rust/dado)
+~ └── rand v0.10.5
+~     ├── chacha20 v0.10.2
+~     │   ├── cfg-if v1.0.5
+~     │   ├── cpufeatures v0.3.2
+~     │   └── rand_core v0.10.1
+~     ├── getrandom v0.4.4
+~     │   ├── cfg-if v1.0.5
+~     │   ├── libc v0.2.191
+~     │   └── rand_core v0.10.1
+~     └── rand_core v0.10.1
+$ cd dado && sed -i 's/^rand = .*/rand = "0.10"\nrand_viejo = { package = "rand", version = "0.8" }/' Cargo.toml && printf 'use rand_viejo::Rng;\n\nfn main() {\n    let a = rand::random_range(1..=6);\n    let b = rand_viejo::thread_rng().gen_range(1..=6);\n    println!("{}", a + b >= 2);\n}\n' > src/main.rs && cargo run -q; grep -A1 'name = "rand"' Cargo.lock | grep -oE 'version = "0\.(8|10)'
+true
+version = "0.8
+version = "0.10
+$ printf 'fn main() {\n    let x: u32 = std::random::random(..);\n    println!("{x}");\n}\n' > r.rs; rustc --edition 2024 r.rs 2>&1 | head -2
+error[E0658]: use of unstable library feature `random`
+ --> r.rs:2:18

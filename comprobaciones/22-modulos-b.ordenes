@@ -1,0 +1,1 @@
+sed '/h.monedas += 1/d; s/let mut h/let h/' programa.rs > e.rs; rustc --edition 2024 e.rs 2>&1 | head -6

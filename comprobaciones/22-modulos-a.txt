@@ -1,0 +1,13 @@
+$ rustc --edition 2024 programa.rs
+error[E0616]: field `p` of struct `Caja` is private
+  --> programa.rs:32:7
+   |
+32 |     c.p = &raw mut otra;
+   |       ^ private field
+
+error: aborting due to 1 previous error
+
+For more information about this error, try `rustc --explain E0616`.
+(no compila)
+$ grep -v 'c.p = \|let mut otra' programa.rs | sed 's/let mut c/let c/' > b.rs; rustc --edition 2024 b.rs && ./b
+7
