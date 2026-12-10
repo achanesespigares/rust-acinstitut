@@ -1,5 +1,5 @@
 struct Alumno {
-    nombre: String,
+    edad: i32,
     nota: i32,
 }
 
@@ -10,11 +10,8 @@ impl Alumno {
 }
 
 fn main() {
-    let mut ana = Alumno {
-        nombre: String::from("Ana"),
-        nota: 7,
-    };
-    let quien = &ana.nombre;
+    let mut ana = Alumno { edad: 17, nota: 7 };
+    let edad = &ana.edad;
     ana.sube();
-    println!("{quien} {}", ana.nota);
+    println!("{edad} {}", ana.nota);
 }

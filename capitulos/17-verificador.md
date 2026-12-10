@@ -175,19 +175,16 @@ En cambio, dos **campos** de un `struct` sí se ven en los planos, y se pueden p
 
 ```rust
 struct Alumno {
-    nombre: String,
+    edad: i32,
     nota: i32,
 }
 
 fn main() {
-    let mut ana = Alumno {
-        nombre: String::from("Ana"),
-        nota: 7,
-    };
-    let quien = &ana.nombre;
-    let cuanto = &mut ana.nota;
-    *cuanto += 1;
-    println!("{quien} {}", ana.nota);
+    let mut ana = Alumno { edad: 17, nota: 7 };
+    let edad = &ana.edad;
+    let nota = &mut ana.nota;
+    *nota += 1;
+    println!("{edad} {}", ana.nota);
 }
 ```
 
@@ -199,7 +196,7 @@ Pero en cuanto se hace lo mismo **con un método**, vuelve el problema:
 
 ```rust
 struct Alumno {
-    nombre: String,
+    edad: i32,
     nota: i32,
 }
 
@@ -210,13 +207,10 @@ impl Alumno {
 }
 
 fn main() {
-    let mut ana = Alumno {
-        nombre: String::from("Ana"),
-        nota: 7,
-    };
-    let quien = &ana.nombre;
+    let mut ana = Alumno { edad: 17, nota: 7 };
+    let edad = &ana.edad;
     ana.sube();
-    println!("{quien} {}", ana.nota);
+    println!("{edad} {}", ana.nota);
 }
 ```
 
@@ -436,7 +430,7 @@ Pero ¿y todo lo demás? Este libro lleva dieciséis capítulos animándote a us
    ```
 
 4. Entra un solo préstamo, así que Rust entiende que el que sale es de él: mientras se use `m`, `ana` está en obras (E0502). Pero `"enhorabuena"` está en el propio programa. La firma tiene que decirlo: `fn premia(ana: &mut Alumno) -> &'static str`. Escribe `Ana 8 enhorabuena`.
-5. La función recibe solo la nota, y en los planos se ve que no es el nombre:
+5. La función recibe solo la nota, y en los planos se ve que no es la edad:
 
    ```text
    fn sube(nota: &mut i32) {
@@ -444,7 +438,7 @@ Pero ¿y todo lo demás? Este libro lleva dieciséis capítulos animándote a us
    }
    ```
 
-   Y se la llama con `sube(&mut ana.nota);`. Escribe `Ana 8`.
+   Y se la llama con `sube(&mut ana.nota);`. Escribe `17 8`.
 6. `p` está prestado para mirar mientras `iter_mut` lo cambia todo, incluido él (E0502). Y con razón: al sumarlo al primero, `p` pasaría a valer 20, y los demás se sumarían mal. Basta con copiarlo: `let p = v[0];`. La lista queda `[20, 12, 13]`.
 
 ::::{div}
