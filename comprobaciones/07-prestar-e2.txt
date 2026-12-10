@@ -1,0 +1,5 @@
+$ rustc --edition 2024 programa.rs
+$ ./programa
+Miro El Quijote
+Regalo El Quijote
+(código de salida 0)

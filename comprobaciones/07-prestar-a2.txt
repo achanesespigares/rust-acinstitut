@@ -1,0 +1,14 @@
+$ rustc --edition 2024 programa.rs
+warning: unused variable: `x`
+ --> programa.rs:3:9
+  |
+3 |     let x = &s;
+  |         ^ help: if this is intentional, prefix it with an underscore: `_x`
+  |
+  = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: 1 warning emitted
+
+$ ./programa
+ab
+(código de salida 0)

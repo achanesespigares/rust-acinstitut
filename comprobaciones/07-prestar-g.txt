@@ -1,0 +1,6 @@
+$ rustc --edition 2024 programa.rs
+$ ./programa
+2 1
+(código de salida 0)
+$ printf 'l = [1, 2, 3, 4]\nfor x in l:\n    l.remove(x)\nprint(l)\n' | python3 -
+[2, 4]

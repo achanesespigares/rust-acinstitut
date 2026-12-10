@@ -134,6 +134,18 @@ const TRADUCE = [
   [/^second mutable borrow occurs here$/, "aquí se pide prestado otra vez para cambiarlo"],
   [/^(?:immutable borrow|mutable borrow|first borrow|borrow) later used here$/, "y aquí todavía se usa lo prestado"],
   [/^borrowed value does not live long enough$/, "lo prestado no vive lo suficiente"],
+  [/^(`.*`) dropped here while still borrowed$/, "aquí desaparece $1, y todavía está prestado"],
+  [/^(`.*`) does not live long enough$/, "$1 no vive lo suficiente"],
+  [/^(`.*`) is a `&` reference, so it cannot be borrowed as mutable$/, "$1 es un préstamo para mirar, y no sirve para cambiar"],
+  [/^cannot borrow (`.*`) as mutable because it is also borrowed as immutable$/, "no se puede prestar $1 para cambiarlo, porque ya está prestado para mirarlo"],
+  [/^cannot borrow (`.*`) as immutable because it is also borrowed as mutable$/, "no se puede prestar $1 para mirarlo, porque ya está prestado para cambiarlo"],
+  [/^cannot borrow (`.*`) as mutable more than once at a time$/, "no se puede prestar $1 dos veces a la vez para cambiarlo"],
+  [/^cannot borrow `.*` as mutable, as it is behind a `&` reference$/, "no se puede cambiar lo que se ha prestado solo para mirar"],
+  [/^cannot borrow (`.*`) as mutable, as it is not declared as mutable$/, "no se puede prestar $1 para cambiarlo: es una placa, le falta `mut`"],
+  [/^cannot borrow as mutable$/, "no se puede prestar para cambiarlo"],
+  [/^borrow of (`.*`) occurs here$/, "aquí se presta $1"],
+  [/^move out of (`.*`) occurs here$/, "aquí se mueve $1"],
+  [/^cannot move out of (`.*`) because it is borrowed$/, "no se puede mover $1 mientras está prestado"],
   [/^binding (`.*`) declared here$/, "aquí se declara $1"],
   [/^no implementation for (`.*`)$/, "no se sabe hacer $1"],
   [/^cannot find (?:macro|function|value) .*$/, ""],
@@ -399,7 +411,7 @@ function dibuja(el, C, D) {
   function dice(v, paso) {
     if (v.clase === "string" || v.clase === "vec") return cod(texto(v)) + (v.ptr && destino(v.ptr, paso) ? ". En la pila ocupa " + v.tam + " bytes; lo que guarda está en el " + cod(bloqueDe(v.ptr, paso)) + " del montón, y " + cod(v.nombre) + " es su dueña" : "");
     if (v.clase === "caja") return cod(texto(v)) + ", guardado en el " + cod(bloqueDe(v.ptr, paso)) + " del montón; " + cod(v.nombre) + " es su dueña";
-    if (v.clase === "ref") { const d = destino(v.ptr, paso); return "un préstamo" + (d ? " de " + cod(d.nombre) : ""); }
+    if (v.clase === "ref") { const d = destino(v.ptr, paso); return "un préstamo" + (d ? " de " + cod(d.nombre) : "") + (/^&mut /.test(v.tipo) ? ", para cambiarlo" : ", para mirarlo"); }
     if (simple(v) && v.bytes && v.tam <= 8) return cod(texto(v)) + (v.tam === 1 ? ": su byte es " : ": sus " + v.tam + " bytes son ") + cod(pares(v.bytes).join(" "));
     return cod(texto(v));
   }
@@ -432,7 +444,7 @@ function dibuja(el, C, D) {
     if (p.vuelve) out.push(cod(p.vuelve.funcion) + " termina" + (p.vuelve.valor && p.vuelve.valor.clase !== "otro" ? " y devuelve " + cod(texto(p.vuelve.valor)) : "") + ": su marco desaparece de la pila.");
     const nuevos = Math.max(0, p.pila.length - (a.pila.length - (p.vuelve ? 1 : 0)));
     for (let n = nuevos - 1; n >= 0; n--) {
-      const m = p.pila[n], abajo = p.pila[n + 1], args = m.variables.filter(v => v.argumento).map(v => cod(v.nombre + " = " + (v.clase === "ref" ? "&" + ((destino(v.ptr, p) || {}).nombre || "…") : texto(v))));
+      const m = p.pila[n], abajo = p.pila[n + 1], args = m.variables.filter(v => v.argumento).map(v => cod(v.nombre + " = " + (v.clase === "ref" ? (/^&mut /.test(v.tipo) ? "&mut " : "&") + ((destino(v.ptr, p) || {}).nombre || "…") : texto(v))));
       out.push("Se llama a " + cod(m.funcion) + (args.length ? " con " + lista(args) : "") + (abajo ? ": encima del marco de " + cod(abajo.funcion) + " aparece el suyo." : "."));
     }
     const quien = p.vuelve ? (a.pila.find(f => f.marco === p.pila[0].marco) || a.pila[0]).linea : a.linea;
