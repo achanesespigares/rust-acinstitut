@@ -223,10 +223,12 @@ def al_ejecutar(linea, marco):
     m = movidas.setdefault(marco, {})
     for x in MUEVE:
         if x["linea"] == linea:
-            m[f"{x['nombre']}:{x['declarada']}"] = dict(x["a"], linea=linea)
+            m[f"{x['nombre']}:{x['declarada']}" + (f".{x['campo']}" if "campo" in x else "")] = dict(x["a"], linea=linea)
     for x in REVIVE:
         if x["linea"] == linea:
-            m.pop(f"{x['nombre']}:{x['declarada']}", None)
+            clave = f"{x['nombre']}:{x['declarada']}"
+            for k in [k for k in m if k == clave or k.startswith(clave + ".")]:
+                del m[k]
 
 
 def marcos():
@@ -256,6 +258,11 @@ def marcos():
                                "bytes": lee(int(v.address), v.type.sizeof).hex(), "clase": "movida", "movida": ida}
                     else:
                         var = valor(v, TIPOS.get(clave))
+                        # los campos que se han movido por su cuenta
+                        for k, campo in enumerate(var.get("campos", [])):
+                            ida = movidas.get((int(f.read_register("rsp")), nombre_funcion(f)), {}).get(f"{clave}.{k}")
+                            if ida is not None:
+                                var["campos"][k] = {x: campo[x] for x in ("tipo", "tam", "dir", "bytes", "nombre", "desp") if x in campo} | {"clase": "movida", "movida": ida}
                 except (gdb.error, gdb.MemoryError):
                     continue
                 var.update(nombre=s.name, linea=s.line, argumento=s.is_argument)
@@ -502,6 +509,13 @@ for i in range(len(pasos) - 2, 0, -1):
         continue
     espera = ant["pila"][1]["linea"]
     if re.match(r"(let .*= |\} else )?(if|match)\b.*\{$", LINEAS[p["linea"] - 1].strip()) and p["linea"] < espera < sig["linea"]:
+        sig["vuelve"] = p["vuelve"]
+        sig["eventos"], sig["escribe"] = p["eventos"] + sig["eventos"], p["escribe"] + sig["escribe"]
+        del pasos[i]
+# y si al volver se queda en la misma línea, terminando lo que le falta, es un solo paso
+for i in range(len(pasos) - 2, 0, -1):
+    ant, p, sig = pasos[i - 1], pasos[i], pasos[i + 1]
+    if p.get("vuelve") and not sig.get("vuelve") and mismo(p, sig) and len(ant["pila"]) > 1 and p["linea"] == ant["pila"][1]["linea"] != sig["linea"]:
         sig["vuelve"] = p["vuelve"]
         sig["eventos"], sig["escribe"] = p["eventos"] + sig["eventos"], p["escribe"] + sig["escribe"]
         del pasos[i]

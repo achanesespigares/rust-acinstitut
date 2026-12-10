@@ -1,0 +1,27 @@
+$ rustc --edition 2024 programa.rs
+warning: fields `a`, `b`, `c`, and `d` are never read
+ --> programa.rs:2:5
+  |
+1 | struct A {
+  |        - fields in this struct
+2 |     a: u8,
+  |     ^
+3 |     b: u64,
+  |     ^
+4 |     c: u8,
+  |     ^
+5 |     d: u32,
+  |     ^
+  |
+  = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: 1 warning emitted
+
+$ ./programa
+16 24
+(código de salida 0)
+$ printf '#include <stdio.h>\nstruct m { unsigned char a; unsigned b; unsigned char c; };\nstruct al { const char *n; double nota; };\nint main(void) { struct al x = {"Ana"}; printf("%%zu %%g\\n", sizeof(struct m), x.nota); }\n' > c.c && cc c.c -o c && ./c
+12 0
+$ printf 'class Alumno:\n    def __init__(self, nombre, nota): self.nombre, self.nota = nombre, nota\na = Alumno("Ana", 8.5)\nb = a\nb.nota = 9\nprint(a.nota)\ntry: Alumno("Ana")\nexcept TypeError: print("TypeError")\n' | python3 -
+9
+TypeError

@@ -1,0 +1,16 @@
+$ rustc --edition 2024 programa.rs
+error[E0382]: borrow of partially moved value: `ana`
+  --> programa.rs:14:9
+   |
+12 |     let nombre = ana.nombre;
+   |                  ---------- value partially moved here
+13 |     println!("{nombre}");
+14 |     lee(&ana);
+   |         ^^^^ value borrowed here after partial move
+   |
+   = note: partial move occurs because `ana.nombre` has type `String`, which does not implement the `Copy` trait
+
+error: aborting due to 1 previous error
+
+For more information about this error, try `rustc --explain E0382`.
+(no compila)

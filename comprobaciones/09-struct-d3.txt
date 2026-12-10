@@ -1,0 +1,17 @@
+$ rustc --edition 2024 programa.rs
+warning: field `nota` is never read
+ --> programa.rs:3:5
+  |
+1 | struct Alumno {
+  |        ------ field in this struct
+2 |     nombre: String,
+3 |     nota: f64,
+  |     ^^^^
+  |
+  = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: 1 warning emitted
+
+$ ./programa
+Ana Ana
+(código de salida 0)

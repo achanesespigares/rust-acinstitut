@@ -1,0 +1,32 @@
+$ rustc --edition 2024 programa.rs
+error[E0382]: borrow of moved value: `ana`
+ --> programa.rs:9:20
+  |
+7 |     let ana = Alumno { nombre: String::from("Ana"), nota: 8.5 };
+  |         --- move occurs because `ana` has type `Alumno`, which does not implement the `Copy` trait
+8 |     let otra = ana;
+  |                --- value moved here
+9 |     println!("{}", ana.nota);
+  |                    ^^^^^^^^ value borrowed here after move
+  |
+note: if `Alumno` implemented `Clone`, you could clone the value
+ --> programa.rs:1:1
+  |
+1 | struct Alumno {
+  | ^^^^^^^^^^^^^ consider implementing `Clone` for this type
+...
+8 |     let otra = ana;
+  |                --- you could clone this value
+
+warning: unused variable: `otra`
+ --> programa.rs:8:9
+  |
+8 |     let otra = ana;
+  |         ^^^^ help: if this is intentional, prefix it with an underscore: `_otra`
+  |
+  = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+error: aborting due to 1 previous error; 1 warning emitted
+
+For more information about this error, try `rustc --explain E0382`.
+(no compila)

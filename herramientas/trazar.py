@@ -113,7 +113,7 @@ def partes(texto):
 def del_mir():
     r = rustc("-Zmir-opt-level=0", "-Zunpretty=mir", "-Zmir-include-spans=on", nocturno=True)
     tipos, mueve, revive = {}, [], []
-    for cuerpo in re.split(r"\n(?=fn )", r.stdout):
+    for cuerpo in re.split(r"\n(?=(?:fn|const|static|promoted) )", r.stdout):
         cab = re.match(r"fn .*?\((.*)\) -> .* \{", cuerpo)
         if not cab or cuerpo.startswith("fn <impl at") and "::fmt(" in cuerpo.split("\n")[0]:
             continue
@@ -129,17 +129,19 @@ def del_mir():
                 tipos[f"{m.group(1)}:{m.group(3)}"] = local[m.group(2)]["tipo"]
         # «_2 = move _1;»: el valor de una variable con nombre se va a otra, o a un sitio de paso
         # que después recibe una función («consume(move _17)»)
-        for m in re.finditer(r"(_\d+) = move (_\d+);\s*// scope \d+ at programa\.rs:(\d+):", cuerpo):
-            origen = local.get(m.group(2), {})
+        # «_3 = move (_1.0: String);»: lo mismo, con un campo de un struct
+        for m in re.finditer(r"(_\d+) = move (?:(_\d+)|\((_\d+)\.(\d+): [^;\n]*\));\s*// scope \d+ at programa\.rs:(\d+):", cuerpo):
+            origen = local.get(m.group(2) or m.group(3), {})
             if "nombre" not in origen or origen["tipo"].startswith("&"):
                 continue
             destino = local.get(m.group(1), {}).get("nombre")
-            a = {"variable": destino} if destino else {}
-            if not destino:
+            a = {"variable": destino} if destino else {"devuelve": True} if m.group(1) == "_0" else {}
+            if not a:
                 u = re.search(rf"= ([\w:<>&' ]+?)\([^;\n]*move {m.group(1)}\b", cuerpo)
                 if u:
                     a = {"funcion": re.sub(r"::<.*", "", limpio(u.group(1)))}
-            mueve.append({"linea": int(m.group(3)), "nombre": origen["nombre"], "declarada": origen["linea"], "a": a})
+            x = {"linea": int(m.group(5)), "nombre": origen["nombre"], "declarada": origen["linea"], "a": a}
+            mueve.append(dict(x, campo=int(m.group(4))) if m.group(4) else x)
         # «_1 = …;» en otra línea que la de su declaración: la variable recibe otro valor
         for m in re.finditer(r"\n\s+(_\d+) = [^\n]*?// scope \d+ at programa\.rs:(\d+):", cuerpo):
             x = local.get(m.group(1), {})

@@ -1,0 +1,2 @@
+printf '#include <stdio.h>\nstruct m { unsigned char a; unsigned b; unsigned char c; };\nstruct al { const char *n; double nota; };\nint main(void) { struct al x = {"Ana"}; printf("%%zu %%g\\n", sizeof(struct m), x.nota); }\n' > c.c && cc c.c -o c && ./c
+printf 'class Alumno:\n    def __init__(self, nombre, nota): self.nombre, self.nota = nombre, nota\na = Alumno("Ana", 8.5)\nb = a\nb.nota = 9\nprint(a.nota)\ntry: Alumno("Ana")\nexcept TypeError: print("TypeError")\n' | python3 -

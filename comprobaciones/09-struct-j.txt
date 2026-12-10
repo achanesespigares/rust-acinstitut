@@ -1,0 +1,18 @@
+$ rustc --edition 2024 programa.rs
+error[E0277]: `Alumno` doesn't implement `std::fmt::Display`
+ --> programa.rs:8:15
+  |
+8 |     println!("{ana}");
+  |               ^^^^^ `Alumno` cannot be formatted with the default formatter
+  |
+help: the trait `std::fmt::Display` is not implemented for `Alumno`
+ --> programa.rs:1:1
+  |
+1 | struct Alumno {
+  | ^^^^^^^^^^^^^
+  = note: in format strings you may be able to use `{:?}` (or `{:#?}` for pretty-print) instead
+
+error: aborting due to 1 previous error
+
+For more information about this error, try `rustc --explain E0277`.
+(no compila)

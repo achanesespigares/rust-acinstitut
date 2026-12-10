@@ -1,0 +1,8 @@
+$ rustc --edition 2024 programa.rs
+$ ./programa
+Alumno {
+    nombre: "Ana",
+    nota: 8.5,
+}
+Ana 8.5
+(código de salida 0)
