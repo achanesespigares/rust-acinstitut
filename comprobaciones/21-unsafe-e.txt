@@ -1,0 +1,13 @@
+$ rustc --edition 2024 programa.rs
+$ ./programa
+
+thread 'main' panicked at programa.rs:7:58:
+attempt to subtract with overflow
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+(código de salida 101)
+$ rustc --edition 2024 -O programa.rs -o rapido && ./rapido
+9 18446744073709551611
+$ cargo new -q --vcs none m 2>/dev/null; cd m && cp ../programa.rs src/main.rs && cargo +nightly-2026-12-10 miri run -q 2>&1 | grep -E "^error: Und|^ *--> src|^[^ ]+$|^[0-9[]"| sed -E "s/alloc[0-9]+/alloc/g; s/<[0-9]+>/<n>/g"
+error: Undefined Behavior: constructing invalid value of type &mut [i32]: encountered a dangling reference (going beyond the bounds of its allocation)
+ --> src/main.rs:6:17
+6 |         let a = std::slice::from_raw_parts_mut(p, i);

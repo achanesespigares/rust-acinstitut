@@ -1,0 +1,19 @@
+$ rustc --edition 2024 programa.rs
+error[E0499]: cannot borrow `*v` as mutable more than once at a time
+ --> programa.rs:3:24
+  |
+2 | fn parte(v: &mut [i32], i: usize) -> (&mut [i32], &mut [i32]) {
+  |             - let's call the lifetime of this reference `'1`
+3 |     (&mut v[..i], &mut v[i..])
+  |     -------------------^------
+  |     |     |            |
+  |     |     |            second mutable borrow occurs here
+  |     |     first mutable borrow occurs here
+  |     returning this value requires that `*v` is borrowed for `'1`
+  |
+  = help: use `.split_at_mut(position)` to obtain two mutable non-overlapping sub-slices
+
+error: aborting due to 1 previous error
+
+For more information about this error, try `rustc --explain E0499`.
+(no compila)

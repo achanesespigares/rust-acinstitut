@@ -1,0 +1,1 @@
+cargo new -q --vcs none m 2>/dev/null; cd m && cp ../programa.rs src/main.rs && MIRIFLAGS=-Zmiri-disable-isolation cargo +nightly-2026-12-10 miri run -q 2>&1

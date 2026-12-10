@@ -126,7 +126,7 @@ const PLANTILLA = `
 <div class="tc-caja"><div class="tc-barra"><span>Programa</span><span class="tc-donde"></span></div><div class="tc-vidas" hidden></div><pre class="tc-codigo"></pre></div>
 <div class="tc-caja tc-caja-mem"><div class="tc-barra negro"><span>Memoria</span><span class="tc-mem-tam"></span></div><div class="tc-mem"></div></div>
 <p class="tc-narr" aria-live="polite"></p>
-<div class="tc-caja"><div class="tc-barra negro"><span>Terminal</span><span>rustc y el programa</span></div><pre class="tc-term"></pre></div>
+<div class="tc-caja"><div class="tc-barra negro"><span>Terminal</span><span class="tc-quien">rustc y el programa</span></div><pre class="tc-term"></pre></div>
 <div class="tc-mandos"><button class="atras" aria-label="Paso atrás">◀</button><button class="pri paso">Paso ▶</button>
   <button class="repro">Reproducir</button><button class="reini">Reiniciar</button><span class="tc-cuenta"></span></div>
 `;
@@ -144,6 +144,10 @@ const hex = n => "0x" + Number(n).toString(16);
 // los mensajes de rustc salen en inglés, como en el ordenador del lector; al lado de cada marca
 // del código va su traducción. Lo que no está aquí se traduce en cada capítulo (config.traduce)
 const TRADUCE = [
+  [/^alloc\d+ was allocated here$/, "aquí se pidió el trastero"],
+  [/^alloc\d+ was deallocated here$/, "aquí se devolvió"],
+  [/^Undefined Behavior occurred here$/, "y aquí se usa, cuando ya no es nuestro"],
+  [/^memory access failed: alloc\d+ has been freed, so this pointer is dangling$/, "la dirección es de un trastero que ya se ha devuelto"],
   [/^value moved here$/, "aquí se mueve el valor"],
   [/^value moved here, in previous iteration of loop$/, "aquí se mueve el valor, en la vuelta anterior del bucle"],
   [/^inside of this loop$/, "dentro de este bucle"],
@@ -260,7 +264,7 @@ function texto(v) {
     case "iter": return v.quedan ? "[" + v.quedan.map(texto).join(", ") + "]" : "iterador";
     case "enum": return v.variante + (!v.campos.length ? "" : /^\d/.test(v.campos[0].nombre) ? "(" + v.campos.map(c => c.clase === "ref" ? "&…" : texto(c)).join(", ") + ")" : " { " + v.campos.map(c => c.nombre + ": " + texto(c)).join(", ") + " }");
     case "ref": if (v.vale) return "&" + texto(v.vale); // falls through
-    case "caja": return v.dentro ? texto(v.dentro) : hex(v.ptr);
+    case "caja": return v.dentro && !v.crudo ? texto(v.dentro) : hex(v.ptr);
     case "char": return "'" + v.valor + "'";
     case "movida": return "…";
     default: return String(v.valor);
@@ -293,7 +297,7 @@ function dibuja(el, C, D) {
   if (!C.idea) q(".tc-idea").style.display = "none";
   const notas = C.notas || {};
   const cod = s => "<code>" + esc(s) + "</code>";
-  const lista = xs => xs.length <= 1 ? xs.join("") : xs.slice(0, -1).join(", ") + " y " + xs[xs.length - 1];
+  const lista = xs => xs.length <= 1 ? xs.join("") : xs.slice(0, -1).join(", ") + (/^(<[^>]*>)*h?i/i.test(xs[xs.length - 1]) ? " e " : " y ") + xs[xs.length - 1];
   const conCodigo = s => esc(s).replace(/`([^`]+)`/g, "<code>$1</code>");
 
   const compila = D.compilacion.ok;
@@ -317,8 +321,12 @@ function dibuja(el, C, D) {
   errores.forEach((p, n) => p.marcas.slice().sort((a, b) => a.principal - b.principal || a.linea - b.linea || a.col - b.col)
     .filter(m => m.principal || m.etiqueta || p.marcas.length === 1)
     .forEach(m => marcas.push(Object.assign({ pieza: p, n }, m))));
-  const total = compila ? pasos.length + 1 : marcas.length + 1;
-  let k = 0, timer = null;
+  // Miri: cuando el programa termina, se ejecuta otra vez con él, y sus marcas se enseñan como las del compilador
+  const miri = compila && C.miri && D.miri ? D.miri : null, deMiri = pasos.length + 1, marcasMiri = (miri && miri.marcas) || [];
+  const total = !compila ? marcas.length + 1 : pasos.length + 1 + (miri ? 1 + marcasMiri.length : 0);
+  const inicio = miri && C.miri === "solo" ? deMiri : 0;      // «solo»: se entra directamente por Miri
+  const enMiri = () => !!miri && k >= deMiri;
+  let k = inicio, timer = null;
 
   // ── quién es quién en la memoria ──
   const partes = v => [].concat(v.elementos || [], v.campos || [], v.dentro ? [v.dentro] : []);
@@ -337,7 +345,7 @@ function dibuja(el, C, D) {
   function destino(dir, paso, uno, tipo) {
     // un préstamo de un campo: se nombra el campo («ana.nota») si es de su tipo, y no del struct entero
     for (const m of paso.todas) for (const v of m.variables) {
-      const c = tipo && v.clase === "struct" && v.campos.find(c => c.dir === dir && c.clase !== "movida" && tipo.replace(/^&(mut )?/, "") === c.tipo);
+      const c = tipo && v.clase === "struct" && v.campos.find(c => c.dir === dir && c.clase !== "movida" && tipo.replace(/^&(mut )?|^\*(mut|const) /, "") === c.tipo);
       if (c) return { nombre: v.nombre + "." + c.nombre };
     }
     for (const m of paso.todas) for (const v of m.variables)
@@ -415,13 +423,13 @@ function dibuja(el, C, D) {
 
   let enHilos = null, quienVa = "";       // los demás hilos, y el número del que va a correr
   function pintaCodigo(linea, clase) {
-    const hasta = compila ? 0 : k;
+    const vistas = enMiri() ? marcasMiri.slice(0, k - deMiri) : compila ? [] : marcas.slice(0, k), hasta = vistas.length;
     q(".tc-codigo").innerHTML = lineas.map((l, n) => {
       const act = n + 1 === linea;
       const otros = (act || !multi || !enHilos ? [] : enHilos.filter(h => h.pila.length && h.pila[0].linea === n + 1).map(h => h.hilo)).join(",");
       const aviso = D.compilacion.piezas.some(p => p.marcas.some(m => m.principal && m.linea === n + 1));
-      const suyas = marcas.slice(0, hasta).map((m, i) => ({ m, i })).filter(x => x.m.linea === n + 1);
-      const error = !compila && errores.some(p => p.marcas.some(m => m.principal && m.linea === n + 1));
+      const suyas = vistas.map((m, i) => ({ m, i })).filter(x => x.m.linea === n + 1);
+      const error = !compila && errores.some(p => p.marcas.some(m => m.principal && m.linea === n + 1)) || enMiri() && marcasMiri.some(m => m.principal && m.linea === n + 1);
       const cl = act ? " " + (clase || "activa") : error ? " error" : aviso ? " aviso" : "";
       let h = '<span class="ln' + cl + '"><span class="fl' + (otros ? " otro" : "") + '">' + (act ? "▶" + (quienVa || "") : otros ? otros : error || aviso ? "!" : "") + '</span><span class="no">' + (n + 1) + "</span>" + barras(n + 1) + "<span>" + (colorea(l) || " ") + "</span></span>";
       suyas.forEach(({ m, i }) => {
@@ -441,6 +449,12 @@ function dibuja(el, C, D) {
   }
 
   function pintaTerminal(hasta, fin) {
+    q(".tc-quien").textContent = enMiri() ? "Miri" : "rustc y el programa";
+    if (enMiri()) {
+      q(".tc-term").innerHTML = '<span class="prompt">$ </span>cargo +nightly miri run\n' + esc(miri.salida) + (miri.texto || "").split("\n").map(m => /^error/.test(m) || /\^/.test(m) ? '<span class="err">' + esc(m) + "</span>" : esc(m)).join("\n") +
+        (miri.ok ? '<span class="fin">(Miri no ha visto nada raro)</span>' : '<span class="fin">(Miri no deja seguir al programa)</span>');
+      return;
+    }
     let h = '<span class="prompt">$ </span>' + esc(D.compilacion.orden) + "\n", clase = "";
     (D.compilacion.mensajes || "").split("\n").forEach((m, i, xs) => {
       if (!m && i === xs.length - 1) return;
@@ -547,7 +561,7 @@ function dibuja(el, C, D) {
         const movida = v.clase === "movida";
         const cl = movida ? " movida" : antes && !ant ? " nueva" : ant && ant.bytes !== v.bytes && (!v.campos || v.clase === "enum") && v.clase !== "array" ? " cambia" : "";
         const val = movida ? "" : v.clase === "ref" ? flecha(v, paso) || (v.vale ? "= " + esc(texto(v)) : "") : v.clase === "funcion" ? '<span class="ptr">→ la función ' + esc(v.valor) + "</span>" : v.clase === "iter" ? (v.quedan ? (v.quedan.length ? "quedan " + esc(v.quedan.map(texto).join(", ")) : "no queda nada") : "") : v.clase === "dyn" ? "" : v.clase === "caja" || v.clase === "rc" ? "= " + esc(texto(v)) + " " + flecha(v, paso) : v.clase === "refcell" || v.clase === "mutex" || (v.campos && v.clase !== "enum") || v.clase === "array" ? "" : "= " + esc(texto(v));
-        const nota = movida ? aDonde(v.movida) : v.tapada ? "tapada" : v.capturada ? (multi ? (deOtro(v, paso) ? "prestada" : "se la ha llevado") : "capturada") : /^MutexGuard</.test(v.tipo) ? "el cucharón" : m.async && enMonton(v, paso) >= 0 ? "guardada en el bloque " + (enMonton(v, paso) + 1) : /^RefMut</.test(v.tipo) ? "obra" : /^Ref</.test(v.tipo) ? "visita" : v.clase === "closure" && !v.campos.length ? "no lleva nada" : /^&mut /.test(v.tipo) ? "prestado, para cambiarlo" : /^&/.test(v.tipo) && (v.clase === "ref" || v.clase === "dyn" || v.clase === "trozo" && destino(v.ptr, paso)) ? "prestado" : "";
+        const nota = movida ? aDonde(v.movida) : v.tapada ? "tapada" : v.capturada ? (multi ? (deOtro(v, paso) ? "prestada" : "se la ha llevado") : "capturada") : /^MutexGuard</.test(v.tipo) ? "el cucharón" : m.async && enMonton(v, paso) >= 0 ? "guardada en el bloque " + (enMonton(v, paso) + 1) : /^RefMut</.test(v.tipo) ? "obra" : /^Ref</.test(v.tipo) ? "visita" : v.clase === "closure" && !v.campos.length ? "no lleva nada" : /^\*(mut|const) /.test(v.tipo) ? "solo una dirección" : /^&mut /.test(v.tipo) ? "prestado, para cambiarlo" : /^&/.test(v.tipo) && (v.clase === "ref" || v.clase === "dyn" || v.clase === "trozo" && destino(v.ptr, paso)) ? "prestado" : "";
         h += '<div class="tc-var' + cl + '"><div class="l1"><span class="nm">' + esc(v.nombre) + '</span><span class="ty">' + esc(v.tipo) + '</span><span class="vl">' + val + "</span>" +
           (nota ? '<span class="nota">' + esc(nota) + "</span>" : "") + '</div><div class="l2"><span>' + hex(v.dir) + " · " + v.tam + (v.tam === 1 ? " byte" : " bytes") + "</span>" +
           (simple(v) || v.clase === "ref" || v.clase === "caja" || v.clase === "rc" || movida ? '<span class="bytes">' + bytesHtml(v.bytes, movida ? 8 : 16) + "</span>" : "") +
@@ -646,6 +660,7 @@ function dibuja(el, C, D) {
     if (v.clase === "dyn") { const d = destino(v.ptr, paso); return "un préstamo" + (d ? " de " + cod(d.nombre) : "") + " con 16 bytes: dónde está el dato y dónde están los métodos de " + cod(v.de); }
     if (v.clase === "mapa") return cod(texto(v)) + (v.casillas ? ". En la pila ocupa " + v.tam + " bytes; sus parejas están en el " + cod(bloqueDe(v.ptr, paso)) + " del montón" : ". Todavía está vacío: no ha pedido sitio en el montón");
     if (v.clase === "caja") return cod(texto(v)) + ", guardado en el " + cod(bloqueDe(v.ptr, paso)) + " del montón; " + cod(v.nombre) + " es su dueña";
+    if (v.clase === "ref" && /^\*(mut|const) /.test(v.tipo)) { const d = destino(v.ptr, paso, true, v.tipo); return "una dirección apuntada en un papel" + (d ? ": la " + (/^bloque/.test(d.nombre) ? "del " : "de ") + cod(d.nombre) + (d.libre ? ", que ya se ha liberado" : "") : ""); }
     if (v.clase === "ref") { const d = destino(v.ptr, paso, !/^&(mut )?\[/.test(v.tipo), v.tipo); return "un préstamo" + (d ? (/^bloque/.test(d.nombre) ? " del " : " de ") + cod(d.nombre) : "") + (/^&mut /.test(v.tipo) ? ", para cambiarlo" : ", para mirarlo"); }
     if (v.clase === "trozo") { const d = destino(v.ptr, paso), u = v.texto !== undefined ? " byte" : " elemento"; return "un préstamo de " + v.len + u + (v.len === 1 ? "" : "s") + " " + (d ? (d.monton ? "del " + cod(d.nombre) + " del montón" : "de " + cod(d.nombre)) : "del texto del propio programa") + ": " + cod(texto(v)); }
     if (simple(v) && v.bytes && v.tam <= 8 && !v.bytes.includes("·")) return cod(texto(v)) + (v.tam === 1 ? ": su byte es " : ": sus " + v.tam + " bytes son ") + cod(pares(v.bytes).join(" "));
@@ -668,8 +683,17 @@ function dibuja(el, C, D) {
     return t;
   }
 
+  function narraMiri(i) {
+    if (miri.ok) return "Y ahora lo ejecuta <b>Miri</b>, vigilando cada acceso a la memoria. Llega hasta el final, y no ha visto nada raro.";
+    const es = traduce(miri.mensaje.replace(/^Undefined Behavior: /, ""));
+    if (!i) return "Ha compilado, y ha terminado sin una queja. Pero ahora lo ejecuta <b>Miri</b>, que vigila cada acceso a la memoria, y se para en seco: " + cod("Undefined Behavior") + ", comportamiento indefinido" + (es ? ". O sea: " + conCodigo(es) : "") + ". Avanza para ver cómo lo razona.";
+    const m = marcasMiri[i - 1], t = traduce(m.etiqueta);
+    return "Línea " + m.linea + ": Miri dice " + cod(m.etiqueta) + (t ? ", o sea: " + conCodigo(t) : "") + ".";
+  }
+
   function narra(i) {
     if (!compila) return narraError(i);
+    if (enMiri()) return narraMiri(i - deMiri);
     if (i === pasos.length) {
       const F = D.fin, libera = (F.eventos || []).filter(e => e.tipo === "libera").length;
       if (F.panico) return "El programa entra en <b>pánico</b> en la línea " + F.panico + ": no puede seguir. Escribe el motivo en la terminal, libera lo que tenía y termina con el código " + cod(D.ejecucion.codigo_salida) + ".";
@@ -787,11 +811,16 @@ function dibuja(el, C, D) {
       ? cod(v.nombre) + " se <b>mueve</b>: ahora está dentro de " + cod(v.movida.funcion + "(…)") + ". Desde aquí, el compilador no deja usar " + cod(v.nombre) : v.movida.funcion
       ? cod(v.nombre) + " se entrega a " + cod(v.movida.funcion) + ", que pasa a ser su dueña. Desde aquí, el compilador no deja usar " + cod(v.nombre)
       : (v.de ? "lo que " + cod(v.de) + " lleva dentro se <b>mueve</b>" : cod(v.nombre) + " se <b>mueve</b>") + (v.movida.variable ? " a " + cod(v.movida.variable) : "") + ". Se " + (v.tam === 1 ? "copia su byte" : "copian sus " + v.tam + " bytes") + (["String", "Vec"].some(x => (v.tipo || "").startsWith(x)) ? "; en el montón no se toca nada, pero la dueña " : ", y la dueña ") + (v.movida.variable ? "es ahora " + cod(v.movida.variable) : "cambia") + ". Desde aquí, el compilador no deja usar " + cod(v.de || v.nombre)));
+    // un bloque que no es de nadie (se pide y se devuelve a mano, con punteros crudos)
+    (p.monton || []).forEach(b => {
+      const w = (antesDe.monton || []).find(x => x.dir === b.dir && x.vivo);
+      if (w && b.vivo && b.uno && w.uno && b.elementos && w.elementos && !duenos(b, p).length && texto(b.elementos[0]) !== texto(w.elementos[0])) hechos.push("lo que hay en el " + cod(bloqueDe(b.dir, p)) + " pasa a valer " + cod(texto(b.elementos[0])));
+    });
     (p.eventos || []).forEach(e => {
       // un HashMap que se llena se muda a un bloque con más casillas
       const mudado = e.tipo === "libera" && p.pila[0].variables.find(v => v.clase === "mapa" && v.ptr !== e.dir && a.pila.some(m => m.variables.some(w => clave(w) === clave(v) && w.clase === "mapa" && w.ptr === e.dir)));
       if (mudado) hechos.push(cod(mudado.nombre) + " no tenía más sitio: se muda a otro bloque, con " + mudado.casillas + " casillas, y se <b>libera</b> el " + cod(bloqueDe(e.dir, p)));
-      else if (e.tipo === "libera") hechos.push("se <b>libera</b> el " + cod(bloqueDe(e.dir, p)) + " del montón: su dueña desaparece");
+      else if (e.tipo === "libera") hechos.push("se <b>libera</b> el " + cod(bloqueDe(e.dir, p)) + " del montón" + (duenos(antesDe.monton.find(b => b.dir === e.dir) || {}, antesDe).length ? ": su dueña desaparece" : ""));
       if (e.tipo === "crece") hechos.push("el bloque crece hasta " + e.tam + " bytes" + (e.antes !== e.dir ? ": no cabía donde estaba, así que se copia a otro sitio y se libera el viejo" : ", sin moverse de sitio"));
     });
     const ctl = nuevos > 0 || (p.hilo !== antesDe.hilo && a.linea === p.linea) || (vu && !/^(\} else )?(if|while) /.test((lineas[quien - 1] || "").trim())) ? "" : control(quien, p.linea, p);
@@ -824,7 +853,14 @@ function dibuja(el, C, D) {
       pintaCodigo(m ? m.linea : null, "error");
       q(".tc-donde").textContent = "no compila";
       pintaTerminal(0, false);
+    } else if (enMiri()) {
+      const m = marcasMiri[k - deMiri - 1];
+      q(".tc-caja-mem").style.display = "none";
+      pintaCodigo(m ? m.linea : null, "error");
+      q(".tc-donde").textContent = "con Miri";
+      pintaTerminal();
     } else {
+      q(".tc-caja-mem").style.display = "";
       const fin = k === pasos.length, paso = pasos[Math.min(k, pasos.length - 1)], roto = fin && (D.fin.panico || D.ejecucion.senal);
       enHilos = fin ? null : paso.hilos || null;
       quienVa = !fin && multi ? paso.hilo : "";
@@ -835,18 +871,18 @@ function dibuja(el, C, D) {
       else pintaMemoria(paso, k > 0 ? pasos[k - 1] : null);
     }
     n.innerHTML = narra(k) + (notas[k + 1] ? " " + notas[k + 1] : "");
-    n.classList.toggle("error", !compila || (k === pasos.length && !!D.fin.panico));
-    q(".tc-cuenta").textContent = "paso " + (k + 1) + " de " + total;
-    q(".atras").disabled = k === 0;
+    n.classList.toggle("error", !compila || enMiri() && !miri.ok || (k === pasos.length && !!D.fin.panico));
+    q(".tc-cuenta").textContent = "paso " + (k - inicio + 1) + " de " + (total - inicio);
+    q(".atras").disabled = k === inicio;
     q(".paso").disabled = k === total - 1;
   }
   const para = () => { clearInterval(timer); timer = null; q(".repro").textContent = "Reproducir"; };
   q(".paso").onclick = () => { para(); if (k < total - 1) { k++; pinta(); } };
-  q(".atras").onclick = () => { para(); if (k > 0) { k--; pinta(); } };
-  q(".reini").onclick = () => { para(); k = 0; pinta(); };
+  q(".atras").onclick = () => { para(); if (k > inicio) { k--; pinta(); } };
+  q(".reini").onclick = () => { para(); k = inicio; pinta(); };
   q(".repro").onclick = () => {
     if (timer) return para();
-    if (k === total - 1) k = 0;
+    if (k === total - 1) k = inicio;
     q(".repro").textContent = "Pausa";
     timer = setInterval(() => { if (k >= total - 1) return para(); k++; pinta(); }, 1600);
   };

@@ -23,9 +23,11 @@ jobs:
           python3 herramientas/extraer.py
           git add -N programas
           git diff --stat --exit-code programas || { echo "::error::programas/ no está al día con los capítulos"; exit 1; }
-      - name: Instalar Rust 1.100.1 y gdb
+      - name: Instalar Rust 1.100.1, gdb y Miri
         run: |
           rustup toolchain install 1.100.1 --profile minimal -c clippy
+          rustup toolchain install nightly-2026-12-10 --profile minimal -c miri -c rust-src
+          cargo +nightly-2026-12-10 miri setup
           sudo apt-get update -qq
           sudo apt-get install -y -qq --no-install-recommends gdb
           rustc +1.100.1 --version

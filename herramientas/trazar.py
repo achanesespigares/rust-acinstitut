@@ -27,6 +27,7 @@ import sys
 RAIZ = pathlib.Path(__file__).resolve().parent.parent
 RUTA = pathlib.Path("/tmp/mirar-y-ver-rust")
 VERSION = "1.100.1"
+MIRI = "nightly-2026-12-10"      # Miri (capítulo 21) solo viene con la nocturna
 ORDEN = ["rustc", "--edition", "2024", "programa.rs"]
 ENTORNO = {"PATH": os.environ["PATH"], "HOME": os.environ.get("HOME", "/root"), "RUSTUP_TOOLCHAIN": os.environ.get("RUST", VERSION), "LC_ALL": "C"}
 if "RUSTUP_HOME" in os.environ:
@@ -215,6 +216,28 @@ def para_gdb():
         sys.exit("No compila para gdb:\n" + r.stderr)
 
 
+def con_miri():
+    """Ejecuta con Miri, el intérprete que vigila cada acceso a la memoria, lo último que se ha compilado."""
+    sitio = subprocess.run(["cargo", f"+{MIRI}", "miri", "setup", "--print-sysroot"], cwd=RUTA, capture_output=True, text=True, env=ENTORNO).stdout.strip()
+    if not sitio:
+        sys.exit(f"Falta Miri: rustup toolchain install {MIRI} --profile minimal -c miri -c rust-src")
+    r = subprocess.run(["rustup", "run", MIRI, "miri", "--sysroot", sitio, "--edition", "2024", "--error-format=json", "programa.rs"],
+                       cwd=RUTA, capture_output=True, text=True, env=ENTORNO)
+    vistos = {}                    # alloc297 y <521> son números internos: se cuentan desde 1
+    cuenta = lambda t: re.sub(r"alloc\d+|<\d+>", lambda m: vistos.setdefault(m.group(0), ("alloc" if m.group(0)[0] == "a" else "<") + str(1 + sum(v[0] == m.group(0)[0] for v in vistos.values())) + (">" if m.group(0)[0] == "<" else "")), t)
+    marca = lambda s, etiqueta: {"linea": s["line_start"], "col": s["column_start"], "hasta": s["column_end"] if s["line_end"] == s["line_start"] else None, "etiqueta": re.sub(r" at (offsets |alloc\d+)\[.*?\]", "", etiqueta)}
+    d = next((d for d in map(json.loads, filter(lambda l: l.startswith("{"), r.stderr.splitlines())) if d["level"] == "error" and d["spans"]), None)
+    t = {"ok": d is None, "salida": r.stdout}
+    if d is None and r.returncode:
+        sys.exit(f"Miri ha fallado:\n{r.stderr}")
+    if d:
+        t["mensaje"] = cuenta(d["message"])
+        t["texto"] = re.sub(r"\n\s*= help: .*|(?<=\n)\s*= note: stack backtrace:(.|\n)*", "", cuenta(d["rendered"])).rstrip("\n") + "\n"
+        t["marcas"] = [marca(s, cuenta(c["message"]).rstrip(":")) for c in d["children"] for s in c["spans"] if s["file_name"] == "programa.rs"] + \
+                      [dict(marca(s, cuenta(s["label"] or "")), principal=True) for s in d["spans"] if s["file_name"] == "programa.rs" and s["is_primary"]]
+    return t
+
+
 def opciones(ruta):
     """Lo que extraer.py deja apuntado junto al programa: si es de ensamblador, o el orden de sus hilos."""
     o = pathlib.Path(ruta).with_suffix(".opciones")
@@ -226,6 +249,7 @@ def traza(ruta):
     entrada = ruta.with_suffix(".entrada")
     entrada = entrada if entrada.exists() else None
     hilos = opciones(ruta).get("hilos", {})
+    azar = hilos.get("azar") or opciones(ruta).get("azar")
     ok, mensajes, piezas = compila(ruta)
     t = {"codigo": ruta.read_text(encoding="utf-8"),
          "compilacion": {"orden": " ".join(ORDEN), "mensajes": mensajes, "piezas": piezas, "ok": ok}}
@@ -255,7 +279,9 @@ def traza(ruta):
         for p in dentro["pasos"]:
             p["escribe"] = sin_pid(p["escribe"])
         t.update({k: dentro[k] for k in ("pasos", "fin", "cortado")})
-        if hilos.get("azar"):      # cada ejecución sale en un orden: vale la que ha trazado gdb
+        if opciones(ruta).get("miri"):
+            t["miri"] = con_miri()
+        if azar:                   # cada ejecución sale en un orden: vale la que ha trazado gdb
             t["ejecucion"] = {"salida": sin_pid(dentro["salida"]), "codigo_salida": dentro["codigo_salida"]}
         elif sin_pid(dentro["salida"]) != t["ejecucion"]["salida"] or dentro["codigo_salida"] != t["ejecucion"]["codigo_salida"]:
             sys.exit(f"{ruta.name}: dentro de gdb hace otra cosa:\n{dentro['salida']!r} {dentro['codigo_salida']}\n{t['ejecucion']}\n{r.stdout[-1500:]}\n{r.stderr[-1500:]}")

@@ -9,5 +9,5 @@
   "c":       {"nombre": "C",        "web": "https://c.antonychanes.com",      "publicado": true},
   "cpp":     {"nombre": "C++",      "web": null, "publicado": false},
   "haskell": {"nombre": "Haskell",  "web": "https://haskell.antonychanes.com", "publicado": true},
-  "go":      {"nombre": "Go",       "web": null, "publicado": false}
+  "go":      {"nombre": "Go",       "web": "https://go.antonychanes.com", "publicado": true}
 }

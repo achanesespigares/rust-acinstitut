@@ -61,9 +61,10 @@ def main(archivos):
             fichas = datos.get("config", {}).get("fichas")
             if fichas:                        # el de ensamblador: qué funciones, y con qué nivel
                 (destino / f"{nombre}.opciones").write_text(json.dumps({"ensamblador": [[f["fn"], f.get("nivel", "O")] for f in fichas]}) + "\n", encoding="utf-8")
-            hilos = datos.get("config", {}).get("hilos")
-            if hilos:                         # un programa con hilos: el orden en que se siguen
-                (destino / f"{nombre}.opciones").write_text(json.dumps({"hilos": hilos}) + "\n", encoding="utf-8")
+            # hilos: el orden en que se siguen; azar: la salida cambia cada vez; miri: se ejecuta también con Miri
+            mas = {c: datos["config"][c] for c in ("hilos", "azar", "miri") if datos.get("config", {}).get(c)}
+            if mas:
+                (destino / f"{nombre}.opciones").write_text(json.dumps(mas) + "\n", encoding="utf-8")
             escritos.append(nombre)
             previo = None
     print("Programas:", ", ".join(escritos) if escritos else "ninguno")

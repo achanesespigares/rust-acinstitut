@@ -35,6 +35,7 @@ CAMBIA = MIR["cambia"]                                   # qué tiene prestado u
 LINEAS = open(FUENTE, encoding="utf-8").read().split("\n")
 # de qué tipos se guardan cajas (Box) dentro de otros datos: gdb no distingue un Box de un préstamo
 EN_BOX = set(re.findall(r"Box<(\w+)>", "\n".join(LINEAS)))
+CRUDOS = re.search(r"\*(mut|const) |&raw ", "\n".join(LINEAS)) is not None      # usa punteros crudos
 CAJA = "programa"                                         # el nombre del crate
 # un programa con hilos: solo corre uno a la vez, y siempre en el mismo orden (ver «los hilos»)
 HILOS = any("thread::" in t for t in LINEAS)
@@ -390,6 +391,8 @@ def valor(v, tipo=None, hondo=0):
             d["texto"] = lee(p, min(n, 400)).decode("utf-8", "replace")
         else:
             d["elementos"] = [valor((v["data_ptr"] + i).dereference(), hondo=hondo + 1) for i in range(min(n, 32))]
+    elif nombre == "core::alloc::layout::Layout":      # cuánto sitio se pide
+        d.update(clase="otro", valor=f"{suelto(v['size'])} bytes")
     elif c == gdb.TYPE_CODE_PTR and t.target().strip_typedefs().code == gdb.TYPE_CODE_FUNC:
         b = gdb.block_for_pc(int(v))
         d.update(clase="funcion", valor=limpio(b.function.name) if b is not None and b.function is not None else "")
@@ -402,8 +405,11 @@ def valor(v, tipo=None, hondo=0):
         if hondo < (24 if caja else 4) and destino.sizeof and destino.code != gdb.TYPE_CODE_VOID:
             try:
                 w = v.dereference()
-                if d["clase"] == "caja":
+                # también lo que hay en un bloque al que llega un puntero crudo (*mut T, capítulo 21)
+                if d["clase"] == "caja" or CRUDOS and monton.get(int(v), {}).get("vivo") and monton[int(v)]["tam"] == destino.sizeof:
                     d["dentro"] = valor(w, hondo=hondo + 1)
+                    if d["clase"] != "caja":
+                        d["crudo"] = True
             except gdb.MemoryError:
                 pass
     elif c == gdb.TYPE_CODE_ARRAY:
@@ -659,7 +665,7 @@ def bloques(pila):
 
     def busca(v):
         p = v.get("ptr")
-        if p in monton and (v["clase"] in ("string", "vec", "caja", "mapa", "rc") or v.get("caja")):
+        if p in monton and (v["clase"] in ("string", "vec", "caja", "mapa", "rc") or v.get("caja") or v.get("crudo")):
             if p not in que or "dentro" in v and "dentro" not in que[p]:
                 que[p] = v
         for x in v.get("pares", []):
@@ -690,7 +696,7 @@ def bloques(pila):
             elif q and q["clase"] == "mapa":     # sus bytes no: las casillas vacías tienen basura
                 x["pares"], x["casillas"], x["len"] = q["pares"], q["casillas"], q["len"]
                 del x["bytes"]
-            elif q and (q["clase"] == "caja" or q.get("caja")) and "dentro" in q:
+            elif q and (q["clase"] == "caja" or q.get("caja") or q.get("crudo")) and "dentro" in q:
                 x["elementos"], x["len"], x["uno"] = [q["dentro"]], 1, True
                 if q["dentro"]["clase"] == "futuro":
                     del x["bytes"]

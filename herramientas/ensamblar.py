@@ -84,7 +84,7 @@ def ensambla(ruta):
     codigo = ruta.read_text(encoding="utf-8")
     copia = codigo
     for nombre in sorted({n for n, _ in pedidas}):
-        copia, veces = re.subn(rf"^(?=pub fn {nombre}\b)", "#[unsafe(no_mangle)]\n", copia, flags=re.M)
+        copia, veces = re.subn(rf"^(?=pub (?:unsafe )?fn {nombre}\b)", "#[unsafe(no_mangle)]\n", copia, flags=re.M)
         if veces != 1:
             sys.exit(f"{ruta.name}: no está la función «pub fn {nombre}»")
     t = {"codigo": codigo, "funciones": {}}

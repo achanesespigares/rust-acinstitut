@@ -1,0 +1,1 @@
+python3 -c 'import ctypes; ctypes.string_at(0)' 2>/dev/null; echo $?

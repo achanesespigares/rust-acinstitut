@@ -1,0 +1,8 @@
+$ rustc --edition 2024 programa.rs
+$ ./programa
+333328333350000
+~ 394.426µs
+(código de salida 0)
+$ cargo new -q --vcs none m 2>/dev/null; cd m && cp ../programa.rs src/main.rs && MIRIFLAGS=-Zmiri-disable-isolation cargo +nightly-2026-12-10 miri run -q 2>&1
+333328333350000
+~ 3.934524148s

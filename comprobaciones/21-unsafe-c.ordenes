@@ -1,0 +1,1 @@
+printf 'fn main() {\n    unsafe {\n        let x: i32 = "hola";\n    }\n}\n' > c.rs; rustc --edition 2024 c.rs 2>&1 | grep -E '^error\[|^ +-->'

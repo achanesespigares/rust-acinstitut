@@ -1,0 +1,15 @@
+$ rustc --edition 2024 programa.rs
+error[E0133]: call to unsafe function `core::slice::<impl [T]>::get_unchecked` is unsafe and requires unsafe block
+ --> programa.rs:4:20
+  |
+4 |     println!("{}", v.get_unchecked(1));
+  |                    ^^^^^^^^^^^^^^^^^^ call to unsafe function
+  |
+  = note: consult the function's documentation for information on how to avoid undefined behavior
+
+error: aborting due to 1 previous error
+
+For more information about this error, try `rustc --explain E0133`.
+(no compila)
+$ python3 -c 'import ctypes; ctypes.string_at(0)' 2>/dev/null; echo $?
+139
