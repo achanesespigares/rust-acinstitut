@@ -30,6 +30,7 @@ MIR = json.load(open(os.environ["RASTRO_TIPOS"]))
 TIPOS = MIR["tipos"]                                     # "nombre:línea" → tipo
 MUEVE = MIR["mueve"]                                     # qué variable pierde su valor, en qué línea, y adónde va
 REVIVE = MIR["revive"]                                   # en qué línea recibe otro valor
+CAMBIA = MIR["cambia"]                                   # qué tiene prestado una closure para cambiarlo
 LINEAS = open(FUENTE, encoding="utf-8").read().split("\n")
 CAJA = "programa"                                         # el nombre del crate
 
@@ -114,6 +115,7 @@ def lee(direccion, n):
 def limpio(t):
     """El tipo como se escribe en un programa: sin rutas ni asignadores."""
     t = re.sub(r",\s*(alloc::alloc::|std::alloc::)?Global", "", str(t))
+    t = re.sub(r"[\w:]*(?:\{\w+#\d+\}[\w:]*)*\{closure_env#\d+\}(<[^<>]*>)?", "closure", t)
     t = re.sub(r"\b(?:[A-Za-z_]\w*::)+(?=[A-Za-z_])", "", t)
     return re.sub(r"&'\w+ ", "&", t)
 
@@ -251,6 +253,9 @@ def valor(v, tipo=None, hondo=0):
             d["texto"] = lee(p, min(n, 400)).decode("utf-8", "replace")
         else:
             d["elementos"] = [valor((v["data_ptr"] + i).dereference(), hondo=hondo + 1) for i in range(min(n, 32))]
+    elif c == gdb.TYPE_CODE_PTR and t.target().strip_typedefs().code == gdb.TYPE_CODE_FUNC:
+        b = gdb.block_for_pc(int(v))
+        d.update(clase="funcion", valor=limpio(b.function.name) if b is not None and b.function is not None else "")
     elif c == gdb.TYPE_CODE_PTR:
         destino = t.target().strip_typedefs()
         d.update(clase="caja" if (tipo or "").startswith("Box<") else "ref", ptr=int(v), tam_destino=destino.sizeof)
@@ -274,6 +279,22 @@ def valor(v, tipo=None, hondo=0):
         d.update(clase="char", valor=chr(int(v)))
     elif c == gdb.TYPE_CODE_INT:
         d.update(clase="entero", valor=str(int(v)))
+    elif c == gdb.TYPE_CODE_STRUCT and re.search(r"::\{closure_env#\d+\}(<.*>)?$", nombre):
+        # una closure es un struct con lo que captura: «_ref__x», un préstamo de x; «x», el propio x
+        d["clase"] = "closure"
+        d["campos"] = [dict(valor(v[f.name], hondo=hondo + 1), nombre=f.name.removeprefix("_ref__"), desp=f.bitpos // 8) for f in t.fields()]
+        for x in d["campos"]:
+            x["tipo"] = x["tipo"].replace("*mut ", "&mut " if x["nombre"] in CAMBIA else "&")
+    elif c == gdb.TYPE_CODE_STRUCT and re.match(r"core::(slice::iter::Iter|iter::adapters::\w+::\w+|array::iter::IntoIter|ops::range::Range\w*)<", nombre):
+        d["clase"] = "iter"
+        x = v
+        while not str(x.type.strip_typedefs()).startswith("core::slice::iter::Iter<") and any(f.name == "iter" for f in x.type.strip_typedefs().fields()):
+            x = x["iter"]
+        if str(x.type.strip_typedefs()).startswith("core::slice::iter::Iter<"):
+            de = x.type.strip_typedefs().template_argument(0)
+            p, fin_ = numero(x["ptr"]), int(x["end_or_len"])
+            pp = gdb.Value(p).cast(de.pointer())
+            d.update(ptr=p, quedan=[valor((pp + i).dereference(), hondo=hondo + 1) for i in range(min((fin_ - p) // de.sizeof, 32))])
     elif c == gdb.TYPE_CODE_STRUCT and nombre.startswith("("):
         d["clase"] = "tupla"
         d["campos"] = [dict(valor(v[f.name], hondo=hondo + 1), nombre=f.name[2:], desp=f.bitpos // 8) for f in t.fields()]
@@ -351,7 +372,10 @@ def nombre_funcion(f):
         de = re.match(r"\s*impl\b.* for ([\w:]+)", cabecera(f.function().line))
         return f"{de.group(1)}::{m.group(1)}" if de else m.group(1)
     m = re.match(r"(.*)::\{closure#(\d+)\}$", n)
-    return f"closure de {m.group(1)}" if m else re.sub(r"^(\w+<.*>::\w+)<.*>$", r"\1", limpio(n))
+    if m:
+        return f"closure de {limpio(m.group(1))}"
+    n = re.sub(r"<closure(, closure)*>$", "", limpio(n))        # «filtra<closure>», con una closure en lugar de un tipo: «filtra»
+    return re.sub(r"^(\w+<.*>::\w+)<.*>$", r"\1", n)
 
 
 llenas = {}       # (marco, función) → las variables declaradas sin valor que ya lo han recibido
@@ -418,6 +442,12 @@ def marcos():
                             pass
                     else:
                         var = valor(v, concreto(TIPOS.get(clave), f))
+                        # dentro de una closure: lo que ha capturado, y lo que vale lo que le prestan
+                        if nombre_funcion(f).startswith("closure "):
+                            if s.line < f.function().line or s.line == f.function().line and not s.is_argument and not any(x.name == s.name for x in f.block()):
+                                var["capturada"] = True
+                            elif s.is_argument and var["clase"] == "ref":
+                                var["vale"] = valor(v.dereference())
                         # los campos que se han movido por su cuenta
                         for k, campo in enumerate(var.get("campos", [])):
                             ida = movidas.get((int(f.read_register("rsp")), nombre_funcion(f)), {}).get(f"{clave}.{k}")
@@ -537,10 +567,19 @@ def saltos_a_la_llave(pc):
     cierre, inicios = max(n for _, n in filas), {d for d, _ in filas}
     texto = gdb.execute(f"disassemble {b.start},{b.end}", to_string=True)
     destinos = {int(x, 16) for x in re.findall(r"\bj\w+\s+0x([0-9a-f]+)", texto)}
-    return [d for d in destinos if b.start <= d < b.end and d not in inicios and gdb.find_pc_line(d).line == cierre]
+    # a veces ese sitio no es el final: son los primeros pasos de otra línea, apuntados a esta por error.
+    # Se nota en que lo que viene detrás no es volver, sino seguir con la otra línea
+    codigo = {int(x, 16): o for x, o in re.findall(r"0x([0-9a-f]+)[^:]*:\s+(\w+)", texto)}
+
+    def final(d):
+        sig = min((x for x in inicios if x > d), default=b.end)
+        ultima = codigo[max(x for x in codigo if d <= x < sig)]
+        return ultima.startswith(("ret", "jmp")) or sig == b.end or gdb.find_pc_line(sig).line == cierre
+    return [d for d in destinos if b.start <= d < b.end and d not in inicios and gdb.find_pc_line(d).line == cierre and final(d)]
 
 
-for pc in funciones():
+ENTRADAS = set(funciones())
+for pc in ENTRADAS:
     gdb.Breakpoint(f"*{pc}", internal=True)
 for pc in list(funciones()) + [gdb.selected_frame().pc()]:
     for d in saltos_a_la_llave(pc):
@@ -621,6 +660,8 @@ while len(pasos) < MAX and vivo() and not panico and not senales:
                 while h is not None and not es_del_programa(h.find_sal()):
                     h = h.older()
                 gdb.execute("finish" if h is not None else "continue", to_string=True)
+            elif g.pc() in ENTRADAS:      # otra llamada, aunque sea a la misma closure desde el mismo sitio
+                break
             elif vuelta and g.pc() != s2.pc or sitio(g) == aqui:
                 gdb.execute("next", to_string=True)
             else:
@@ -676,6 +717,30 @@ for i in range(len(pasos) - 2, 0, -1):
     sobra = cabecera and ant["linea"] > p["linea"] and sig["linea"] > ant["linea"]
     antes = re.match(r"(let .*= )?match\b.*\{$", LINEAS[sig["linea"] - 1].strip()) and p["linea"] == sig["linea"] + 1
     if sobra or antes:
+        sig["eventos"], sig["escribe"] = p["eventos"] + sig["eventos"], p["escribe"] + sig["escribe"]
+        del pasos[i]
+# y al acabar el bloque de un «if» que está dentro de un «for» o un «while»: de ahí se vuelve a la línea del
+# bucle, no a la del «if»
+def bucle_de(n):
+    """El tipo del bucle más cercano que tiene dentro la línea n."""
+    sangra = lambda t: len(t) - len(t.lstrip())
+    i = n
+    for k in range(n - 1, 0, -1):
+        t = LINEAS[k - 1]
+        if t.strip() and sangra(t) < sangra(LINEAS[i - 1]):
+            m = re.match(r"\s*(?:'\w+: )?(for|while|loop)\b", t)
+            if m:
+                return m.group(1), k
+            i = k
+    return None, 0
+
+
+for i in range(len(pasos) - 2, 0, -1):
+    ant, p, sig = pasos[i - 1], pasos[i], pasos[i + 1]
+    if not (mismo(ant, p) and mismo(p, sig)) or p.get("vuelve") or sig.get("vuelve"):
+        continue
+    tipo, n = bucle_de(p["linea"])
+    if re.match(r"if\b.*\{$", LINEAS[p["linea"] - 1].strip()) and tipo in ("for", "while") and sig["linea"] == n and ant["linea"] > p["linea"]:
         sig["eventos"], sig["escribe"] = p["eventos"] + sig["eventos"], p["escribe"] + sig["escribe"]
         del pasos[i]
 # al volver de una función a mitad de un «if» o un «match», lo mismo: lo que queda por hacer es de la

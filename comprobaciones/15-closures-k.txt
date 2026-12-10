@@ -1,0 +1,8 @@
+$ rustc --edition 2024 programa.rs
+$ ./programa
+(código de salida 0)
+$ printf 'corte = 5\naprueba = lambda n: n >= corte\nprint(aprueba(5))\ncorte = 6\nprint(aprueba(5))\nnotas = [7, 2, 4]\nprint([n + 1 for n in notas if n + 1 >= 5])\nfila = iter([1])\nnext(fila)\ntry: next(fila)\nexcept StopIteration: print("StopIteration")\n' | python3 -
+True
+False
+[8, 5]
+StopIteration

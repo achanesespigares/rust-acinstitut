@@ -1,0 +1,23 @@
+$ rustc --edition 2024 programa.rs
+error[E0373]: closure may outlive the current function, but it borrows `cuanto`, which is owned by the current function
+ --> programa.rs:2:5
+  |
+2 |     |n| n + cuanto
+  |     ^^^     ------ `cuanto` is borrowed here
+  |     |
+  |     may outlive borrowed value `cuanto`
+  |
+note: closure is returned here
+ --> programa.rs:2:5
+  |
+2 |     |n| n + cuanto
+  |     ^^^^^^^^^^^^^^
+help: to force the closure to take ownership of `cuanto` (and any other referenced variables), use the `move` keyword
+  |
+2 |     move |n| n + cuanto
+  |     ++++
+
+error: aborting due to 1 previous error
+
+For more information about this error, try `rustc --explain E0373`.
+(no compila)

@@ -1,0 +1,12 @@
+$ rustc --edition 2024 programa.rs
+$ ./programa
+true 16 8
+[4, 9, 16]
+75
+3
+67
+[24, 60, 16, 50]
+Ana: 9
+Luis: 6
+[6, 9] 3 3
+(código de salida 0)

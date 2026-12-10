@@ -1,0 +1,23 @@
+$ rustc --edition 2024 programa.rs
+error[E0382]: borrow of moved value: `s`
+ --> programa.rs:4:19
+  |
+2 |     let s = String::from("a");
+  |         - move occurs because `s` has type `String`, which does not implement the `Copy` trait
+3 |     let f = move || s.len();
+  |             ------- - variable moved due to use in closure
+  |             |
+  |             value moved into closure here
+4 |     println!("{} {s}", f());
+  |                   ^ value borrowed here after move
+  |
+help: consider cloning the value before moving it into the closure
+  |
+3 ~     let value = s.clone();
+4 ~     let f = move || value.len();
+  |
+
+error: aborting due to 1 previous error
+
+For more information about this error, try `rustc --explain E0382`.
+(no compila)

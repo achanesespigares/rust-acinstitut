@@ -1,0 +1,20 @@
+$ rustc --edition 2024 programa.rs
+$ ./programa
+13
+3
+Some(7)
+true
+false
+Some(2)
+[(0, 7), (1, 2), (2, 4)]
+[(7, "a"), (2, "b"), (4, "c")]
+[4, 2, 7]
+[7, 2]
+Some(8)
+None
+Some(7)
+["Ana", "Marta", "Enric"]
+13
+3
+[8, 5]
+(código de salida 0)

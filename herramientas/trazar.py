@@ -92,7 +92,9 @@ def ejecuta(entrada, programa="./programa"):
 
 # ── el MIR: los tipos de las variables y los movimientos ────────────────────────────────────────────
 def limpio(t):
+    t = re.sub(r"\{closure@[^}]*\}", "closure", t)
     t = re.sub(r"\b(?:[A-Za-z_]\w*::)+(?=[A-Za-z_])", "", t)
+    t = re.sub(r"<'\w+, ", "<", t)
     return re.sub(r"<'\w+>", "", re.sub(r"&'\w+ ", "&", t))
 
 
@@ -141,13 +143,20 @@ def del_mir():
             destino = local.get(m.group(1), {}).get("nombre")
             a = {"variable": destino} if destino else {"devuelve": True} if m.group(1) == "_0" else {}
             if not a:
-                u = re.search(rf"= ([\w:<>&', ]+?)\(([^;\n]*)move {m.group(1)}\b", cuerpo)
+                u = re.search(rf"= ([^=\n(]+?)\(([^;\n]*)move {m.group(1)}\b", cuerpo)
+                # «_3 = <Iter as Iterator>::map(move _4, …)»: el iterador nuevo lleva dentro el de antes
+                cadena = u and re.match(r"<.* as Iterator>::(\w+)", u.group(1))
+                nuevo = cadena and local.get(re.search(r"(_\d+) $", cuerpo[:u.start()]).group(1), {})
                 # «Vec::push(move _6, move _7)», con _6 = &mut _1: se guarda dentro de esa variable
                 quien = u and re.match(r"(?:copy|move) (_\d+), ", u.group(2))
                 quien = quien and re.search(rf"\n\s+{quien.group(1)} = &mut (_\d+);", cuerpo)
                 quien = quien and local.get(quien.group(1), {}).get("nombre")
                 if quien and re.search(r"::(push|push_back|push_front|insert)$", u.group(1)):
                     a = {"variable": quien, "dentro": True}
+                elif cadena and "nombre" in nuevo and "closure" in nuevo["tipo"]:
+                    a = {"variable": nuevo["nombre"], "dentro": True}
+                elif cadena:
+                    a = {"funcion": cadena.group(1)}
                 elif u and u.group(1).endswith("IntoIterator>::into_iter"):
                     a = {"bucle": True}
                 elif u:
@@ -160,6 +169,14 @@ def del_mir():
                     a = {"funcion": (limpio(m2.group(1)[:-2]) + "::" + m2.group(2)) if de_trait and m2 and m2.group(1) else limpio(n)}
             x = {"linea": int(m.group(6)), "nombre": origen["nombre"], "declarada": origen["linea"], "a": a}
             mueve.append(dict(x, campo=int(m.group(5))) if m.group(5) else x)
+        # «_3 = {closure@programa.rs:3:18: 3:25} { nombre: move _1 };»: una closure se lleva la variable
+        for m in re.finditer(r"(_\d+) = \{closure@[^}]*\} \{ ([^\n]*?) \};\s*// scope \d+ at programa\.rs:(\d+):", cuerpo):
+            for n in re.findall(r"move (_\d+)", m.group(2)):
+                origen = local.get(n, {})
+                if "nombre" in origen and not origen["tipo"].startswith("&"):
+                    destino = local.get(m.group(1), {}).get("nombre")
+                    mueve.append({"linea": int(m.group(3)), "nombre": origen["nombre"], "declarada": origen["linea"],
+                                  "a": {"variable": destino, "dentro": True} if destino else {"closure": True}})
         # «_1 = …;» en otra línea que la de su declaración: la variable recibe otro valor
         for m in re.finditer(r"\n\s+(_\d+) = [^\n]*?// scope \d+ at programa\.rs:(\d+):", cuerpo):
             x = local.get(m.group(1), {})
@@ -168,7 +185,9 @@ def del_mir():
 
     def unicos(xs):
         return [x for i, x in enumerate(xs) if x not in xs[:i]]
-    return {"tipos": tipos, "mueve": unicos(mueve), "revive": unicos(revive)}
+    # «debug total => (*((*_1).0: &mut i32))»: lo que una closure tiene prestado para cambiarlo
+    cambia = sorted(set(re.findall(r"debug (\w+) => \(\*\(+\*?_1\)?\.\d+: &mut ", r.stdout)))
+    return {"cambia": cambia, "tipos": tipos, "mueve": unicos(mueve), "revive": unicos(revive)}
 
 
 def para_gdb():
