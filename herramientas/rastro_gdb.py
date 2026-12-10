@@ -237,6 +237,13 @@ def valor(v, tipo=None, hondo=0):
         largo = casillas * par.sizeof
         d.update(clase="mapa", ptr=ctrl - largo - -largo % 16 if casillas > 1 else ctrl, len=n, cap=n + int(dentro["growth_left"]),
                  casillas=casillas if casillas > 1 else 0, pares=sorted(pares, key=lambda x: x["clave"].get("texto") or x["clave"].get("valor") or ""))
+    elif c == gdb.TYPE_CODE_STRUCT and [f.name for f in t.fields()] == ["pointer", "vtable"]:
+        # un &dyn: dónde está el dato y dónde está la lista de sus métodos, que dice de qué tipo es
+        # (la lista empieza por cómo se borra, cuánto ocupa y cómo se alinea; después van los métodos)
+        metodo = int.from_bytes(lee(int(v["vtable"]) + 24, 8), "little")
+        b = gdb.block_for_pc(metodo)
+        de = re.match(r"\s*impl\b.* for ([\w:]+)", cabecera(b.function.line)) if b is not None and b.function is not None and b.function.symtab.fullname() == FUENTE else None
+        d.update(clase="dyn", ptr=int(v["pointer"]), tabla=int(v["vtable"]), de=de.group(1) if de else "")
     elif c == gdb.TYPE_CODE_STRUCT and [f.name for f in t.fields()] == ["data_ptr", "length"]:
         p, n = int(v["data_ptr"]), int(v["length"])
         d.update(clase="trozo", ptr=p, len=n)
@@ -270,7 +277,7 @@ def valor(v, tipo=None, hondo=0):
     elif c == gdb.TYPE_CODE_STRUCT and nombre.startswith("("):
         d["clase"] = "tupla"
         d["campos"] = [dict(valor(v[f.name], hondo=hondo + 1), nombre=f.name[2:], desp=f.bitpos // 8) for f in t.fields()]
-    elif c == gdb.TYPE_CODE_STRUCT and re.match(rf"{CAJA}::\w+$", nombre) and all(f.name for f in t.fields()) and not any(f.is_base_class for f in t.fields()):
+    elif c == gdb.TYPE_CODE_STRUCT and re.match(rf"{CAJA}::\w+(<.*>)?$", nombre) and all(f.name for f in t.fields()) and not any(f.is_base_class for f in t.fields()):
         d["clase"] = "struct"
         d["campos"] = [dict(valor(v[f.name], hondo=hondo + 1), nombre=f.name.removeprefix("__"), desp=f.bitpos // 8) for f in t.fields()]
     elif c == gdb.TYPE_CODE_ENUM and "::" in str(v):
@@ -305,10 +312,46 @@ def encaja(bytes_, partes):
     return bytes_
 
 
+def cabecera(linea):
+    """La línea del impl o del trait en el que está una función, si está en alguno."""
+    if not re.match(r"\s", LINEAS[linea - 1]):
+        return ""
+    return next((x for x in reversed(LINEAS[:linea - 1]) if re.match(r"(impl|trait)\b", x)), "")
+
+
+def nombres_genericos(t):
+    """Los nombres de los tipos genéricos en «fn mayor<T: PartialOrd, 'a>»: T."""
+    m = re.match(r"\s*(?:fn \w+|impl|trait \w+)<(.*?)>\s*[(\w{:]", t)
+    return [re.match(r"\w+", x.strip()).group() for x in m.group(1).split(",") if re.match(r"\w", x.strip())] if m else []
+
+
+def concreto(tipo, f):
+    """El tipo de una variable, con los genéricos cambiados por lo que son en esta llamada: T → i32."""
+    nombre = limpio(f.name() or "")
+    if not tipo or not nombre.endswith(">") or f.function() is None:
+        return tipo
+    i, nivel = len(nombre) - 1, 1      # el «<» que abre lo último: «Pareja<i32>::gira<i32>»
+    while nivel and i:
+        i -= 1
+        nivel += {">": 1, "<": -1}.get(nombre[i], 0)
+    args = nombre[i + 1:-1]
+    n = f.function().line
+    cab = cabecera(n)
+    nombres = (["Self"] if cab.startswith("trait") else []) + nombres_genericos(cab) + nombres_genericos(LINEAS[n - 1])
+    for a, b in zip(nombres, re.split(r", (?![^<]*>)", args)):
+        tipo = re.sub(rf"\b{a}\b", b, tipo)
+    return tipo
+
+
 def nombre_funcion(f):
     n = (f.name() or "?").removeprefix(CAJA + "::")
+    # el método de un trait, «{impl#0}::area»: se llama como el tipo que lo tiene, «Cuadrado::area»
+    m = re.match(r"\{impl#\d+\}::(\w+)$", n)
+    if m and f.function() is not None:
+        de = re.match(r"\s*impl\b.* for ([\w:]+)", cabecera(f.function().line))
+        return f"{de.group(1)}::{m.group(1)}" if de else m.group(1)
     m = re.match(r"(.*)::\{closure#(\d+)\}$", n)
-    return f"closure de {m.group(1)}" if m else limpio(n)
+    return f"closure de {m.group(1)}" if m else re.sub(r"^(\w+<.*>::\w+)<.*>$", r"\1", limpio(n))
 
 
 llenas = {}       # (marco, función) → las variables declaradas sin valor que ya lo han recibido
@@ -320,7 +363,7 @@ def al_dar_valor(linea, marco):
     dada = re.match(r"\s*(\w+)\s*=[^=]", LINEAS[linea - 1])
     if dada:
         for n in range(linea - 1, 0, -1):
-            if re.match(rf"\s*let (mut )?{dada.group(1)}\s*(:[^=]+)?;", LINEAS[n - 1]):
+            if re.match(rf"\s*let (mut )?{dada.group(1)}\s*(:[^=]+)?;\s*$", LINEAS[n - 1]):
                 llenas.setdefault(marco, set()).add(f"{dada.group(1)}:{n}")
                 break
 
@@ -357,7 +400,7 @@ def marcos():
                 if not (s.is_variable or s.is_argument) or s.symtab.fullname() != FUENTE or s.name in ("args", "iter"):
                     continue
                 # «let x;»: hasta que recibe un valor, lo que hay en su sitio es basura
-                if re.match(rf"\s*let (mut )?{re.escape(s.name)}\s*(:[^=]+)?;", LINEAS[s.line - 1]) and f"{s.name}:{s.line}" not in llenas.get((int(f.read_register("rsp")), nombre_funcion(f)), ()):
+                if re.match(rf"\s*let (mut )?{re.escape(s.name)}\s*(:[^=]+)?;\s*$", LINEAS[s.line - 1]) and f"{s.name}:{s.line}" not in llenas.get((int(f.read_register("rsp")), nombre_funcion(f)), ()):
                     continue
                 # la línea que la crea aún no se ha ejecutado
                 if s.line == sal.line and not s.is_argument:
@@ -367,14 +410,14 @@ def marcos():
                 try:
                     v = s.value(f)
                     if ida is not None:    # sus bytes siguen ahí, pero ya no es suyo lo que señalan
-                        var = {"tipo": TIPOS.get(clave) or limpio(v.type), "tam": v.type.sizeof, "dir": int(v.address),
+                        var = {"tipo": concreto(TIPOS.get(clave), f) or limpio(v.type), "tam": v.type.sizeof, "dir": int(v.address),
                                "bytes": lee(int(v.address), v.type.sizeof).hex(), "clase": "movida", "movida": ida}
                         try:
-                            var["bytes"] = valor(v, TIPOS.get(clave)).get("bytes", var["bytes"])
+                            var["bytes"] = valor(v, concreto(TIPOS.get(clave), f)).get("bytes", var["bytes"])
                         except (gdb.error, gdb.MemoryError):
                             pass
                     else:
-                        var = valor(v, TIPOS.get(clave))
+                        var = valor(v, concreto(TIPOS.get(clave), f))
                         # los campos que se han movido por su cuenta
                         for k, campo in enumerate(var.get("campos", [])):
                             ida = movidas.get((int(f.read_register("rsp")), nombre_funcion(f)), {}).get(f"{clave}.{k}")
@@ -552,8 +595,12 @@ while len(pasos) < MAX and vivo() and not panico and not senales:
     try:
         if nombre_funcion(f) != "main" and sal.line == ultima_linea(f):
             vuelta = {"funcion": nombre_funcion(f)}
-            tipo = f.function().type.target()
-            gdb.execute("finish", to_string=True)
+            tipo, rsp = f.function().type.target(), int(f.read_register("rsp"))
+            for _ in range(4):
+                gdb.execute("finish", to_string=True)
+                # si se ha parado antes de salir, en otra parte de la llave de cierre, falta un poco
+                if not vivo() or panico or int(gdb.selected_frame().read_register("rsp")) != rsp or not es_del_programa(gdb.selected_frame().find_sal()):
+                    break
             if vivo() and not panico and str(tipo) != "()" and tipo.sizeof:
                 try:
                     v = devuelto(tipo)

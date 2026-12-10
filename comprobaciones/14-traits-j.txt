@@ -1,0 +1,5 @@
+$ rustc --edition 2024 programa.rs
+$ ./programa
+NaN false false
+[5.0, 7.5, 9.0]
+(código de salida 0)

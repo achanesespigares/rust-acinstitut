@@ -113,9 +113,12 @@ def partes(texto):
 def del_mir():
     r = rustc("-Zmir-opt-level=0", "-Zunpretty=mir", "-Zmir-include-spans=on", nocturno=True)
     tipos, mueve, revive = {}, [], []
+    fuente = (RUTA / "programa.rs").read_text(encoding="utf-8").split("\n")
     for cuerpo in re.split(r"\n(?=(?:fn|const|static|promoted) )", r.stdout):
         cab = re.match(r"fn .*?\((.*)\) -> .* \{", cuerpo)
-        if not cab or cuerpo.startswith("fn <impl at") and "::fmt(" in cuerpo.split("\n")[0]:
+        # lo que escribe #[derive] no es del programa
+        deriva = re.match(r"fn <impl at programa\.rs:(\d+):", cuerpo)
+        if not cab or deriva and fuente[int(deriva.group(1)) - 1].lstrip().startswith("#[derive"):
             continue
         local = {}
         for a in partes(cab.group(1)):
@@ -148,7 +151,13 @@ def del_mir():
                 elif u and u.group(1).endswith("IntoIterator>::into_iter"):
                     a = {"bucle": True}
                 elif u:
-                    a = {"funcion": re.sub(r"::<.*", "", limpio(u.group(1)))}
+                    n = u.group(1)
+                    while re.search(r"::<[^<>]*>", n):           # «Pareja::<i32>::gira» → «Pareja::gira»
+                        n = re.sub(r"::<[^<>]*>", "", n)
+                    n = re.sub(r"^<(.+) as [^<>]+>::", r"\1::", n)      # «<Punto as Add>::add» → «Punto::add»
+                    m2 = re.match(r"(.*::)?(\w+)$", n)
+                    de_trait = u.group(1).startswith("<")
+                    a = {"funcion": (limpio(m2.group(1)[:-2]) + "::" + m2.group(2)) if de_trait and m2 and m2.group(1) else limpio(n)}
             x = {"linea": int(m.group(6)), "nombre": origen["nombre"], "declarada": origen["linea"], "a": a}
             mueve.append(dict(x, campo=int(m.group(5))) if m.group(5) else x)
         # «_1 = …;» en otra línea que la de su declaración: la variable recibe otro valor

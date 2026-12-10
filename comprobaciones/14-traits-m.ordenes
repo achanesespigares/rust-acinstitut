@@ -1,0 +1,1 @@
+printf 'class P:\n    def __init__(s, x): s.x = x\n    def __str__(s): return "(%%d)" %% s.x\n    def __add__(s, o): return P(s.x + o.x)\nprint(P(1) + P(2))\ntry: print(max(P(1), P(2)))\nexcept TypeError as e: print("TypeError:", e)\n' | python3 -

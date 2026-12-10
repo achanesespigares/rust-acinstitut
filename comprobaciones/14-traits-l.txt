@@ -1,0 +1,4 @@
+$ rustc --edition 2024 programa.rs
+$ ./programa
+2 1.57 16 0
+(código de salida 0)

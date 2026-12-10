@@ -1,0 +1,26 @@
+$ rustc --edition 2024 programa.rs
+error[E0277]: can't compare `Punto` with `Punto`
+  --> programa.rs:15:13
+   |
+15 |     let p = mayor(Punto { x: 1, y: 2 }, Punto { x: 3, y: 4 });
+   |             ^^^^^ --------------------  -------------------- `Punto` doesn't satisfy the trait bound
+   |             |     |
+   |             |     `Punto` doesn't satisfy the trait bound
+   |             no implementation for `Punto < Punto` and `Punto > Punto`
+   |
+   = help: the trait `PartialOrd` is not implemented for `Punto`
+note: required by a bound in `mayor`
+  --> programa.rs:1:13
+   |
+ 1 | fn mayor<T: PartialOrd>(a: T, b: T) -> T {
+   |             ^^^^^^^^^^ required by this bound in `mayor`
+help: consider annotating `Punto` with `#[derive(PartialOrd)]`
+   |
+ 9 + #[derive(PartialOrd)]
+10 | struct Punto {
+   |
+
+error: aborting due to 1 previous error
+
+For more information about this error, try `rustc --explain E0277`.
+(no compila)
