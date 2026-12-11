@@ -12,7 +12,8 @@ programas/01-compilar-1.rs, con el mismo nombre que la traza. Después, herramie
 compila con rustc, lo traza con gdb y escribe la traza. Si el visualizador es el de ensamblador
 (widgets/ensamblador.mjs), deja además un .opciones con las funciones que se comparan, para
 herramientas/ensamblar.py. Y si es el de pruebas (widgets/pruebas.mjs), uno con las versiones del
-programa, para herramientas/probar.py.
+programa, para herramientas/probar.py. Si la configuración lleva "entrada" (lo que escribiría
+el usuario con el teclado), la deja en programas/NOMBRE.entrada: trazar.py se la da al programa.
 
 Uso:  python3 herramientas/extraer.py [capitulos/*.md]
 """
@@ -69,6 +70,10 @@ def main(archivos):
             mas = {c: datos["config"][c] for c in ("hilos", "azar", "miri", "clippy") if datos.get("config", {}).get(c)}
             if mas:
                 (destino / f"{nombre}.opciones").write_text(json.dumps(mas) + "\n", encoding="utf-8")
+            # entrada: lo que «escribe el usuario» con el teclado, para un programa que lee de la entrada
+            entrada = datos.get("config", {}).get("entrada")
+            if entrada is not None:
+                (destino / f"{nombre}.entrada").write_text(entrada, encoding="utf-8")
             escritos.append(nombre)
             previo = None
     print("Programas:", ", ".join(escritos) if escritos else "ninguno")

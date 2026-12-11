@@ -917,6 +917,13 @@ while len(pasos) < MAX and vivo() and not panico and not senales:
         estan = {(v["nombre"], v["linea"]) for v in pila[0]["variables"]}
         pila[0]["variables"] += [ya_movida(v, pila[0]) for v in previo["variables"] if (v["nombre"], v["linea"]) not in estan]
         pila[0]["variables"].sort(key=lambda x: (not x["argumento"], x["linea"]))
+    # una variable que ya no está (se han cerrado sus { }, o vuelve a su línea en otra vuelta de un bucle)
+    # se olvida de que la habían movido: cuando aparezca otra vez, será una variable nueva
+    for marco in [m for x in todos for m in x["pila"]] if todos else pila:
+        vistas = {f"{v['nombre']}:{v['linea']}" for v in marco["variables"]}
+        m = movidas.get((marco["marco"], marco["funcion"]), {})
+        for k in [k for k in m if k.split(".")[0] not in vistas]:
+            del m[k]
     ahora = lo_escrito()
     paso = {"linea": sal.line, "hilo": yo, "pila": pila, "monton": bloques([m for x in todos for m in x["pila"]] if todos else pila), "escribe": ahora[len(escrito):], "eventos": eventos[:]}
     if todos:

@@ -246,11 +246,13 @@ function colorea(linea) {
 }
 
 // ── los valores, en palabras y en bytes ─────────────────────────────────────────────────────────────
+// un salto de línea dentro de un texto se escribe como lo escribe Rust: \n (si no, no se ve)
+const sinSaltos = s => String(s).replace(/\n/g, "\\n").replace(/\r/g, "\\r").replace(/\t/g, "\\t");
 function texto(v) {
   if (!v) return "?";
   switch (v.clase) {
-    case "string": return '"' + v.texto + '"';
-    case "trozo": return v.texto !== undefined ? '"' + v.texto + '"' : "[" + v.elementos.map(texto).join(", ") + "]";
+    case "string": return '"' + sinSaltos(v.texto) + '"';
+    case "trozo": return v.texto !== undefined ? '"' + sinSaltos(v.texto) + '"' : "[" + v.elementos.map(texto).join(", ") + "]";
     case "vec": case "array": return "[" + v.elementos.map(texto).join(", ") + "]";
     case "dyn": return v.de.replace(/^la /, "");
     case "mapa": return "{" + v.pares.map(p => texto(p.clave) + ": " + texto(p.valor)).join(", ") + "}";
@@ -760,7 +762,7 @@ function dibuja(el, C, D) {
     const nuevos = Math.max(0, p.pila.length - (a.pila.length - (vu ? 1 : 0)));
     const closureDe = m => m.funcion.startsWith("closure de ");
     for (let n = nuevos - 1; n >= 0; n--) {
-      const m = p.pila[n], abajo = p.pila[n + 1], args = m.variables.filter(v => v.argumento).map(v => cod(v.nombre + " = " + (v.clase === "ref" && v.vale && !destino(v.ptr, p) ? texto(v) : v.clase === "ref" || v.clase === "dyn" ? (/^\*/.test(v.tipo) ? "la dirección de " : /^&mut /.test(v.tipo) ? "&mut " : "&") + ((destino(v.ptr, p, v.clase === "ref" && !/^&(mut )?\[/.test(v.tipo), v.tipo) || {}).nombre || v.tipo.replace(/^&(mut )?/, "")) : texto(v))));
+      const m = p.pila[n], abajo = p.pila[n + 1], args = m.variables.filter(v => v.argumento).map(v => cod(v.nombre + " = " + (v.clase === "ref" && v.vale && !destino(v.ptr, p) ? texto(v) : v.clase === "ref" || v.clase === "dyn" ? ((nombre, crudo) => (crudo ? (/^bloque /.test(nombre) ? "la dirección del " : "la dirección de ") : /^&mut /.test(v.tipo) ? "&mut " : "&") + nombre)(((destino(v.ptr, p, v.clase === "ref" && !/^&(mut )?\[/.test(v.tipo), v.tipo) || {}).nombre || v.tipo.replace(/^&(mut )?/, "")), /^\*/.test(v.tipo)) : texto(v))));
       out.push((m.async ? "Se le pregunta a " + cod(m.funcion) : closureDe(m) ? "Se llama a la closure de la línea " + m.linea : "Se llama a " + cod(m.funcion)) + (args.length ? " con " + lista(args) : "") + (abajo ? ": encima del marco de " + (closureDe(abajo) ? "la closure" : cod(abajo.funcion)) + " aparece el suyo." : "."));
     }
     const quien = vu ? (a.pila.find(f => f.marco === p.pila[0].marco) || a.pila[0]).linea : a.linea;
