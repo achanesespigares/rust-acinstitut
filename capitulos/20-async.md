@@ -422,7 +422,7 @@ Comprobado con Rust 1.100 y Python 3.13.
 ```{anywidget} ../widgets/hilo.mjs
 {"hilos":[
 {"libro":"go","texto":"Aquí no se escribe async ni await en ninguna parte. El cocinero viene dentro del lenguaje."},
-{"libro":"haskell","texto":"Sus hilos son tan ligeros que diez mil no asustan a nadie."},
+{"libro":"haskell","ruta":"/capitulos/stm","texto":"Sus hilos son tan ligeros que diez mil no asustan a nadie."},
 {"libro":"cpp","texto":"El mismo marcapáginas, con otro nombre: co_await. Y tampoco trae cocinero."},
 {"libro":"c","ruta":"/capitulos/pila","texto":"La pila, donde todo se borra al irse. Es justo lo que aquí no podía ser."}
 ]}

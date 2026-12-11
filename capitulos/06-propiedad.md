@@ -310,7 +310,7 @@ Comprobado con Rust 1.100, GCC 13 y Python 3.13.
 {"libro":"c","ruta":"/capitulos/malloc","texto":"Los trasteros sin normas: cualquiera copia la tarjeta, y devolverlos es cosa tuya. Allí se ven los tres desastres."},
 {"libro":"cpp","texto":"Donde nació la idea de que el dueño recoja al irse. También se puede mover, pero nadie te impide usar lo que ya has dado."},
 {"libro":"julia","ruta":"/capitulos/memoria","texto":"Otra solución: un servicio de limpieza que pasa de vez en cuando y vacía los trasteros que ya no usa nadie."},
-{"libro":"haskell","texto":"Allí nada cambia nunca, así que compartir no tiene peligro, y no hacen falta dueños."}
+{"libro":"haskell","ruta":"/capitulos/listas","texto":"Allí nada cambia nunca, así que compartir no tiene peligro, y no hacen falta dueños."}
 ]}
 ```
 

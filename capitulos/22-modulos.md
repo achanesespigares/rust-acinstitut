@@ -370,7 +370,7 @@ En C, el mostrador es un archivo aparte, el `.h`, y hay que escribirlo a mano. E
 {"libro":"python","ruta":"/capitulos/modulos","texto":"Aquí import no es un teléfono: es una visita. Ejecuta el archivo entero, de arriba abajo."},
 {"libro":"c","ruta":"/capitulos/compilar","texto":"De dónde viene todo esto: #include copia el texto de un archivo dentro de otro. A lo bruto."},
 {"libro":"go","texto":"Sin pub: si el nombre empieza por mayúscula, está en el mostrador; si empieza por minúscula, en el obrador."},
-{"libro":"haskell","texto":"Un módulo puede enseñar el nombre de un tipo y callarse cómo está hecho por dentro."}
+{"libro":"haskell","ruta":"/capitulos/modulos","texto":"Un módulo puede enseñar el nombre de un tipo y callarse cómo está hecho por dentro."}
 ]}
 ```
 

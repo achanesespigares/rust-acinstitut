@@ -359,7 +359,7 @@ Comprobado con Rust 1.100, GCC 13 y Python 3.13.
 ```{anywidget} ../widgets/hilo.mjs
 {"hilos":[
 {"libro":"c","ruta":"/capitulos/struct","texto":"La `union` también guarda una cosa o la otra en el mismo sitio. Pero no lleva etiqueta: acordarse de cuál es cosa tuya."},
-{"libro":"haskell","texto":"De aquí sale la idea. Allí casi todos los tipos son sumas y productos, y casi todo se hace con patrones."},
+{"libro":"haskell","ruta":"/capitulos/data","texto":"De aquí sale la idea. Allí casi todos los tipos son sumas y productos, y casi todo se hace con patrones."},
 {"libro":"cpp","texto":"`std::variant` hace lo mismo, y llegó muchos años después que el lenguaje."},
 {"libro":"go","texto":"No tiene tipos suma. Se numeran las opciones con `iota`, y el compilador no avisa si falta una."}
 ]}

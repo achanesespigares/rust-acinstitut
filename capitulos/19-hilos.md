@@ -408,7 +408,7 @@ Comprobado con Rust 1.100, GCC 13 y Python 3.13. Desde la 3.14 hay también [un 
 {"hilos":[
 {"libro":"sql","ruta":"/capitulos/transacciones","texto":"La misma olla, con mil personas delante. Una base de datos es, en buena parte, un reparto de cucharones."},
 {"libro":"go","texto":"Un lenguaje entero construido alrededor de la ventanilla."},
-{"libro":"haskell","texto":"¿Y si en vez de esperar, lo pruebas, y si se ha cruzado alguien lo repites?"},
+{"libro":"haskell","ruta":"/capitulos/stm","texto":"¿Y si en vez de esperar, lo pruebas, y si se ha cruzado alguien lo repites?"},
 {"libro":"cpp","texto":"Los mismos hilos y los mismos cucharones. Pero el cucharón está fuera de la olla, y te puedes olvidar."}
 ]}
 ```

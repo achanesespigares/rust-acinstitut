@@ -434,7 +434,7 @@ Comprobado con Rust 1.100, GCC 13 y Python 3.13.
 {"libro":"python","ruta":"/capitulos/comprensiones","texto":"Un `map` y un `filter` escritos como se escriben los conjuntos en Matemáticas."},
 {"libro":"c","ruta":"/capitulos/qsort","texto":"También se entrega una función a otra. Pero sin llevarse nada de alrededor."},
 {"libro":"r","ruta":"/capitulos/programacion-funcional","texto":"El libro de R dedica un capítulo entero a las funciones que reciben funciones."},
-{"libro":"haskell","texto":"El lenguaje perezoso por excelencia: allí no trabaja nadie hasta que lo llaman, en ninguna parte."}
+{"libro":"haskell","ruta":"/capitulos/pereza","texto":"El lenguaje perezoso por excelencia: allí no trabaja nadie hasta que lo llaman, en ninguna parte."}
 ]}
 ```
 

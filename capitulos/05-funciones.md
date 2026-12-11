@@ -287,7 +287,7 @@ Comprobado con Rust 1.100, GCC 13 y Python 3.13.
 {"hilos":[
 {"libro":"c","ruta":"/capitulos/funciones","texto":"La misma pila, con los dedos puestos en un libro de recetas. Y los prototipos, para anunciar una función antes de escribirla."},
 {"libro":"julia","ruta":"/capitulos/funciones","texto":"Allí los tipos de la firma son optativos, y una misma función puede tener muchas versiones."},
-{"libro":"haskell","texto":"Todo son funciones y no hay bucles: la recursión del apartado 8 hace todo el trabajo."},
+{"libro":"haskell","ruta":"/capitulos/recursion","texto":"Todo son funciones y no hay bucles: la recursión del apartado 8 hace todo el trabajo."},
 {"libro":"go","texto":"Devolver dos cosas es lo normal: el resultado y, si algo ha ido mal, el error."}
 ]}
 ```

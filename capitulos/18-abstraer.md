@@ -318,7 +318,7 @@ Comprobado con Rust 1.100, GCC 13 y Python 3.13.
 {"libro":"c","ruta":"/capitulos/optimizador","texto":"La regla que le da permiso al cocinero: puede cambiarlo todo, con tal de que el plato salga igual."},
 {"libro":"julia","ruta":"/capitulos/rendimiento","texto":"Otro cocinero de los buenos. Pero este escribe la hoja cuando el cliente ya está sentado."},
 {"libro":"cpp","texto":"Donde nació la idea. Y el primero que escribió una hoja por cada tipo."},
-{"libro":"haskell","texto":"Aquí todo son funciones pequeñas. Sin una buena hoja, no habría quien cocinara."}
+{"libro":"haskell","ruta":"/capitulos/medir","texto":"Aquí todo son funciones pequeñas. Sin una buena hoja, no habría quien cocinara."}
 ]}
 ```
 

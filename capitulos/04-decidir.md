@@ -278,7 +278,7 @@ Comprobado con Rust 1.100, GCC 13 y Python 3.13.
 {"hilos":[
 {"libro":"c","ruta":"/capitulos/decidir","texto":"Las mismas carreteras, con menos señales: allí cualquier número sirve de condición, y el `=` de menos se cuela."},
 {"libro":"julia","ruta":"/capitulos/decidir-repetir","texto":"También allí un `if` da un valor, como en Rust."},
-{"libro":"haskell","texto":"Un lenguaje sin rotondas. ¿Cómo se repite algo, si ninguna variable puede cambiar?"},
+{"libro":"haskell","ruta":"/capitulos/recursion","texto":"Un lenguaje sin rotondas. ¿Cómo se repite algo, si ninguna variable puede cambiar?"},
 {"libro":"go","texto":"Una sola rotonda para todo: `for` sirve de `for`, de `while` y de `loop`."}
 ]}
 ```

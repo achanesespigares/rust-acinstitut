@@ -388,7 +388,7 @@ Comprobado con Rust 1.100, GCC 13 y Python 3.13.
 {"hilos":[
 {"libro":"c","ruta":"/capitulos/punteros","texto":"`NULL`, el puntero que no apunta a ningún sitio. El compilador deja usarlo, y entonces el programa se estrella."},
 {"libro":"sql","ruta":"/capitulos/where","texto":"Allí `NULL` es «no se sabe». Y no es igual a nada, ni siquiera a otro `NULL`."},
-{"libro":"haskell","texto":"Los mismos paquetes, con otros nombres: `Maybe` y `Either`."},
+{"libro":"haskell","ruta":"/capitulos/maybe-either","texto":"Los mismos paquetes, con otros nombres: `Maybe` y `Either`."},
 {"libro":"go","texto":"Las funciones devuelven dos cosas, el resultado y el error. Mirar el segundo es cosa tuya."}
 ]}
 ```

@@ -282,7 +282,7 @@ Comprobado con Rust 1.100 y Python 3.13.
 {"libro":"c","ruta":"/capitulos/punteros","texto":"Los mismos `&` y `*`, sin nadie que vigile: cualquier puntero puede cambiarlo todo, y nadie comprueba si lleva a algún sitio."},
 {"libro":"sql","ruta":"/capitulos/transacciones","texto":"Dos personas y una sola plaza libre. La base de datos también hace esperar a la segunda."},
 {"libro":"cpp","texto":"Allí también hay referencias, con el mismo `&`. Pero evitar que cuelguen es cosa tuya."},
-{"libro":"haskell","texto":"Si nada puede cambiar, todo son visitas. Un lenguaje sin obras."}
+{"libro":"haskell","ruta":"/capitulos/nombres","texto":"Si nada puede cambiar, todo son visitas. Un lenguaje sin obras."}
 ]}
 ```
 

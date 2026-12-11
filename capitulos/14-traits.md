@@ -402,7 +402,7 @@ Comprobado con Rust 1.100, GCC 13 y Python 3.13.
 {"hilos":[
 {"libro":"lean","ruta":"/capitulos/ring","texto":"Allí sí se comprueban las reglas: para decir que algo es un anillo hay que demostrarlo. Y entonces `ring` vale para todos."},
 {"libro":"julia","ruta":"/capitulos/despacho-multiple","texto":"También elige la función según el tipo. Pero mirando el de todos los datos a la vez, y sin pedir ningún carné."},
-{"libro":"haskell","texto":"De aquí vienen los traits. Se llaman clases de tipos, y fueron los primeros."},
+{"libro":"haskell","ruta":"/capitulos/clases","texto":"De aquí vienen los traits. Se llaman clases de tipos, y fueron los primeros."},
 {"libro":"go","texto":"Los carnés se dan solos: si un tipo tiene los métodos, ya lo tiene, sin decirlo."}
 ]}
 ```

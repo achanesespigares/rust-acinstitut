@@ -369,7 +369,7 @@ Las pruebas hacen más falta en Python que en ningún sitio: allí, hasta una er
 {"hilos":[
 {"libro":"lean","ruta":"/capitulos/induccion","texto":"Aquí no se prueba con cuarenta números: se demuestra para todos, de una vez."},
 {"libro":"c","ruta":"/capitulos/indefinido","texto":"Donde una suma que no cabe ni siquiera avisa. Razón de más para probar los bordes."},
-{"libro":"haskell","texto":"De aquí viene lo de probar propiedades con casos al azar: se llama QuickCheck."},
+{"libro":"haskell","ruta":"/capitulos/quickcheck","texto":"De aquí viene lo de probar propiedades con casos al azar: se llama QuickCheck."},
 {"libro":"go","texto":"También trae las pruebas de serie, y se lanzan casi igual: go test."}
 ]}
 ```
