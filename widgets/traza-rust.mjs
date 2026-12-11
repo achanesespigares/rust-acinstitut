@@ -595,7 +595,7 @@ function dibuja(el, C, D) {
           b.tam + (b.tam === 1 ? " byte" : " bytes") + (b.vivo ? "" : " · liberado") + (de.length ? (de.length === 1 ? " · dueño: " : " · dueños: ") + esc(de.join(", ")) : "") + "</span></div>";
         if (b.vivo) {
           const cambia = ba && ba.bytes !== b.bytes ? " cambia" : "";
-          if (b.texto !== undefined) h += '<div class="tc-var' + cambia + '"><div class="l1"><span class="vl">"' + esc(b.texto) + '"</span></div><div class="l2"><span class="bytes">' + bytesHtml(b.bytes, 24, b.vivo ? (en => i => en(b.dir + i))(enTrozo(paso, b.dir, b.tam)) : null) + "</span></div></div>";
+          if (b.texto !== undefined) h += '<div class="tc-var' + cambia + '"><div class="l1"><span class="vl">"' + esc(sinSaltos(b.texto)) + '"</span></div><div class="l2"><span class="bytes">' + bytesHtml(b.bytes, 24, b.vivo ? (en => i => en(b.dir + i))(enTrozo(paso, b.dir, b.tam)) : null) + "</span></div></div>";
           else if (b.fuertes !== undefined) {
             const d = (b.elementos || [])[0], x = ba && ba.elementos && ba.elementos[0];
             h += '<div class="tc-var"><div class="tc-elems">' + fila("contador", b.fuertes, "", ba && ba.fuertes !== b.fuertes ? "cambia" : "") +

@@ -266,9 +266,48 @@ Ya tienes las dos formas de fallar. La regla es sencilla:
 - **`Result`**, para lo que puede pasar aunque el programa esté bien: el usuario se equivoca al escribir, el archivo no está, se va la conexión.
 - **Pánico**, para lo que solo puede pasar si **el programa está mal**: pedir el elemento 8 de una lista de 3. Ahí no hay nada que decidir; hay que arreglarlo.
 
+### 10 · Cuando escribe el usuario
+
+El caso más claro de la primera lista es el teclado. Lo que escribe una persona no lo controla el programa: puede escribir un número, una palabra o nada. Así que lo que se lee del teclado llega como texto, y convertirlo en un número siempre da un `Result`.
+
+Este programa pregunta una edad hasta que le dan una que sirve. En el visualizador, el usuario contesta tres veces: «veinte», «300» y «20».
+
+```rust
+use std::io;
+
+fn main() {
+    loop {
+        println!("¿Cuántos años tienes?");
+        let mut linea = String::new();
+        io::stdin().read_line(&mut linea).expect("no se puede leer el teclado");
+        match linea.trim().parse::<u8>() {
+            Ok(edad) => {
+                println!("El año que viene tendrás {}", edad + 1);
+                break;
+            }
+            Err(motivo) => println!("«{}» no es una edad: {motivo}", linea.trim()),
+        }
+    }
+}
+```
+
+:::{tip} Predice
+«veinte» no es un número, así que no vale. ¿Y «300»? Es un número, pero la edad es un `u8`, como el cuentakilómetros del capítulo 3. ¿Qué crees que dirá el programa?
+:::
+
+```{anywidget} ../widgets/traza-rust.mjs
+{"archivo":"datos/trazas/12-option-10.json","config":{"etiqueta":"read_line","idea":"Lo que escribe el usuario llega como texto. Convertirlo en número puede salir bien o mal, y el programa tiene un camino para cada cosa.","titulo":"Pregunta hasta que te contesten","entrada":"veinte\n300\n20\n"}}
+```
+
+Tres detalles que conviene ver en la traza:
+
+- `read_line` **añade** lo leído a lo que ya hubiera en el `String`, y deja también el salto de línea de la tecla Intro: `linea` pasa a valer `"veinte\n"`. Por eso se crea un `String` vacío en cada vuelta, y por eso hace falta `trim()`, que quita los espacios y los saltos de línea de los extremos.
+- «300» no llega a la edad: no cabe en un `u8`, y `parse` lo dice con otro motivo, *number too large to fit in target type*. El mismo `Err`, otra nota dentro.
+- `read_line` también devuelve un `Result`, porque leer del teclado puede fallar. Pero eso casi nunca pasa, y si pasa no hay nada sensato que hacer, así que se abre con `expect`: un `unwrap` que, si entra en pánico, dice por qué.
+
 ::::{div}
 :class: afondo
-### 10 · El último `?`
+### 11 · El último `?`
 
 Si todos se lo pasan al de arriba, al final llega a `main`. Y `main` también puede devolver un `Result`:
 
@@ -288,7 +327,7 @@ fn main() -> Result<(), ParseIntError> {
 
 El `()` es «nada»: si todo va bien, no hay resultado que dar, y por eso acaba en `Ok(())`. Si sale con un `Err`, Rust escribe el motivo y el programa termina con el código 1, que es como los programas de la terminal dicen que han fallado.
 
-### 11 · Motivos con forma de `enum`
+### 12 · Motivos con forma de `enum`
 
 Un motivo escrito en un `String` sirve para enseñárselo a una persona. Si quien lo recibe es otra parte del programa, que tiene que **decidir** qué hacer, es mejor un `enum`:
 
@@ -316,7 +355,7 @@ fn precio(texto: &str) -> Result<i32, Fallo> {
 
 Fíjate en el `?`. `parse` falla con un `ParseIntError`, pero `precio` devuelve un `Fallo`. El `?` hace la conversión solo, porque en el bloque del medio le has enseñado cómo. Esa forma de escribir, `impl … for …`, es la del capítulo 14.
 
-### 12 · Un paquete que no pesa
+### 13 · Un paquete que no pesa
 
 ¿Cuánto cuesta envolver? Un `Option<i32>` ocupa 8 bytes, el doble que un `i32`: hace falta sitio para la etiqueta. Pero un `Option<&i32>` ocupa 8, **lo mismo que un `&i32`**.
 
