@@ -402,7 +402,7 @@ En C, **la casa entera es el cuadro eléctrico**. Y hasta Python tiene su puerte
 {"libro":"c","ruta":"/capitulos/indefinido","texto":"El comportamiento indefinido, en su casa. Allí no hay ninguna puerta que abrir: ya estás dentro."},
 {"libro":"lean","ruta":"/capitulos/negacion","texto":"De lo falso se deduce cualquier cosa. Aquí es una táctica, y se usa a diario."},
 {"libro":"haskell","ruta":"/capitulos/io","texto":"También tiene su puerta, y el cartel se lee desde lejos: unsafePerformIO."},
-{"libro":"go","texto":"Aquí es un paquete entero. Se llama, por si quedaban dudas, unsafe."}
+{"libro":"go","ruta":"/capitulos/punteros","texto":"Aquí es un paquete entero. Se llama, por si quedaban dudas, unsafe."}
 ]}
 ```
 

@@ -267,7 +267,7 @@ Comprobado con Rust 1.100, GCC 15.2 y Python 3.13. C convierte el 7 en 7.0 sin d
 {"libro":"c","ruta":"/capitulos/compilar","texto":"El mismo camino, con GCC. Allí el compilador traduce y avisa; de la memoria respondes tú."},
 {"libro":"cpp","texto":"Empieza donde acaba C: también compila antes, y añade formas de que la memoria se libere sola."},
 {"libro":"haskell","ruta":"/capitulos/ghci","texto":"Otro compilador muy exigente. Además de los tipos, vigila qué funciones pueden escribir en la terminal y cuáles no."},
-{"libro":"go","texto":"La apuesta contraria: un lenguaje pequeño que compila tan deprisa que casi parece un intérprete."}
+{"libro":"go","ruta":"/capitulos/compilar","texto":"La apuesta contraria: un lenguaje pequeño que compila tan deprisa que casi parece un intérprete."}
 ]}
 ```
 

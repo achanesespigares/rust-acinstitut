@@ -318,7 +318,7 @@ Comprobado con Rust 1.100, GCC 13 y Python 3.13.
 {"hilos":[
 {"libro":"c","ruta":"/capitulos/malloc","texto":"Los punteros colgantes, en directo: qué se lee cuando el dato ya no está."},
 {"libro":"cpp","texto":"Los mismos peligros con las mismas barras, pero dibujarlas es cosa tuya."},
-{"libro":"go","texto":"Si devuelves la dirección de una variable de la función, Go se lleva la variable al montón para que no muera."}
+{"libro":"go","ruta":"/capitulos/punteros","texto":"Si devuelves la dirección de una variable de la función, Go se lleva la variable al montón para que no muera."}
 ]}
 ```
 

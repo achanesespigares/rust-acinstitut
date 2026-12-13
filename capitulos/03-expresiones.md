@@ -282,7 +282,7 @@ Comprobado con Rust 1.100, GCC 13 y Python 3.13.
 {"libro":"c","ruta":"/capitulos/expresiones","texto":"Las mismas cuentas, sin nadie que compruebe. Allí los tipos se convierten solos, y el cuentakilómetros da la vuelta callado."},
 {"libro":"sage","ruta":"/capitulos/exacto-aproximado","texto":"Cuándo un número es exacto y cuándo es solo una aproximación."},
 {"libro":"haskell","ruta":"/capitulos/tipos","texto":"Dos enteros para elegir: `Int`, con un número fijo de ruedas, e `Integer`, que crece lo que haga falta."},
-{"libro":"go","texto":"Tampoco mezcla tipos sin permiso. Pero si una suma se desborda, da la vuelta sin avisar."}
+{"libro":"go","ruta":"/capitulos/numeros","texto":"Tampoco mezcla tipos sin permiso. Pero si una suma se desborda, da la vuelta sin avisar."}
 ]}
 ```
 
