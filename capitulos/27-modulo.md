@@ -273,7 +273,7 @@ En C, olvidar un solo `Py_DECREF` es una fuga, y uno de más, un objeto liberado
 {"libro":"python","ruta":"/capitulos/modulos","texto":"El otro lado de la aduana: a import le da igual en qué lenguaje esté escrito el motor."},
 {"libro":"julia","texto":"La otra respuesta al problema de los dos lenguajes: uno solo, cómodo y rápido a la vez."},
 {"libro":"c","ruta":"/capitulos/palabras","texto":"El contador del que salió este, con su tabla a mano."},
-{"libro":"go","texto":"cgo: la aduana de Go para hablar con C, con su propio precio por cruzar."}
+{"libro":"go","ruta":"/capitulos/medir#id-9-cruzar-a-c-cgo","texto":"cgo: la aduana de Go para hablar con C, con su propio precio por cruzar."}
 ]}
 ```
 
