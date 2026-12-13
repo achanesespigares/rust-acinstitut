@@ -1,7 +1,9 @@
 // hilo.mjs · «El mismo hilo en otros libros» (AC Institut · anywidget)
 // Enlaza una idea del capítulo con los libros de la colección que la cuentan desde otro lado.
 // Los libros que todavía no existen salen como «en preparación». Cuáles están publicados lo dice
-// datos/coleccion.json: al publicar uno, basta con cambiarlo ahí y se encienden todos sus enlaces.
+// la lista única de la colección, https://mirar-y-ver.antonychanes.com/coleccion.json (repositorio
+// achanesespigares/mirar-y-ver): al publicar uno, basta con cambiarlo ahí y se encienden sus enlaces
+// en todos los libros. Si la lista no llega, se usa la dirección de siempre: <libro>.antonychanes.com.
 // En el capítulo:  {"hilos":[{"libro":"c","ruta":"/capitulos/compilar","texto":"…"}]}
 // («listo» puede ser false en un hilo si el libro existe, pero ese capítulo aún no.)
 const ESTILOS = `
@@ -15,6 +17,11 @@ const ESTILOS = `
 .hl .aun{ border:1.5px dashed #9A9A9A; } .hl .aun b{ color:#555; }
 .hl .aun i{ font:600 10px/1 "Montserrat",Arial,sans-serif; letter-spacing:.05em; text-transform:uppercase; color:#555; }
 `;
+const COLECCION = "https://mirar-y-ver.antonychanes.com/coleccion.json";
+const NOMBRES = { python: "Python", r: "R", julia: "Julia", sage: "SageMath", lean: "Lean 4", matlab: "MATLAB",
+  sql: "SQL", c: "C", cpp: "C++", rust: "Rust", haskell: "Haskell", go: "Go" };
+const RESERVA = Object.fromEntries(Object.entries(NOMBRES).map(([k, nombre]) =>
+  [k, { nombre, web: "https://" + k + ".antonychanes.com", publicado: true }]));
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const conCodigo = s => esc(s).replace(/`([^`]+)`/g, '<code style="font:500 13px/1 \'IBM Plex Mono\',monospace">$1</code>');
 
@@ -28,6 +35,6 @@ function render({ model, el }) {
       return "<li>" + (listo ? '<a href="' + esc(l.web + (h.ruta || "")) + '">' + dentro + "</a>" : '<div class="aun">' + dentro + "</div>") + "</li>";
     }).join("") + "</ul></div>";
   };
-  return fetch(new URL("../datos/coleccion.json", import.meta.url)).then(r => r.json()).then(pinta).catch(() => pinta({}));
+  return fetch(COLECCION).then(r => r.json()).then(pinta).catch(() => pinta(RESERVA));
 }
 export default { render };

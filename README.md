@@ -26,7 +26,7 @@ python3 herramientas/comprobar.py      # comprobaciones
 python3 herramientas/coincide.py       # ¿coincide con lo guardado?
 ```
 
-Los enlaces entre libros («El mismo hilo en otros libros», `widgets/hilo.mjs`) se encienden solos cuando un libro se marca como publicado en `datos/coleccion.json`.
+Los enlaces entre libros («El mismo hilo en otros libros», `widgets/hilo.mjs`) se encienden solos cuando un libro se marca como publicado en la lista única de la colección, <https://mirar-y-ver.antonychanes.com/coleccion.json> (repositorio `achanesespigares/mirar-y-ver`).
 
 ## Licencia
 
