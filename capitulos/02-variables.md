@@ -272,7 +272,7 @@ Comprobado con Rust 1.100, GCC 13 y Python 3.13.
 {"hilos":[
 {"libro":"c","ruta":"/capitulos/variables","texto":"Los mismos bytes, vistos desde abajo. Allí una variable sin valor contiene restos de lo que había antes."},
 {"libro":"haskell","ruta":"/capitulos/nombres","texto":"La placa, llevada al extremo: no hay `mut`. Ninguna variable cambia nunca, y aun así se puede programar de todo."},
-{"libro":"cpp","texto":"Al revés que en Rust: todo puede cambiar, y para que algo no cambie se escribe `const`."},
+{"libro":"cpp","ruta":"/capitulos/variables","texto":"Al revés que en Rust: todo puede cambiar, y para que algo no cambie se escribe `const`."},
 {"libro":"go","ruta":"/capitulos/variables","texto":"`x := 5` también deduce el tipo. Y si no das valor a una variable, Go le pone un cero."}
 ]}
 ```

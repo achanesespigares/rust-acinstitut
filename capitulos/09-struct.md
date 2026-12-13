@@ -349,7 +349,7 @@ Comprobado con Rust 1.100, GCC 13 y Python 3.13.
 {"hilos":[
 {"libro":"c","ruta":"/capitulos/struct","texto":"El mismo `struct`, sin métodos. Allí se ven los huecos entre los campos, porque el orden lo mandas tú."},
 {"libro":"julia","ruta":"/capitulos/tipos-propios","texto":"Los métodos no viven dentro del tipo, y pueden elegirse mirando el tipo de todos los datos a la vez."},
-{"libro":"cpp","texto":"`struct` y `class` son casi lo mismo, y hay un método especial que se ejecuta cuando el objeto desaparece."},
+{"libro":"cpp","ruta":"/capitulos/clases","texto":"`struct` y `class` son casi lo mismo, y hay un método especial que se ejecuta cuando el objeto desaparece."},
 {"libro":"go","ruta":"/capitulos/struct","texto":"Muy parecido a Rust: planos por un lado, métodos por otro, y ninguna clase."}
 ]}
 ```

@@ -344,7 +344,7 @@ Comprobado con Rust 1.100, GCC 13 y Python 3.13.
 {"hilos":[
 {"libro":"lean","ruta":"/capitulos/nucleo","texto":"Otro inspector que lee sin ejecutar y no sella nada dudoso. Pero revisa demostraciones."},
 {"libro":"c","ruta":"/capitulos/indefinido","texto":"Aquí se sella todo. Lo que pasa cuando la obra se cae."},
-{"libro":"cpp","texto":"Tiene casi las mismas normas, escritas en un manual. Y ningún inspector."},
+{"libro":"cpp","ruta":"/capitulos/referencias","texto":"Tiene casi las mismas normas, escritas en un manual. Y ningún inspector."},
 {"libro":"haskell","ruta":"/capitulos/nombres","texto":"Si ningún dato cambia nunca, no hay obras. Y sin obras no hace falta inspector."}
 ]}
 ```

@@ -560,7 +560,7 @@ En el Python de siempre, un cerrojo global, el GIL, deja calcular a un solo hilo
 {"hilos":[
 {"libro":"c","ruta":"/capitulos/palabras","texto":"El original de la traducción: la tabla hash a mano, Valgrind y Cachegrind."},
 {"libro":"python","ruta":"/capitulos/diccionarios","texto":"Counter, el archivador que ya sabe contar."},
-{"libro":"cpp","texto":"El mismo proyecto, con la tabla de la biblioteca y los destructores haciendo de free."},
+{"libro":"cpp","ruta":"/capitulos/palabras","texto":"El mismo proyecto, con la tabla de la biblioteca y los destructores haciendo de free."},
 {"libro":"haskell","ruta":"/capitulos/palabras","texto":"El mismo proyecto, con el mismo libro y la misma salida, sin una sola variable que cambie."},
 {"libro":"go","ruta":"/capitulos/palabras","texto":"El mismo proyecto. Y los dos traductores, con gorrutinas y canales."}
 ]}

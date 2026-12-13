@@ -296,7 +296,7 @@ Comprobado con Rust 1.100, GCC 13 y Python 3.13.
 {"hilos":[
 {"libro":"c","ruta":"/capitulos/cadenas","texto":"Allí un texto no sabe cuánto mide: hay que recorrerlo hasta encontrar un byte a cero. Y si alguien olvida ponerlo…"},
 {"libro":"julia","ruta":"/capitulos/cadenas","texto":"También cuenta en bytes y también protesta si cortas una letra por la mitad."},
-{"libro":"cpp","texto":"Allí existe la misma nota de dos números, pero nadie vigila la mudanza."},
+{"libro":"cpp","ruta":"/capitulos/referencias","texto":"Allí existe la misma nota de dos números, pero nadie vigila la mudanza."},
 {"libro":"go","ruta":"/capitulos/slices","texto":"Los trozos son el pan de cada día. Pueden crecer, y a veces se mudan sin avisar al resto."}
 ]}
 ```

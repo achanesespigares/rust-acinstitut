@@ -344,7 +344,7 @@ Comprobado con Rust 1.100, GCC 13 y Python 3.13.
 {"libro":"c","ruta":"/capitulos/listas","texto":"La misma lista, con los punteros a la vista. Fíjate en lo que hay que hacer para liberarla."},
 {"libro":"c","ruta":"/capitulos/arboles","texto":"Si cada nodo lleva dos flechas en lugar de una, sale un árbol."},
 {"libro":"lean","ruta":"/capitulos/induccion","texto":"El caso base y el paso, pero para demostrar en lugar de calcular."},
-{"libro":"cpp","texto":"Los mismos trasteros con otro nombre: `unique_ptr`, `shared_ptr` y `weak_ptr`."},
+{"libro":"cpp","ruta":"/capitulos/duenos","texto":"Los mismos trasteros con otro nombre: `unique_ptr`, `shared_ptr` y `weak_ptr`."},
 {"libro":"haskell","ruta":"/capitulos/data","texto":"La lista se define igual y sin `Box`: allí ya está todo en el montón."}
 ]}
 ```

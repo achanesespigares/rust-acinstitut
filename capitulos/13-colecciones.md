@@ -283,7 +283,7 @@ Comprobado con Rust 1.100, GCC 13 y Python 3.13.
 {"libro":"c","ruta":"/capitulos/hash","texto":"El mismo archivador, construido desde cero, con su función hash y sus colisiones."},
 {"libro":"python","ruta":"/capitulos/diccionarios","texto":"El diccionario es un `HashMap` que además recuerda en qué orden llegaron las claves."},
 {"libro":"sql","ruta":"/capitulos/indices","texto":"Un índice resuelve el mismo problema, encontrar sin buscar, cuando los datos están en un disco."},
-{"libro":"cpp","texto":"Se llaman `std::vector` y `std::unordered_map`. Y cambiar la lista mientras se recorre sí compila."}
+{"libro":"cpp","ruta":"/capitulos/contenedores","texto":"Se llaman `std::vector` y `std::unordered_map`. Y cambiar la lista mientras se recorre sí compila."}
 ]}
 ```
 
