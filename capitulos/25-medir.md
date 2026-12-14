@@ -287,7 +287,7 @@ Python no se salta nunca el trabajo porque no tiene un compilador que optimice c
 {"hilos":[
 {"libro":"julia","ruta":"/capitulos/rendimiento","texto":"Allí medir es costumbre: con @btime, que también repite y se queda con lo mejor."},
 {"libro":"c","ruta":"/capitulos/optimizador","texto":"Lo que hace el optimizador cuando nadie le mira, y por qué hay que esconderle los resultados."},
-{"libro":"python","texto":"timeit, de serie: repite, y te aconseja fijarte en la medida más rápida."},
+{"libro":"python","ruta":"/capitulos/tuplas-y-conjuntos#medir-con-timeit","texto":"timeit, de serie: repite, y te aconseja fijarte en la medida más rápida."},
 {"libro":"go","ruta":"/capitulos/medir","texto":"Los bancos de pruebas vienen con el lenguaje: go test -bench."}
 ]}
 ```
