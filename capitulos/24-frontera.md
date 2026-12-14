@@ -394,7 +394,7 @@ Python habla C desde que nació: está escrito en C, y por eso puede cargar bibl
 {"hilos":[
 {"libro":"python","ruta":"/capitulos/modulos","texto":"El otro lado de la frontera: a Python le da igual si un módulo está escrito en Python, en C o en Rust."},
 {"libro":"c","ruta":"/capitulos/punteros","texto":"El idioma común, en su casa: aquí todo son direcciones y números."},
-{"libro":"julia","texto":"Julia llama a C sin intérprete: con ccall, una sola línea."},
+{"libro":"julia","ruta":"/capitulos/rendimiento#llamar-a-c","texto":"Julia llama a C sin intérprete: con ccall, una sola línea."},
 {"libro":"go","ruta":"/capitulos/medir#id-9-cruzar-a-c-cgo","texto":"Su puerta a C se llama cgo. Y cruzarla, como aquí, cuesta."}
 ]}
 ```
