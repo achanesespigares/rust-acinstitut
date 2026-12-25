@@ -1,5 +1,7 @@
 # Mirar y ver · Rust · cómo piensa tu código
 
+[![DOI](https://zenodo.org/badge/github/1490549265.svg)](https://doi.org/10.5281/zenodo.25641613)
+
 Libro interactivo para aprender Rust viendo cómo piensa cada programa: línea a línea, con la memoria a la vista y sabiendo de quién es cada dato. De Antonio Chanes Espigares, con la marca AC Institut. Se lee en **https://rust.antonychanes.com**.
 
 Es parte de la colección «Mirar y ver», con los libros de Python, R, Julia, SageMath, Lean 4, MATLAB, SQL y C. Hecho con Jupyter Book 2 (MyST).
@@ -27,6 +29,12 @@ python3 herramientas/coincide.py       # ¿coincide con lo guardado?
 ```
 
 Los enlaces entre libros («El mismo hilo en otros libros», `widgets/hilo.mjs`) se encienden solos cuando un libro se marca como publicado en la lista única de la colección, <https://mirar-y-ver.antonychanes.com/coleccion.json> (repositorio `achanesespigares/mirar-y-ver`).
+
+## Cómo citarlo
+
+Chanes Espigares, A. (2026). *Mirar y ver · Rust · cómo piensa tu código* (versión 0.1.0). AC Institut. <https://doi.org/10.5281/zenodo.25641614>
+
+Ese DOI lleva siempre a la 0.1.0. Para recomendar el libro en general, usa <https://doi.org/10.5281/zenodo.25641613>, que lleva a la última versión.
 
 ## Licencia
 
