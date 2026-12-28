@@ -28,3 +28,11 @@ e\u{301} self area diploma den num visa op dead_code No Byte Color Simple starts
 "{} bytes"
 "Ana Luis Eva"
 "Visa"
+divide patio ParseIntError stdin read_line sqrt transmute eva sort is_some to_vec Animal Robot total_cmp add
+"Option<bool> {}"
+"Option<Option<bool>> {}"
+"i32 {}, Option<i32> {}"
+"&i32 {}, Option<&i32> {}"
+"Eva"
+"banana"
+"{t}: {n} euros"

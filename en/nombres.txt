@@ -347,3 +347,96 @@ derecha⟹right
 "Solo se admiten tarjetas"⟹"Cards only"
 "Cobrado con {banco}"⟹"Paid with {bank}"
 "La caja de los tres lenguajes: C y Python"⟹"The box with the three languages: C and Python"
+# ── capítulo 12 ──
+novena⟹ninth
+sala⟹room
+bien⟹good
+mal⟹bad
+motivo⟹reason
+linea⟹line
+cero⟹zero
+raiz⟹root
+mitad⟹half
+textos⟹texts
+nada⟹nothing
+Fallo⟹Failure
+NoEsNumero⟹NotANumber
+Negativo⟹Negative
+busca⟹find
+quien⟹who
+tel⟹phone
+"En la {i} hay un {n}"⟹"At {i} there is a {n}"
+"La {i} no existe"⟹"There is no {i}"
+"Sala, {a} grados; patio, {b} grados"⟹"Room, {a} degrees; patio, {b} degrees"
+"Es el {n}"⟹"It's {n}"
+"No vale: {motivo}"⟹"No good: {reason}"
+"no es un número"⟹"it isn't a number"
+"es negativo"⟹"it's negative"
+"gratis"⟹"free"
+"¿Cuántos años tienes?"⟹"How old are you?"
+"no se puede leer el teclado"⟹"can't read the keyboard"
+"El año que viene tendrás {}"⟹"Next year you'll be {}"
+"«{}» no es una edad: {motivo}"⟹"“{}” isn't an age: {reason}"
+"treinta"⟹"thirty"
+"El año que viene, {}"⟹"Next year, {}"
+"nadie tiene tantos años"⟹"nobody is that old"
+"el curso tiene nueve notas"⟹"the course has nine grades"
+# ── capítulo 13 ──
+ultima⟹last
+nombres⟹names
+agenda⟹contacts
+cuenta⟹count
+aprobadas⟹passing
+buenas⟹good
+suman⟹add_up_to
+vistos⟹seen
+falta⟹missing
+del_reves⟹invert
+"{primero} y {nombres:?}"⟹"{first} and {names:?}"
+"mar"⟹"sea"
+"lunes"⟹"Monday"
+"martes"⟹"Tuesday"
+"jueves"⟹"Thursday"
+"viernes"⟹"Friday"
+"{} parejas, sitio para {}"⟹"{} pairs, room for {}"
+"{} de {}"⟹"{} of {}"
+"La caja de los tres lenguajes: Python"⟹"The box with the three languages: Python"
+# ── capítulo 14 ──
+[14] mayor⟹larger
+mayor_entero⟹larger_integer
+mayor_real⟹larger_decimal
+mayor_texto⟹larger_string
+menor⟹smaller
+Cuadrado⟹Square
+radio⟹radius
+botes⟹cans
+suelo⟹floor
+mesa⟹table
+Linea⟹Line
+largo⟹length
+raya⟹line
+Saluda⟹Greet
+Persona⟹Person
+Punto⟹Point
+sonido⟹sound
+habla⟹speak
+Perro⟹Dog
+Gato⟹Cat
+Grupo⟹Group
+neutro⟹identity
+opera⟹combine
+inverso⟹inverse
+Hora⟹Hour
+potencia⟹power
+cinco⟹five
+altas⟹high
+pares⟹even
+"{a} y {b} botes de pintura"⟹"{a} and {b} cans of paint"
+"Hola, soy {}"⟹"Hello, I'm {}"
+"Bip bip"⟹"Beep beep"
+"guau"⟹"woof"
+"miau"⟹"meow"
+"una lista"⟹"a list"
+// las que son 5 o más⟹// the ones that are 5 or more
+// las que pasan de 8⟹// the ones over 8
+// las que son pares⟹// the even ones
