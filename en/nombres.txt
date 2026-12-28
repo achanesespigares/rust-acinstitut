@@ -1,0 +1,125 @@
+# nombres.txt · el nombre en inglés de cada variable, función, tipo, archivo, texto y comentario de los programas del libro.
+# Lo usa codigo.py: un nombre, una sola traducción. «español⟹inglés»; con [07], solo en ese capítulo (y en sus comprobaciones), y con
+# [07-2] o [07e], solo en ese programa; con «$» delante, una frase de las órdenes de la terminal o de un bloque de texto.
+# ── los archivos ──
+programa⟹program
+$mirar-y-ver-rust⟹mirar-y-ver-rs-en
+# ── capítulo 0 ──
+"Hola, {t}"⟹"Hello, {t}"
+"Hola, {s} y {t}"⟹"Hello, {s} and {t}"
+# ── capítulo 1 ──
+[01] hola⟹hello
+"Hola, mundo"⟹"Hello, world"
+"Hola, mundo\n"⟹"Hello, world\n"
+"Adiós, mundo"⟹"Goodbye, world"
+"Despegamos"⟹"Taking off"
+"Algo ha ido mal"⟹"Something went wrong"
+"Hola, soy\nTony"⟹"Hello, I'm\nTony"
+"Hola, soy"⟹"Hello, I'm"
+"Aterrizamos"⟹"Landing"
+# ── capítulo 2 ──
+edad⟹age
+altura⟹height
+puntos⟹points
+temperatura⟹temperature
+gravedad⟹gravity
+aprobado⟹passed
+letra⟹letter
+guardado⟹saved
+horas⟹hours
+SEGUNDOS⟹SECONDS
+SEGUNDOS_POR_DIA⟹SECONDS_PER_DAY
+HORAS⟹HOURS
+sobra⟹spare
+quieta⟹still
+"Tengo {edad} años y mido {altura} m"⟹"I'm {age} years old and {height} m tall"
+"Vas por {puntos} puntos"⟹"You have {points} points"
+"{temperatura} grados Fahrenheit"⟹"{temperature} degrees Fahrenheit"
+"calor"⟹"hot"
+"Hace {temperatura}"⟹"It's {temperature}"
+"Tengo {edad} años"⟹"I'm {age} years old"
+# ── capítulo 3 ──
+resto⟹remainder
+precio⟹price
+cantidad⟹quantity
+grande⟹big
+chico⟹small
+negativo⟹negative
+positivo⟹positive
+uno_mas⟹one_more
+vuelta⟹wrapped
+tope⟹capped
+quiza⟹maybe
+suma⟹sum
+tres⟹three
+minutos⟹minutes
+segundos⟹seconds
+cerca⟹close
+"Son {total} euros"⟹"That's {total} euros"
+"Son {total}, o sea, {euros} euros y pico"⟹"That's {total}, or {euros} euros and a bit"
+"Llevas {uno_mas} km"⟹"You've driven {one_more} km"
+"Llevas {km} km"⟹"You've driven {km} km"
+"Ahora llevas {uno_mas} km"⟹"Now you've driven {one_more} km"
+"{suma} y {tres}"⟹"{sum} and {three}"
+"¿Son iguales? {}"⟹"Are they equal? {}"
+"{horas} h {minutos} min {segundos} s"⟹"{hours} h {minutes} min {seconds} s"
+$Llevas 255 km⟹You've driven 255 km
+$Ahora llevas 0 km⟹Now you've driven 0 km
+# ── capítulo 4 ──
+nota⟹grade
+texto⟹text
+resultado⟹result
+pasa⟹over
+dia⟹day
+tipo⟹kind
+[04] clase⟹parity
+premio⟹prize
+primero⟹first
+'fuera⟹'outer
+"Has sacado un {nota}"⟹"You got a {grade}"
+"Excelente"⟹"Excellent"
+"Aprobado"⟹"Pass"
+"Suspenso"⟹"Fail"
+"Aprobado por los pelos"⟹"A pass, just barely"
+"aprobado"⟹"passed"
+"suspenso"⟹"failed"
+"Has {texto}"⟹"You have {text}"
+"Kilómetro {km}"⟹"Kilometer {km}"
+"Hemos llegado"⟹"We've arrived"
+"La suma es {suma}"⟹"The sum is {sum}"
+"La primera que pasa de 20 es {pasa}"⟹"The first one over 20 is {over}"
+"Día {dia}"⟹"Day {day}"
+"laborable"⟹"weekday"
+"fin de semana"⟹"weekend"
+"no existe"⟹"no such day"
+"Mayor de edad"⟹"An adult"
+"Menor de edad"⟹"A minor"
+"par"⟹"even"
+"impar"⟹"odd"
+"una bici"⟹"a bike"
+"{a} por {b} son 42"⟹"{a} times {b} is 42"
+"sí"⟹"yes"
+# ── capítulo 5 ──
+media⟹average
+doble⟹double
+aprueba⟹passes
+sube⟹add_one
+cuadrado⟹square
+suma_cuadrados⟹sum_of_squares
+billete⟹ticket
+reparte⟹share
+personas⟹people
+tocan⟹each
+sobran⟹left
+misterio⟹mystery
+es_primo⟹is_prime
+llamadas⟹calls
+mcd⟹gcd
+baja⟹go_down
+"La media es {m}"⟹"The average is {m}"
+"Ana aprueba"⟹"Ana passes"
+"Luis aprueba"⟹"Luis passes"
+"Dentro: {n}"⟹"Inside: {n}"
+"Fuera: {n}"⟹"Outside: {n}"
+"{precio} euros"⟹"{price} euros"
+"Tocan {tocan} y sobran {sobran}"⟹"{each} each, with {left} left over"

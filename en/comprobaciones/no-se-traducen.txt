@@ -1,0 +1,14 @@
+as async await break const continue crate dyn else enum extern false fn for if impl in let loop match mod move mut pub ref return self Self static struct super trait true type union unsafe use where while abstract become box do final macro override priv try typeof unsized virtual yield gen raw safe
+main println print eprintln eprint format write writeln vec panic assert assert_eq assert_ne dbg todo unreachable matches concat include_str env macro_rules
+i8 i16 i32 i64 i128 isize u8 u16 u32 u64 u128 usize f32 f64 bool char str String Vec Option Some None Result Ok Err Box Rc Arc Weak Cell RefCell HashMap HashSet BTreeMap BTreeSet VecDeque BinaryHeap Mutex RwLock Cow PhantomData
+std core alloc io fs collections fmt rc sync cell thread time process env error ops cmp iter mem ptr hint num hash borrow path ffi marker any array slice string str char os
+from into new push push_str pop len cap capacity with_capacity is_empty insert remove get get_mut entry or_insert or_insert_with contains contains_key iter iter_mut into_iter next map filter collect sum fold enumerate zip rev take skip chain find any all count max min max_by min_by sort sort_by sort_by_key sort_unstable clone cloned copied to_string to_owned as_str as_bytes bytes chars trim split split_whitespace lines parse unwrap expect unwrap_or unwrap_or_else unwrap_or_default map_err and_then ok_or is_some is_none is_ok is_err as_ref as_mut take replace swap drop
+Clone Copy Debug Display PartialEq Eq PartialOrd Ord Hash Default Iterator IntoIterator Drop Deref DerefMut Fn FnMut FnOnce Add Sub Mul From Into TryFrom Error Send Sync Sized ToString Formatter Ordering Item Output derive allow warn deny test cfg inline repr no_mangle
+a b c d e f g h i j k l m n o p q r s t u v w x y z A B C D E F G H I J K L M N O P Q R S T U V W X Y Z s1 s2 v1 v2 x1 x2 r1 r2 _ __
+'a 'b 'static
+MAX MIN size_of_val size_of wrapping_add saturating_add checked_add rem_euclid try_from abs exit euros km total factorial fahrenheit fib rustc
+'ñ'
+"Vic"
+"FizzBuzz"
+"Fizz"
+"Buzz"
