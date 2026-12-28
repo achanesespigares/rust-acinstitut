@@ -467,7 +467,7 @@ compone⟹compose
 // la suma⟹// the sum
 // la cuenta⟹// the count
 # ── capítulo 16 ──
-bote⟹pot
+bote⟹kitty
 mira⟹view
 [16] Nada⟹Empty
 [16] nuevo⟹new_node
@@ -500,3 +500,133 @@ elemento⟹element
 "nuevo"⟹"new"
 // ¿se ha desbordado?⟹// did it overflow?
 // lo que devuelve⟹// what it returns
+# ── capítulo 18 ──
+bonita⟹pretty
+a_mano⟹by_hand
+cien⟹hundred
+hasta⟹up_to
+[18] mayor⟹larger
+enteros⟹integers
+decimales⟹decimals
+conocida⟹known
+cualquiera⟹whichever
+corchetes⟹brackets
+con_get⟹with_get
+con_for⟹with_for
+suma_a_mano⟹sum_by_hand
+a_la_vista⟹in_sight
+pares_for⟹even_for
+dobles⟹doubles
+compara⟹compare
+// Apartado 3: un for sale igual que la cadena. Apartado 10: la suma, de ocho en ocho.⟹// Section 3: a for comes out the same as the chain. Section 10: the sum, eight at a time.
+// Ejercicios 1 (f), 2, 4 y 5: sus hojas.⟹// Exercises 1 (f), 2, 4 and 5: their sheets.
+// Ejercicio 3: cuántas copias de muestra hay en el programa.⟹// Exercise 3: how many copies of show there are in the program.
+// Ejercicios 7 y 8.⟹// Exercises 7 and 8.
+// Las funciones de los visualizadores, ejecutadas. Y la caja: C y Python.⟹// The functions in the viewers, running. And the box: C and Python.
+# ── capítulo 19 ──
+ayudante⟹helper
+mia⟹mine
+plato⟹dish
+sal⟹salt
+cucharon⟹ladle
+suya⟹theirs
+suyo⟹theirs
+recibos⟹receipts
+platos⟹dishes
+olla⟹pot
+sarten⟹pan
+"pelo patatas"⟹"peeling potatoes"
+"corto cebolla"⟹"chopping onions"
+"a la mesa"⟹"dinner is served"
+"sopa"⟹"soup"
+[19] "pan"⟹"bread"
+"{} recibos"⟹"{} receipts"
+"{nombre} tiene Send"⟹"{name} has Send"
+"{nombre} tiene Sync"⟹"{name} has Sync"
+"fin"⟹"end"
+// un cocinero⟹// one cook
+// el otro⟹// the other
+// Apartado 1: el mismo programa, muchas veces (./programa x). Y sin esperar al ayudante.⟹// Section 1: the same program, many times (./program x). And without waiting for the helper.
+// Apartado 5: la carrera de datos, en C y en Python.⟹// Section 5: the data race, in C and in Python.
+// Ejercicio 2: (a) no compila.⟹// Exercise 2: (a) doesn't compile.
+// Ejercicio 2: (b) y (d) sí compilan.⟹// Exercise 2: (b) and (d) do compile.
+// Ejercicio 2: (c) no compila.⟹// Exercise 2: (c) doesn't compile.
+// Ejercicio 3: cuatro cocineros.⟹// Exercise 3: four cooks.
+// Ejercicio 4: el restaurante que no cierra, arreglado. Y sin arreglar.⟹// Exercise 4: the restaurant that never closes, fixed. And not fixed.
+// Ejercicio 5: compila, y con mala suerte sale 1. Con una pausa en medio, sale 1 seguro.⟹// Exercise 5: it compiles, and with bad luck you get 1. With a pause in the middle, you get 1 for certain.
+// Ejercicio 6 y apartado 10: los que tienen carné.⟹// Exercise 6 and section 10: the ones with the license.
+// Ejercicio 6 y apartado 10: los que no lo tienen.⟹// Exercise 6 and section 10: the ones without it.
+// Ejercicio 7 y apartado 10: el abrazo mortal arreglado, y un contador sin cucharón. Y el abrazo.⟹// Exercise 7 and section 10: the deadlock fixed, and a counter without a ladle. And the deadlock.
+# ── capítulo 20 ──
+cocina⟹kitchen
+tostada⟹toast
+Tostada⟹Toast
+pregunta⟹ask
+panes⟹slices
+SinEmpezar⟹NotStarted
+Esperando⟹Waiting
+Terminada⟹Finished
+listo⟹ready
+Receta⟹Recipe
+receta⟹recipe
+recetas⟹recipes
+cafe⟹coffee
+Cafe⟹Coffee
+desayuno⟹breakfast
+uno_y_dos⟹one_and_two
+cuantas⟹how_many
+arroz⟹rice
+mil⟹thousand
+Calentando⟹Heating
+Subiendo⟹ComingUp
+juntas⟹together
+faltan⟹remaining
+contexto⟹context
+Timbre⟹Bell
+timbre⟹bell
+PREGUNTAS⟹QUESTIONS
+Horno⟹Oven
+horno⟹oven
+encargado⟹in_charge
+reloj⟹clock
+mesas⟹tables
+memoria⟹memory
+espera⟹wait
+dormida⟹asleep
+gramos⟹grams
+una⟹one
+ha_pasado⟹has_passed
+"salta el pan"⟹"the toast pops up"
+"buenos días"⟹"good morning"
+"¿y la tostada?"⟹"where's the toast?"
+"pongo el pan"⟹"putting the bread in"
+"¡ya está!"⟹"it's already done!"
+"pongo el agua"⟹"putting the water on"
+"sirvo el café"⟹"pouring the coffee"
+"unto la mantequilla"⟹"spreading the butter"
+"hola {n}"⟹"hello {n}"
+"adiós"⟹"goodbye"
+"{arroz} gramos, lista"⟹"{rice} grams, ready"
+"echo el café"⟹"adding the coffee"
+"ya te lo has bebido"⟹"you've already drunk it"
+"a desayunar"⟹"breakfast is served"
+"bizcocho"⟹"sponge cake"
+"{} preguntas"⟹"{} questions"
+"~ {} preguntas"⟹"~ {} questions"
+"~ {} hilos"⟹"~ {} threads"
+"~ una detrás de otra: {:?}"⟹"~ one after another: {:?}"
+"~ a la vez: {:?}"⟹"~ at the same time: {:?}"
+"~ diez que se duermen 100 ms: {:?}"⟹"~ ten that sleep for 100 ms: {:?}"
+"~ diez mil mesas: {:?}"⟹"~ ten thousand tables: {:?}"
+// apartado 1: main no puede ser async⟹// section 1: main can't be async
+// ejercicios 1, 2 y 4⟹// exercises 1, 2 and 4
+// ejercicio 3, y lo que ocupan dos recetas: en la segunda hay que guardar una lista de mil números⟹// exercise 3, and what two recipes take up: the second one has to store a list of a thousand numbers
+// ejercicio 7⟹// exercise 7
+// ejercicio 8: dos recetas a la vez, a mano⟹// exercise 8: two recipes at once, by hand
+// apartado 9: un cocinero que duerme hasta que suena el timbre⟹// section 9: a cook who sleeps until the bell rings
+// un horno: la primera vez, deja a alguien encargado de tocar el timbre⟹// an oven: the first time, it leaves someone in charge of ringing the bell
+// el de antes: pregunta sin parar⟹// the one from before: it never stops asking
+// apartado 6: diez mil hilos, y las mismas diez mil mesas con Tokio (con cargo, en .ordenes)⟹// section 6: ten thousand threads, and the same ten thousand tables with Tokio (with cargo, in .ordenes)
+// apartado 10: una nota que señala dentro de la propia receta⟹// section 10: a note that points inside the recipe itself
+// apartado 10: sin clavarla, no se le puede preguntar⟹// section 10: without pinning it, you can't ask it anything
+// apartado 3: preguntar a una receta terminada⟹// section 3: asking a finished recipe

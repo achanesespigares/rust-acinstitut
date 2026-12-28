@@ -48,3 +48,17 @@ Fib take_while position never some strong_count borrow_mut downgrade upgrade spl
 // E0499
 // error: E0499
 ok 
+total_collect never spawn join scope mpsc tx rx channel send recv lock into_inner args chunks Duration sleep from_millis atomic AtomicI32 fetch_add Relaxed load
+pin retain_mut is_pending b_ paella task Poll future poll_fn poll Ready Pending Pin AtomicU64 Context Wake Waker Thread Instant wake unpark Future current from_waker park saturating_duration_since now is_zero waker from_secs noop unexpected_cfgs not feature Builder elapsed ms tokio flavor read_to_string Output as_mut qsort sizeof int skip cmp sort_by a_ stack_size as_secs_f64
+"String"
+"Arc<String>"
+"Mutex<i32>"
+"RefCell<i32>"
+"RwLock<i32>"
+"tokio"
+"current_thread"
+"/proc/self/status"
+"VmPeak"
+"VmHWM"
+"Threads"
+// 5050

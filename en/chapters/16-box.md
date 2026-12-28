@@ -112,10 +112,10 @@ The type is scary, but it can be read piece by piece: a `Vec` of `Box`es of **so
 
 ### 4 · Several owners
 
-Now, the drums. Or better, the band's **pot**: a hundred euros that belong to everyone.
+Now, the drums. Or better, the band's **kitty**: a hundred euros that belong to everyone.
 
 :::{tip} Predict
-On line 7, `ana` leaves the band. Is `luis` left without the pot?
+On line 7, `ana` leaves the band. Is `luis` left without the kitty?
 :::
 
 ```rust
@@ -132,7 +132,7 @@ fn main() {
 ```
 
 ```{anywidget} ../widgets/traza-rust.mjs
-{"archivo":"datos/trazas/16-box-4.json","config":{"etiqueta":"Rc","idea":"Just one block and two cards. Watch the counter.","titulo":"The band's pot"}}
+{"archivo":"datos/trazas/16-box-4.json","config":{"etiqueta":"Rc","idea":"Just one block and two cards. Watch the counter.","titulo":"The band's kitty"}}
 ```
 
 No. **`Rc`** stands for *reference counted*: it keeps count of the cards.
@@ -142,7 +142,7 @@ No. **`Rc`** stands for *reference counted*: it keeps count of the cards.
 ### 5 · For looking only
 
 :::{tip} Predict
-`luis` needs to spend 30 euros from the pot. Will they let him?
+`luis` needs to spend 30 euros from the kitty. Will they let him?
 :::
 
 ```rust
@@ -164,15 +164,15 @@ It's the rule from chapter 7, many visitors or just one builder. With several ca
 
 ### 6 · The doorkeeper
 
-The compiler keeps watch by reading the program, on the ground. But who runs into whom in front of a shared pot isn't always known until the program is **in the air**. For that you put a doorkeeper at the entrance: a `RefCell`.
+The compiler keeps watch by reading the program, on the ground. But who runs into whom in front of a shared kitty isn't always known until the program is **in the air**. For that you put a doorkeeper at the entrance: a `RefCell`.
 
 ```rust
 use std::cell::RefCell;
 
 fn main() {
-    let pot = RefCell::new(100);
-    *pot.borrow_mut() -= 30;
-    let view = pot.borrow();
+    let kitty = RefCell::new(100);
+    *kitty.borrow_mut() -= 30;
+    let view = kitty.borrow();
     println!("{view}");
 }
 ```
@@ -181,7 +181,7 @@ fn main() {
 {"archivo":"datos/trazas/16-box-6.json","config":{"etiqueta":"RefCell","idea":"You ask the doorkeeper for permission: borrow for a visitor and borrow_mut for a builder.","titulo":"Permission at the door"}}
 ```
 
-Look at line 4: `pot` **has no `mut`**, and even so what's inside has changed. As far as the compiler is concerned, `pot` doesn't change; the one who answers for whatever happens in there is the doorkeeper.
+Look at line 4: `kitty` **has no `mut`**, and even so what's inside has changed. As far as the compiler is concerned, `kitty` doesn't change; the one who answers for whatever happens in there is the doorkeeper.
 
 The building work on line 5 started and ended on that same line. That's why, when the visitor arrives, the doorkeeper has nobody written down.
 
@@ -193,9 +193,9 @@ What if the visitor hasn't left when the builder arrives?
 use std::cell::RefCell;
 
 fn main() {
-    let pot = RefCell::new(100);
-    let ana = pot.borrow();
-    let mut luis = pot.borrow_mut();
+    let kitty = RefCell::new(100);
+    let ana = kitty.borrow();
+    let mut luis = kitty.borrow_mut();
     *luis -= 30;
     println!("{ana}");
 }
@@ -226,7 +226,7 @@ fn main() {
 ```
 
 ```{anywidget} ../widgets/traza-rust.mjs
-{"archivo":"datos/trazas/16-box-8.json","config":{"etiqueta":"Rc<RefCell>","idea":"Luis spends, and Ana notices: there is only one pot.","titulo":"A pot that can be spent"}}
+{"archivo":"datos/trazas/16-box-8.json","config":{"etiqueta":"Rc<RefCell>","idea":"Luis spends, and Ana notices: there is only one kitty.","titulo":"A kitty that can be spent"}}
 ```
 
 This is, more or less, what Python does with **everything**, without telling you. In Rust you have to ask for it, and you can see it in the type.
@@ -396,11 +396,11 @@ How exactly does it reason? And what do you do when it tells you no, and you're 
 5. **Show the visitor out.** This program panics, even though `ana` has already finished looking. Why? Fix it without deleting or changing any line.
 
    ```text
-   let pot = RefCell::new(100);
-   let ana = pot.borrow();
+   let kitty = RefCell::new(100);
+   let ana = kitty.borrow();
    println!("{ana}");
-   *pot.borrow_mut() -= 30;
-   println!("{}", pot.borrow());
+   *kitty.borrow_mut() -= 30;
+   println!("{}", kitty.borrow());
    ```
 
 6. **The last one.** Write `last(l: &List) -> Option<i32>`, which gives the last number in the list, if there is one.
