@@ -36,3 +36,15 @@ divide patio ParseIntError stdin read_line sqrt transmute eva sort is_some to_ve
 "Eva"
 "banana"
 "{t}: {n} euros"
+Fib take_while position never some strong_count borrow_mut downgrade upgrade split_at_mut get_mut is_none
+"Marta"
+"Enric"
+// Some(8)
+// x = 5
+// y = &x
+// z = *y
+// z + 1
+// x = z + 1
+// E0499
+// error: E0499
+ok 

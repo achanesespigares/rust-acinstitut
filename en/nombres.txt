@@ -440,3 +440,63 @@ pares⟹even
 // las que son 5 o más⟹// the ones that are 5 or more
 // las que pasan de 8⟹// the ones over 8
 // las que son pares⟹// the even ones
+# ── capítulo 15 ──
+filtra⟹filter
+vale⟹accepts
+corte⟹cutoff
+[15] fila⟹queue
+subidas⟹raised
+suma_un⟹adder
+cuanto⟹amount
+mas_dos⟹plus_two
+mas_diez⟹plus_ten
+norma⟹rule
+normas⟹rules
+paso⟹step
+cosas⟹things
+precios⟹prices
+dos⟹two
+[15] Cuenta⟹Countdown
+[15] cuenta⟹countdown
+sale⟹current
+compone⟹compose
+"Hola, {nombre}"⟹"Hello, {name}"
+"Todavía nada"⟹"Nothing yet"
+// ← en las otras dos: *n > 8, *n % 2 == 0⟹// ← in the other two: *n > 8, *n % 2 == 0
+// None: no había nada que doblar⟹// None: there was nothing to double
+// la suma⟹// the sum
+// la cuenta⟹// the count
+# ── capítulo 16 ──
+bote⟹pot
+mira⟹view
+[16] Nada⟹Empty
+[16] nuevo⟹new_node
+[16] resto⟹rest
+[16] lee⟹show
+valor⟹value
+sig⟹next
+Pila⟹Stack
+cima⟹top
+pon⟹put
+pila⟹stack
+nodo⟹node
+Socia⟹Partner
+cuantos⟹how_many
+ultimo⟹last
+Arbol⟹Tree
+Rama⟹Branch
+mete⟹insert
+izq⟹left
+der⟹right
+hecha⟹done
+"Adiós"⟹"Goodbye"
+# ── capítulo 17 ──
+obras⟹remodeling
+premia⟹reward
+busca_fallo⟹find_counterexample
+elemento⟹element
+[17] sube⟹raise
+"enhorabuena"⟹"congratulations"
+"nuevo"⟹"new"
+// ¿se ha desbordado?⟹// did it overflow?
+// lo que devuelve⟹// what it returns
