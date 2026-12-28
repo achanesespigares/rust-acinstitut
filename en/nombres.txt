@@ -123,3 +123,227 @@ baja⟹go_down
 "Fuera: {n}"⟹"Outside: {n}"
 "{precio} euros"⟹"{price} euros"
 "Tocan {tocan} y sobran {sobran}"⟹"{each} each, with {left} left over"
+# ── capítulo 6 ──
+nombre⟹name
+ciudad⟹city
+calle⟹street
+libro⟹book
+regalo⟹gift
+lee⟹read
+mio⟹mine
+encuaderna⟹bind
+nuevo⟹new
+[06] nuevo⟹bound
+tuyo⟹yours
+borrador⟹draft
+carta⟹letter
+llueve⟹raining
+paraguas⟹umbrella
+mochila⟹backpack
+grita⟹shout
+mas_largo⟹longer
+"{nombre} tiene {edad} años"⟹"{name} is {age} years old"
+"El Quijote"⟹"Dr Faustus"
+"Leo {libro}"⟹"Reading {book}"
+"Fin"⟹"The end"
+" (en piel)"⟹" (leather)"
+"{mio} y {tuyo}"⟹"{mine} and {yours}"
+"Platero"⟹"Dracula"
+"{a}, {b} y {regalo}"⟹"{a}, {b} and {gift}"
+"Querida Ana"⟹"Dear Ana"
+"negro"⟹"black"
+"Hola"⟹"Hello"
+"sol"⟹"sun"
+"luna"⟹"moon"
+"uno"⟹"one"
+"{b} y {c}"⟹"{b} and {c}"
+# ── capítulo 7 ──
+dedica⟹dedicate
+visita⟹visitor
+intercambia⟹swap
+guarda⟹saved
+crea⟹create
+cambia⟹change
+"{mio} sigue siendo mío"⟹"{mine} is still mine"
+"{ana}, {luis} y {mio}"⟹"{ana}, {luis} and {mine}"
+", para Ana"⟹", for Ana"
+", de Ana"⟹", Ana's copy"
+", de Luis"⟹", Luis's copy"
+"Miro {visita}"⟹"Looking at {visitor}"
+"Regalo {regalo}"⟹"Giving away {gift}"
+"hola"⟹"hello"
+# ── capítulo 8 ──
+trozo⟹slice
+saludo⟹greeting
+otro⟹other
+lista⟹list
+[08] nota⟹note
+palabra⟹word
+letras⟹letters
+notas⟹grades
+saca⟹get
+mayor⟹largest
+inicio⟹start
+misma_inicial⟹same_initial
+primera⟹first
+invierte⟹reverse
+veces⟹times
+antes⟹before
+desde⟹from
+"{saludo} y {otro}"⟹"{greeting} and {other}"
+"¡{texto}!"⟹"{text}!"
+"pan"⟹"tea"
+"hoy"⟹"buy"
+", leche, huevos y una docena de naranjas"⟹", milk, eggs and a dozen oranges"
+", de Miguel de Cervantes"⟹", by Christopher Marlowe"
+"año"⟹"née"
+"{bytes} bytes y {letras} letras"⟹"{bytes} bytes and {letters} letters"
+"Voy a cortar {palabra}"⟹"About to cut {word}"
+"abecedario"⟹"strawberry"
+"casa"⟹"tree"
+"mañana"⟹"façade"
+"canción"⟹"soufflé"
+"Zaragoza"⟹"elephant"
+"pingüino"⟹"jalapeño"
+"hola y adiós"⟹"here and there"
+"sal"⟹"sat"
+"ñu"⟹"éclair"
+"nube"⟹"eagle"
+"Añil y verde"⟹"Café au lait"
+"sola"⟹"alone"
+"roma"⟹"star"
+"{i}: {} de {}"⟹"{i}: {} of {}"
+# las órdenes de las comprobaciones
+$echo compila⟹echo it compiles
+"entra"⟹"it goes in"
+$'entra'⟹'it goes in'
+"y con 1"⟹"with 1 too"
+$'cinco'⟹'five'
+$int doble(int n) { n * 2; }\nint main(void) { return doble(21) == 42; }⟹int twice(int n) { n * 2; }\nint main(void) { return twice(21) == 42; }
+# ── capítulo 9 ──
+Alumno⟹Student
+alumno⟹student
+[09] sube⟹raise
+[09] si⟹ok
+copia⟹copy
+Mezcla⟹Mixed
+Metros⟹Meters
+Pies⟹Feet
+salta⟹jump
+liston⟹bar
+Rectangulo⟹Rectangle
+ancho⟹width
+alto⟹height
+otra⟹other
+Cuenta⟹Account
+saldo⟹balance
+ingresa⟹deposit
+retira⟹withdraw
+lado⟹side
+Fraccion⟹Fraction
+[09] suma⟹add
+"{} tiene un {}"⟹"{}'s grade: {}"
+"{} aprueba"⟹"{} passes"
+"¿Aprueba {}? {si}"⟹"Does {} pass? {ok}"
+"{nombre} tiene un {}"⟹"{name}'s grade: {}"
+"Salto {} metros"⟹"I jump {} meters"
+"{} y {}"⟹"{} and {}"
+# ── capítulo 10 ──
+sol⟹sun
+luna⟹moon
+gana⟹winner
+saluda⟹greet
+Cita⟹Quote
+[10] c⟹q
+autor⟹author
+muestra⟹show
+quita⟹strip
+prefijo⟹prefix
+lema⟹motto
+inicial⟹initial
+"Descarto {b}"⟹"Discarding {b}"
+"Hola, "⟹"Hello, "
+"solecito"⟹"sunshine"
+"«{}», {}"⟹"“{}”, {}"
+"Solo sé que no sé nada"⟹"I know that I know nothing"
+"Sócrates"⟹"Socrates"
+"Sr. Ruiz"⟹"Mr. Ruiz"
+"Sr. "⟹"Mr. "
+"El que lee mucho y anda mucho, ve mucho y sabe mucho"⟹"He who reads much and travels much sees and knows a great deal"
+"Quien lee mucho"⟹"He who reads much"
+# ── capítulo 11 ──
+Semaforo⟹TrafficLight
+Rojo⟹Red
+Ambar⟹Yellow
+Verde⟹Green
+luz⟹light
+Apagado⟹Off
+Pago⟹Payment
+Efectivo⟹Cash
+Tarjeta⟹Card
+Movil⟹Phone
+pagos⟹payments
+banco⟹bank
+numero⟹number
+Figura⟹Shape
+figura⟹shape
+Circulo⟹Circle
+rueda⟹wheel
+campo⟹field
+uno⟹one
+Buzon⟹Mailbox
+buzon⟹mailbox
+Vacio⟹Empty
+Carta⟹Letter
+siguiente⟹next
+Lista⟹List
+Fin⟹End
+Nodo⟹Node
+vacia⟹empty
+Direccion⟹Direction
+Norte⟹North
+Sur⟹South
+Este⟹East
+Oeste⟹West
+opuesta⟹opposite
+Talla⟹Size
+perimetro⟹perimeter
+Operacion⟹Operation
+Suma⟹Add
+Resta⟹Subtract
+Mitad⟹Half
+Doble⟹Double
+calcula⟹calculate
+Si⟹Yes
+Pequeno⟹Small
+Grande⟹Big
+Nada⟹Nothing
+Texto⟹Text
+cuotas⟹installments
+cual⟹which
+como⟹how
+cobra⟹charge
+encendido⟹on
+Estado⟹State
+izquierda⟹left
+derecha⟹right
+"Para"⟹"Stop"
+"Cuidado"⟹"Careful"
+"Pasa"⟹"Go"
+"En efectivo"⟹"In cash"
+"Con una {banco}"⟹"With a {bank}"
+"Desde el {numero}"⟹"From {number}"
+"{uno} y {otro}"⟹"{one} and {other}"
+"He leído «{texto}»: {letras} letras"⟹"I've read “{text}”: {letters} letters"
+"No queda nada"⟹"Nothing left"
+"Hay otra carta"⟹"There's another letter"
+"No hay nada"⟹"There's nothing"
+"Pago {}, String {}"⟹"Payment {}, String {}"
+"Un cuadrado"⟹"A square"
+"Un rectángulo"⟹"A rectangle"
+"Un círculo"⟹"A circle"
+"{banco}, de una vez"⟹"{bank}, all at once"
+"{banco}, en {cuotas} cuotas"⟹"{bank}, in {installments} installments"
+"Solo se admiten tarjetas"⟹"Cards only"
+"Cobrado con {banco}"⟹"Paid with {bank}"
+"La caja de los tres lenguajes: C y Python"⟹"The box with the three languages: C and Python"
