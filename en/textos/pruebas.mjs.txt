@@ -1,0 +1,19 @@
+# widgets/pruebas.mjs · una frase por línea: español⟹inglés
+"una resta que no cabe"⟹"a subtraction that doesn't fit"
+"una suma que no cabe"⟹"an addition that doesn't fit"
+"una multiplicación que no cabe"⟹"a multiplication that doesn't fit"
+"una división entre cero"⟹"a division by zero"
+"Tenía que entrar en pánico, y no ha entrado."⟹"It had to panic, and it didn't."
+"Ha salido " + cod(p.sale) + ", y tenía que salir "⟹"It came out as " + cod(p.sale) + ", and it should have been "
+"Ha entrado en pánico: "⟹"It panicked: "
+Cargando el visualizador…⟹Loading the viewer…
+No se ha podido cargar el visualizador (⟹The viewer couldn't be loaded (
+<span>Programa</span><span>elige una versión</span>⟹<span>Program</span><span>choose a version</span>
+<span>Pruebas</span>⟹<span>Tests</span>
+"✓ pasa" : "✗ falla") : c ? "creo que falla" : empezado ? "…" : "creo que pasa"⟹"✓ passes" : "✗ fails") : c ? "I say it fails" : empezado ? "…" : "I say it passes"
+"en rojo" : malas.length ? (pasan === 1 ? "pasa " : "pasan ") + (pasan || "cero") + " de " + P.length : P.length === 1 ? "en verde" : "todas en verde") : P.length === 1 ? "una prueba" : P.length + " pruebas"⟹"red" : malas.length ? (pasan || "none") + " of " + P.length + (pasan === 1 ? " passes" : " pass") : P.length === 1 ? "green" : "all green") : P.length === 1 ? "one test" : P.length + " tests"
+"Volver a empezar" : P.length === 1 ? "Pasar la prueba" : "Pasar las pruebas"⟹"Start again" : P.length === 1 ? "Run the test" : "Run the tests"
+"¿Pasará? Si crees que no, señálala. Después, pásala." : "¿Cuáles van a fallar? Señálalas y pasa las pruebas."⟹"Will it pass? If you think it won't, point to it. Then run it." : "Which ones are going to fail? Point to them and run the tests."
+"Pasando las pruebas…"⟹"Running the tests…"
+"<b>¡Has acertado!</b> " : "<b>No era eso.</b> "⟹"<b>You got it right!</b> " : "<b>That wasn't it.</b> "
+"La prueba falla." : malas.length === P.length ? "Fallan todas." : "Falla" + (malas.length > 1 ? "n " + malas.length : " una") + " de " + P.length + ".") : P.length === 1 ? "La prueba pasa." : "Pasan todas."⟹"The test fails." : malas.length === P.length ? "They all fail." : (malas.length > 1 ? malas.length + " of " + P.length + " fail." : "One of " + P.length + " fails.")) : P.length === 1 ? "The test passes." : "They all pass."

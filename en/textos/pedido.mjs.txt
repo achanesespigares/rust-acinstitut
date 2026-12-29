@@ -1,0 +1,6 @@
+# widgets/pedido.mjs · una frase por línea: español⟹inglés
+>Lo que pide Cargo.toml<⟹>What Cargo.toml orders<
+>Lo que hay en la estantería<⟹>What\'s on the shelf<
+{ esta: "la trae", vale: "valdría", no: "no vale" }⟹{ esta: "this one", vale: "would do", no: "won't do" }
+"¿Cuál traerá Cargo? Señálala."⟹"Which one will Cargo bring? Point to it."
+"<b>Esa es.</b> " : "Trae la <code>" + esc(trae) + "</code>. "⟹"<b>That's the one.</b> " : "It brings <code>" + esc(trae) + "</code>. "

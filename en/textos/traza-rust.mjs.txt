@@ -1,0 +1,293 @@
+# widgets/traza-rust.mjs · una frase por línea: español⟹inglés. Los trozos son del código fuente tal cual, espacios incluidos.
+<span>Programa</span>⟹<span>Program</span>
+<span>Memoria</span>⟹<span>Memory</span>
+>rustc y el programa</span>⟹>rustc and the program</span>
+aria-label="Paso atrás">◀⟹aria-label="Previous step">◀
+class="pri paso">Paso ▶⟹class="pri paso">Step ▶
+<button class="repro">Reproducir</button><button class="reini">Reiniciar</button>⟹<button class="repro">Play</button><button class="reini">Restart</button>
+textContent = "Reproducir"⟹textContent = "Play"
+textContent = "Pausa"⟹textContent = "Pause"
+" (violación de segmento): ha intentado usar una dirección de memoria que no es suya."⟹" (segmentation fault): it has tried to use a memory address that isn't its own."
+" (abortar): el propio programa ha pedido pararse."⟹" (abort): the program itself has asked to be stopped."
+# las etiquetas de rustc y de Miri, en palabras llanas
+"aquí se pidió el trastero"⟹"the storage unit was asked for here"
+"aquí se devolvió"⟹"it was given back here"
+"y aquí se usa, cuando ya no es nuestro"⟹"and it is used here, when it's no longer ours"
+"la dirección es de un trastero que ya se ha devuelto"⟹"the address belongs to a storage unit that has already been given back"
+"aquí se mueve el valor"⟹"the value moves here"
+"aquí se mueve el valor, en la vuelta anterior del bucle"⟹"the value moves here, on the previous pass of the loop"
+"dentro de este bucle"⟹"inside this loop"
+"aquí se quiere leer, cuando ya se ha movido"⟹"it's about to be read here, when it has already moved"
+"aquí se usa, cuando ya se ha movido"⟹"it's used here, when it has already moved"
+"$1 es de tipo $2, que no se copia: se mueve"⟹"$1 is of type $2, which isn't copied: it moves"
+"aquí se pide prestado para cambiarlo"⟹"it's borrowed here to change it"
+"aquí se presta para leerlo"⟹"it's lent out here for reading"
+"aquí se presta para cambiarlo"⟹"it's lent out here for changing"
+"aquí se pide prestado otra vez para cambiarlo"⟹"it's borrowed here again to change it"
+"y aquí todavía se usa lo prestado"⟹"and what was borrowed is still being used here"
+"lo prestado no vive lo suficiente"⟹"what was borrowed doesn't live long enough"
+"aquí desaparece $1, y todavía está prestado"⟹"$1 disappears here, and it's still borrowed"
+"$1 no vive lo suficiente"⟹"$1 doesn't live long enough"
+"$1 es un préstamo para mirar, y no sirve para cambiar"⟹"$1 is a borrow for looking, and it's no good for changing"
+"no se puede prestar $1 para cambiarlo, porque ya está prestado para mirarlo"⟹"$1 can't be lent out for changing, because it's already lent out for looking"
+"no se puede prestar $1 para mirarlo, porque ya está prestado para cambiarlo"⟹"$1 can't be lent out for looking, because it's already lent out for changing"
+"no se puede prestar $1 dos veces a la vez para cambiarlo"⟹"$1 can't be lent out for changing twice at the same time"
+"no se puede cambiar lo que se ha prestado solo para mirar"⟹"you can't change what was lent to you just for looking"
+"no se puede prestar $1 para cambiarlo: es una placa, le falta `mut`"⟹"$1 can't be lent out for changing: it's a plate, it needs a `mut`"
+"no se puede prestar para cambiarlo"⟹"it can't be lent out for changing"
+"aquí se presta $1"⟹"$1 is lent out here"
+"aquí se mueve $1"⟹"$1 moves here"
+"no se puede mover $1 mientras está prestado"⟹"$1 can't move while it's borrowed"
+"falta decir el tiempo de vida"⟹"the lifetime isn't given"
+"aquí falta el nombre de un tiempo de vida"⟹"the name of a lifetime is missing here"
+"aquí hace falta el tiempo de vida $1"⟹"the lifetime $1 is needed here"
+"falta decir el tiempo de vida de $1"⟹"the lifetime of $1 isn't given"
+"devuelve un préstamo de algo que es de esta función"⟹"it returns a borrow of something that belongs to this function"
+"no se puede devolver un préstamo de $1, que desaparece al terminar la función"⟹"you can't return a borrow of $1, which disappears when the function ends"
+"aquí se declara $1"⟹"$1 is declared here"
+"no se sabe hacer $1"⟹"there is no known way to do $1"
+"se quiere leer $1, que ya se ha movido"⟹"$1 is about to be read, and it has already moved"
+"se quiere usar un valor que ya se ha movido"⟹"a value that has already moved is about to be used"
+"se quiere usar $1, que ya se ha movido"⟹"$1 is about to be used, and it has already moved"
+"aquí se quiere dar otro valor a $1, que está prestado"⟹"$1 is about to be given another value here, and it's borrowed"
+"no se puede cambiar $1 mientras está prestado"⟹"$1 can't be changed while it's borrowed"
+"la closure lo necesita: por eso lo pide prestado"⟹"the closure needs it: that's why it borrows it"
+"la closure necesita $1: por eso lo pide prestado"⟹"the closure needs $1: that's why it borrows it"
+"la closure se lleva esta variable"⟹"the closure takes this variable with it"
+"aquí se mueve el valor: se lo lleva la closure"⟹"the value moves here: the closure takes it with it"
+"aquí recibe $1 su primer valor"⟹"$1 gets its first value here"
+"no se le puede dar otro valor: esta variable no puede cambiar"⟹"it can't be given another value: this variable can't change"
+"ese número no cabe en un $1"⟹"that number doesn't fit in a $1"
+"por esto se sabe qué tipo toca"⟹"this is what tells the compiler which type to expect"
+"se esperaba un texto, y hay un entero"⟹"a text was expected, and there's an integer"
+"las dos ramas no dan el mismo tipo"⟹"the two branches don't give the same type"
+"no devuelve nada, porque no acaba en una expresión sin punto y coma ni tiene un `return`"⟹"it returns nothing, because it doesn't end in an expression without a semicolon and it has no `return`"
+"lo que se le da a esta función no es lo que pide"⟹"what this function is given isn't what it asks for"
+"se esperaba un `i32`, y hay un número con decimales"⟹"an `i32` was expected, and there's a number with decimals"
+"se esperaba un `$1`, y no hay nada"⟹"a value of type `$1` was expected, and there's nothing"
+"se esperaba $1, y hay $2"⟹"$1 was expected, and there's $2"
+"por este valor se sabe qué tipo toca"⟹"this value is what tells the compiler which type to expect"
+"se esperaba un entero, y hay un número con decimales"⟹"an integer was expected, and there's a number with decimals"
+"los tipos no coinciden"⟹"the types don't match"
+"el `?` solo sirve en una función que devuelva un `Result` o un `Option`"⟹"the `?` only works in a function that returns a `Result` or an `Option`"
+"esta función devuelve un $1: no tiene cómo devolver el fallo"⟹"this function returns $1: it has no way to return the failure"
+"esta función tendría que devolver un `Result` o un `Option`"⟹"this function would have to return a `Result` or an `Option`"
+"este `for` tiene prestado $1 para mirarlo, y mientras dure no se puede cambiar"⟹"this `for` has borrowed $1 to look at it, and it can't be changed until the loop is over"
+"no se puede sacar nada de un $1 con los corchetes"⟹"nothing can be taken out of a $1 with the brackets"
+"lo que hay ahí es de tipo $1, que no se copia: habría que moverlo"⟹"what's in there is of type $1, which isn't copied: it would have to move"
+"a esto le falta un trait"⟹"this is missing a trait"
+"`$1` no tiene el trait `$2`"⟹"`$1` doesn't have the trait `$2`"
+"los números con decimales no tienen el trait $1"⟹"numbers with decimals don't have the trait $1"
+"a $2 le falta el trait $1"⟹"$2 is missing the trait $1"
+"lo pide la función a la que se llama aquí"⟹"the function called here asks for it"
+"el `match` no está completo: nadie se ocupa de $1"⟹"the `match` isn't complete: nobody takes care of $1"
+"falta el caso $1"⟹"the case $1 is missing"
+"aquí no hay ningún campo con ese nombre"⟹"there's no field with that name here"
+"un $2 no tiene ningún campo $1"⟹"a $2 has no field $1"
+"se contiene a sí mismo, sin nada de por medio"⟹"it contains itself, with nothing in between"
+"$1 ocuparía un sitio infinito"⟹"$1 would take up infinite space"
+"aquí se mueve lo que lleva dentro"⟹"what it has inside moves here"
+"aquí se quiere usar, cuando lo de dentro ya se ha movido"⟹"it's about to be used here, when what it had inside has already moved"
+"se quiere usar $1, y lo que llevaba dentro ya se ha movido"⟹"$1 is about to be used, and what it had inside has already moved"
+"podría seguir viva cuando $1 ya no exista"⟹"it could still be alive when $1 no longer exists"
+"la closure podría vivir más que esta función, y lo que tiene prestado, $1, es de la función"⟹"the closure could outlive this function, and what it has borrowed, $1, belongs to the function"
+"nadie ha definido este nombre"⟹"nobody has defined this name"
+# los valores
+return v.de.replace(/^la /, "");⟹return v.de.replace(/^the /, "");
+return "recibo";⟹return "receipt";
+", sin empezar" : v.estado === "hecho" ? ", terminada" : v.linea ? ", por la línea "⟹", not started" : v.estado === "hecho" ? ", finished" : v.linea ? ", at line "
+: "iterador";⟹: "iterator";
+Falta la traza: ejecuta herramientas/trazar.py sobre este programa.⟹The trace is missing: run herramientas/trazar.py on this program.
+Cargando el visualizador…⟹Loading the viewer…
+No se ha podido cargar el visualizador (⟹The viewer couldn't be loaded (
+const lista = xs => xs.length <= 1 ? xs.join("") : xs.slice(0, -1).join(", ") + (/^(<[^>]*>)*h?i/i.test(xs[xs.length - 1]) ? " e " : " y ") + xs[xs.length - 1];⟹const lista = xs => xs.length <= 1 ? xs.join("") : xs.slice(0, -1).join(", ") + " and " + xs[xs.length - 1];
+"al principio" : f.estado === "hecho" ? "terminada" : f.estado === "roto" ? "rota" : f.linea ? "línea " + f.linea : "a medias"⟹"at the beginning" : f.estado === "hecho" ? "finished" : f.estado === "roto" ? "broken" : f.linea ? "line " + f.linea : "halfway"
+"bloque " + (n + 1)) + (p ?⟹"block " + (n + 1)) + (p ?
+"cogido" + (v.cerrojo > 1 ? " (hay cola)" : "") : "libre"⟹"taken" + (v.cerrojo > 1 ? " (there's a queue)" : "") : "free"
+"en obras" : v.prestado ? v.prestado + (v.prestado === 1 ? " visita" : " visitas") : "libre"⟹"building work" : v.prestado ? v.prestado + (v.prestado === 1 ? " visitor" : " visitors") : "free"
+n >= 0 ? "bloque " + (n + 1) : nombre⟹n >= 0 ? "block " + (n + 1) : nombre
+mira(v, "el canal")⟹mira(v, "the channel")
+→ texto del programa (solo lectura)</span>⟹→ text from the program (read-only)</span>
+(d.libre ? " (liberado)" : "")⟹(d.libre ? " (freed)" : "")
+", desde el byte "⟹", from byte "
+", desde el elemento "⟹", from item "
+(v.presta ? "préstamo, " : "") + (v.de === v.a ? "línea " + v.de : "líneas " + v.de + " a " + v.a)⟹(v.presta ? "borrow, " : "") + (v.de === v.a ? "line " + v.de : "lines " + v.de + " to " + v.a)
+</i>fuera de plazo</span>⟹</i>past its deadline</span>
+# el terminal
+"Clippy" : "rustc y el programa"⟹"Clippy" : "rustc and the program"
+(Miri no ha visto nada raro)⟹(Miri has seen nothing strange)
+(Miri no deja seguir al programa)⟹(Miri won\'t let the program go on)
+(no se ha creado el programa)⟹(the program has not been created)
+</span>./programa\n⟹</span>./program\n
+"(el programa se para: "⟹"(the program stops: "
+"(el programa termina con el código "⟹"(the program ends with code "
+# la memoria
+fila("receta", esc(d.funcion)) + fila("marcapáginas"⟹fila("recipe", esc(d.funcion)) + fila("bookmark"
+<span class="nota">en marcha</span>⟹<span class="nota">running</span>
+fila("espera a"⟹fila("waits for"
+return fila("dato", conFlechas(d, paso)⟹return fila("data", conFlechas(d, paso)
+d.campos.length === 1 ? "dato" : "dato " + (i + 1)⟹d.campos.length === 1 ? "data" : "data " + (i + 1)
+(d.clase === "enum" ? fila("etiqueta"⟹(d.clase === "enum" ? fila("label"
+fila("puntero", flecha(v, paso) || "todavía a nada"⟹fila("pointer", flecha(v, paso) || "to nothing yet"
+fila("longitud"⟹fila("length"
+fila("capacidad"⟹fila("capacity"
+'<div class="tc-elems">' + fila("dato"⟹'<div class="tc-elems">' + fila("data"
+fila("cucharón"⟹fila("ladle"
+fila("conserje"⟹fila("doorkeeper"
+fila("métodos", '<span class="ptr">→ los de '⟹fila("methods", '<span class="ptr">→ those of '
+fila("puntero", v.casillas ? flecha(v, paso) : "todavía a nada"⟹fila("pointer", v.casillas ? flecha(v, paso) : "to nothing yet"
+fila("parejas"⟹fila("pairs"
+fila("puntero", flecha(v, paso).replace(⟹fila("pointer", flecha(v, paso).replace(
+v.etiqueta ? fila("etiqueta"⟹v.etiqueta ? fila("label"
+: fila("etiqueta", esc(v.variante), '<span class="off">metida entre los datos</span>')⟹: fila("label", esc(v.variante), '<span class="off">tucked in among the data</span>')
+v.campos.length === 1 ? "dato" : "dato " + (j + 1)⟹v.campos.length === 1 ? "data" : "data " + (j + 1)
+"prestado, para cambiarlo" : "prestado") + "</span>" : '<span class="nota">suyo</span>'⟹"borrowed, to change it" : "borrowed") + "</span>" : '<span class="nota">its own</span>'
+(a.dentro ? "guardada en " : "movida a ") + a.variable : a.monton ? "guardada en el montón" : a.bucle ? "movida al for" : a.closure ? "se la lleva la closure" : construye(a) ? "guardada en " + a.funcion : a.funcion ? "movida a " + a.funcion + "()" : a.devuelve ? "devuelta" : "movida"⟹(a.dentro ? "stored in " : "moved to ") + a.variable : a.monton ? "stored on the heap" : a.bucle ? "moved to the for" : a.closure ? "taken by the closure" : construye(a) ? "stored in " + a.funcion : a.funcion ? "moved to " + a.funcion + "()" : a.devuelve ? "returned" : "moved"
+"esperando en la línea " : "línea "⟹"waiting at line " : "line "
+<span class="tc-vacio">sin variables</span>⟹<span class="tc-vacio">no variables</span>
+→ la función '⟹→ the function '
+"quedan " + esc(v.quedan.map(texto).join(", ")) : "no queda nada"⟹"left: " + esc(v.quedan.map(texto).join(", ")) : "nothing left"
+v.tapada ? "tapada" : v.capturada ? (multi ? (deOtro(v, paso) ? "prestada" : "se la ha llevado") : "capturada") : /^MutexGuard</.test(v.tipo) ? "el cucharón" :⟹v.tapada ? "hidden" : v.capturada ? (multi ? (deOtro(v, paso) ? "borrowed" : "taken along") : "captured") : /^MutexGuard</.test(v.tipo) ? "the ladle" :
+? "guardada en el bloque " + (enMonton(v, paso) + 1) : /^RefMut</.test(v.tipo) ? "obra" : /^Ref</.test(v.tipo) ? "visita" : v.clase === "closure" && !v.campos.length ? "no lleva nada" : /^\*(mut|const) /.test(v.tipo) ? "solo una dirección" : /^&mut /.test(v.tipo) ? "prestado, para cambiarlo"⟹? "stored in block " + (enMonton(v, paso) + 1) : /^RefMut</.test(v.tipo) ? "builder" : /^Ref</.test(v.tipo) ? "visitor" : v.clase === "closure" && !v.campos.length ? "carries nothing" : /^\*(mut|const) /.test(v.tipo) ? "just an address" : /^&mut /.test(v.tipo) ? "borrowed, to change it"
+destino(v.ptr, paso)) ? "prestado" : "";⟹destino(v.ptr, paso)) ? "borrowed" : "";
+<span>sus bytes siguen ahí, pero el compilador ya no deja usarlos</span>⟹<span>its bytes are still there, but the compiler no longer lets you use them</span>
+<p class="tc-sec">Pila</p>⟹<p class="tc-sec">Stack</p>
+<p class="tc-sec">Hilos: cada uno, con su pila</p>⟹<p class="tc-sec">Threads: each one, with its stack</p>
+"><div class="tc-hilo-cab"><span>Hilo '⟹"><div class="tc-hilo-cab"><span>Thread '
+{ corre: "le toca", espera: "espera", nuevo: "sin empezar", listo: "puede seguir" }⟹{ corre: "its turn", espera: "waiting", nuevo: "not started", listo: "can go on" }
+<span class="tc-vacio">su pila está vacía</span>⟹<span class="tc-vacio">its stack is empty</span>
+<p class="tc-sec">Canal</p>⟹<p class="tc-sec">Channel</p>
+<b><span>la ventanilla</span><span>' + (c.elementos.length || "nada") + " esperando</span></b>⟹<b><span>the hatch</span><span>' + (c.elementos.length || "nothing") + " waiting</span></b>
+<i class="tc-vacio">vacía</i>⟹<i class="tc-vacio">empty</i>
+<p class="tc-sec">Montón</p>⟹<p class="tc-sec">Heap</p>
+<span>bloque '⟹<span>block '
+" · liberado"⟹" · freed"
+" · dueño: " : " · dueños: "⟹" · owner: " : " · owners: "
+fila("contador"⟹fila("counter"
+<span class="tc-vacio">sitio libre para ' + (b.tam / b.elementos[0].tam - b.len) + " más</span>"⟹<span class="tc-vacio">room for ' + (b.tam / b.elementos[0].tam - b.len) + " more</span>"
+fila("casilla " + i, esc(texto(p.clave))⟹fila("slot " + i, esc(texto(p.clave))
+fila("casilla " + i, '<span class="tc-vacio">vacía</span>')⟹fila("slot " + i, '<span class="tc-vacio">empty</span>')
+paso.hilos.length + 1 + " hilos"⟹paso.hilos.length + 1 + " threads"
+" marco" : " marcos"⟹" frame" : " frames"
+" en el montón" : "")⟹" on the heap" : "")
+# por dónde va el programa
+va = "la línea " + hasta;⟹va = "line " + hasta;
+"es la primera vez que se le pregunta, y empieza por el principio" : "el marcapáginas la lleva derecha a "⟹"it's the first time it's asked, and it starts at the beginning" : "the bookmark takes it straight to "
+"lo que esperaba ya está, y puede seguir"⟹"what it was waiting for is ready, and it can go on"
+return "la condición " + cod(m[1]) + (sigue ? " se cumple, y entra en su bloque" : " no se cumple: la flecha salta a " + va)⟹return "the condition " + cod(m[1]) + (sigue ? " is met, and it goes into its block" : " isn't met: the arrow jumps to " + va)
+" encaja con " + cod(m[2]) + ", y entra en su bloque" : " no encaja con " + cod(m[2]) + (m[1] === "if" ? ": la flecha salta a " + va : ": el bucle termina")⟹" fits " + cod(m[2]) + ", and it goes into its block" : " doesn't fit " + cod(m[2]) + (m[1] === "if" ? ": the arrow jumps to " + va : ": the loop ends")
+return "la condición " + cod(m[1]) + (sigue ? " se cumple: una vuelta más" : " no se cumple: el bucle termina")⟹return "the condition " + cod(m[1]) + (sigue ? " is met: one more pass" : " isn't met: the loop ends")
+"el bucle toma el siguiente valor de " + cod(m[2]) : cod(m[2]) + " ya no da más valores: el bucle termina"⟹"the loop takes the next value from " + cod(m[2]) : cod(m[2]) + " has no more values to give: the loop ends"
+" da otra vuelta"⟹" goes around again"
+"el " + cod("?") + " encuentra un " + cod(opcion ? "None" : "Err") + ", y " + cod(nombre) + " termina aquí mismo: lo devuelve tal cual"⟹"the " + cod("?") + " finds " + (opcion ? "a " : "an ") + cod(opcion ? "None" : "Err") + ", and " + cod(nombre) + " ends right here: it returns it just as it is"
+"el " + cod("?") + " encuentra un " + cod(opcion ? "Some" : "Ok") + " y saca lo que lleva dentro"⟹"the " + cod("?") + " finds " + (opcion ? "a " : "an ") + cod(opcion ? "Some" : "Ok") + " and takes out what's inside"
+" sale del bucle"⟹" leaves the loop"
+" se salta el resto de la vuelta"⟹" skips the rest of the pass"
+"el caso " + cod(m[1]) + " no encaja: se prueba el de " + va⟹"the case " + cod(m[1]) + " doesn't fit: the one on " + va + " is tried"
+" mira " + cod(m[1]) + " y elige el caso de " + va⟹" looks at " + cod(m[1]) + " and chooses the case on " + va
+n < 0 ? "bloque" : "bloque " + (n + 1)⟹n < 0 ? "block" : "block " + (n + 1)
+# qué es cada cosa
+"una closure (una función sin nombre), que lleva dentro "⟹"a closure (a function without a name), which carries inside it "
+"un préstamo de " + cod((destino(c.ptr, paso) || {}).nombre || c.nombre) + (/^&mut /.test(c.tipo) ? ", para cambiarlo" : "")⟹"a borrow of " + cod((destino(c.ptr, paso) || {}).nombre || c.nombre) + (/^&mut /.test(c.tipo) ? ", to change it" : "")
+"una closure (una función sin nombre), que no lleva nada dentro"⟹"a closure (a function without a name), which carries nothing inside it"
+"un iterador en el que " + (v.quedan.length === 1 ? "queda " + cod(texto(v.quedan[0])) : v.quedan.length ? "quedan " + lista(v.quedan.map(x => cod(texto(x)))) : "no queda nada") : "un iterador"⟹"an iterator with " + (v.quedan.length ? lista(v.quedan.map(x => cod(texto(x)))) : "nothing") + " left" : "an iterator"
+"el sitio donde está la función "⟹"the place where the function is, "
+". En la pila ocupa " + v.tam + " bytes; lo que guarda está en el " + cod(bloqueDe(v.ptr, paso)) + " del montón, y " + cod(v.nombre) + " es su dueña"⟹". On the stack it takes up " + v.tam + " bytes; what it stores is in " + cod(bloqueDe(v.ptr, paso)) + " on the heap, and " + cod(v.nombre) + " is its owner"
+"Está en el " + cod(bloqueDe(v.ptr, paso)) + " del montón, y " + cod(v.nombre) + " es su única dueña" : cod(v.nombre) + " es otra dueña del " + cod(bloqueDe(v.ptr, paso)) + ": ya son " + v.fuertes⟹"It's in " + cod(bloqueDe(v.ptr, paso)) + " on the heap, and " + cod(v.nombre) + " is its only owner" : cod(v.nombre) + " is another owner of " + cod(bloqueDe(v.ptr, paso)) + ": now there are " + v.fuertes
+"el recibo del hilo nuevo"⟹"the receipt for the new thread"
+"el " + v.extremo + " del canal" + (v.extremo === "emisor" ? ", por donde se mete" : ", por donde se saca")⟹"the channel's " + v.extremo + (v.extremo === "sender" ? ", where things go in" : ", where things come out")
+" y un cucharón, que de momento está libre"⟹" and a ladle, which is free for now"
+"el cucharón. Mientras exista, nadie más puede tocar " + cod((destino(v.ptr, paso) || {}).nombre || "el dato")⟹"the ladle. As long as it exists, nobody else can touch " + cod((destino(v.ptr, paso) || {}).nombre || "the data")
+" y un conserje, que de momento no tiene a nadie apuntado"⟹" and a doorkeeper, who has nobody written down for now"
+"una obra en " : "una visita a ") + (d ? cod(d.nombre) : "lo prestado") + ", apuntada por el conserje"⟹"a builder working on " : "a visitor to ") + (d ? cod(d.nombre) : "what was borrowed") + ", written down by the doorkeeper"
+return "un préstamo" + (d ? " de " + cod(d.nombre) : "") + " con 16 bytes: dónde está el dato y dónde están los métodos de " + cod(v.de)⟹return "a borrow" + (d ? " of " + cod(d.nombre) : "") + " that takes up 16 bytes: where the data is and where the methods of " + cod(v.de) + " are"
+". En la pila ocupa " + v.tam + " bytes; sus parejas están en el " + cod(bloqueDe(v.ptr, paso)) + " del montón" : ". Todavía está vacío: no ha pedido sitio en el montón"⟹". On the stack it takes up " + v.tam + " bytes; its pairs are in " + cod(bloqueDe(v.ptr, paso)) + " on the heap" : ". It's still empty: it hasn't asked for any room on the heap"
+", guardado en el " + cod(bloqueDe(v.ptr, paso)) + " del montón; " + cod(v.nombre) + " es su dueña"⟹", stored in " + cod(bloqueDe(v.ptr, paso)) + " on the heap; " + cod(v.nombre) + " is its owner"
+"una dirección apuntada en un papel" + (d ? ": la " + (/^bloque/.test(d.nombre) ? "del " : "de ") + cod(d.nombre) + (d.libre ? ", que ya se ha liberado" : "") : "")⟹"an address jotted down on a slip of paper" + (d ? ": that of " + cod(d.nombre) + (d.libre ? ", which has already been freed" : "") : "")
+return "un préstamo" + (d ? (/^bloque/.test(d.nombre) ? " del " : " de ") + cod(d.nombre) : "") + (/^&mut /.test(v.tipo) ? ", para cambiarlo" : ", para mirarlo")⟹return "a borrow" + (d ? " of " + cod(d.nombre) : "") + (/^&mut /.test(v.tipo) ? ", to change it" : ", to look at it")
+u = v.texto !== undefined ? " byte" : " elemento"; return "un préstamo de " + v.len + u + (v.len === 1 ? "" : "s") + " " + (d ? (d.monton ? "del " + cod(d.nombre) + " del montón" : "de " + cod(d.nombre)) : "del texto del propio programa")⟹u = v.texto !== undefined ? " byte" : " item"; return "a borrow of " + v.len + u + (v.len === 1 ? "" : "s") + " " + (d ? (d.monton ? "of " + cod(d.nombre) + " on the heap" : "of " + cod(d.nombre)) : "of the program's own text")
+": su byte es " : ": sus " + v.tam + " bytes son "⟹": its byte is " : ": its " + v.tam + " bytes are "
+". En la pila ocupa " + v.tam + " bytes, los de todos sus campos"⟹". On the stack it takes up " + v.tam + " bytes, those of all its fields"
+". En la pila ocupa " + v.tam + " bytes, sea la opción que sea"⟹". On the stack it takes up " + v.tam + " bytes, whichever option it is"
+"; lo que lleva dentro está en el " + cod(bloqueDe(d.ptr, paso)) + " del montón"⟹"; what it carries inside is in " + cod(bloqueDe(d.ptr, paso)) + " on the heap"
+# los errores, Clippy y Miri
+"El programa compila y se ejecuta. Pero Clippy lo ha leído y ha dejado " + (lapiz.length === 1 ? "<b>una nota</b>" : "<b>" + lapiz.length + " notas</b>") + " al margen. Avanza para " + (lapiz.length === 1 ? "leerla." : "leerlas.")⟹"The program compiles and runs. But Clippy has read it and has left " + (lapiz.length === 1 ? "<b>a note</b>" : "<b>" + lapiz.length + " notes</b>") + " in the margin. Move forward to read " + (lapiz.length === 1 ? "it." : "them.")
+return "Línea " + m.linea + (lapiz.length > 1 ? ", nota " + (m.n + 1) + " de " + lapiz.length : "") + ": " + (T.dice || "Clippy dice")⟹return "Line " + m.linea + (lapiz.length > 1 ? ", note " + (m.n + 1) + " of " + lapiz.length : "") + ": " + (T.dice || "Clippy says")
+"El compilador ha leído el programa entero y no lo acepta: "⟹"The compiler has read the whole program and doesn't accept it: "
+(errores.length === 1 ? "hay un error" : "hay " + errores.length + " errores")⟹(errores.length === 1 ? "there is one error" : "there are " + errores.length + " errors")
+? ", el " + cod(errores[0].codigo) : "") + ". No hay programa que ejecutar. Avanza para ver cómo lo razona."⟹? ", " + cod(errores[0].codigo) : "") + ". There is no program to run. Move forward to see its reasoning."
+(T.dice || "el compilador dice") + " " + cod(m.etiqueta) : "aquí está el error: "⟹(T.dice || "the compiler says") + " " + cod(m.etiqueta) : "here is the error: "
+", o sea: "⟹", that is: "
+t + " Este es el error." : t + " Este es el error: "⟹t + " This is the error." : t + " This is the error: "
+"Y ahora lo ejecuta <b>Miri</b>, vigilando cada acceso a la memoria. Llega hasta el final, y no ha visto nada raro."⟹"And now <b>Miri</b> runs it, watching every access to memory. It gets to the end, and it has seen nothing strange."
+"Ha compilado, y ha terminado sin una queja. Pero ahora lo ejecuta <b>Miri</b>, que vigila cada acceso a la memoria, y se para en seco: " + cod("Undefined Behavior") + ", comportamiento indefinido" + (es ? ". O sea: " + conCodigo(es) : "") + ". Avanza para ver cómo lo razona."⟹"It compiled, and it ended without a complaint. But now <b>Miri</b> runs it, watching every access to memory, and it stops dead: " + cod("Undefined Behavior") + (es ? ". That is: " + conCodigo(es) : "") + ". Move forward to see its reasoning."
+": Miri dice "⟹": Miri says "
+"Línea "⟹"Line "
+# el final
+"El programa entra en <b>pánico</b> en la línea " + F.panico + ": no puede seguir. Escribe el motivo en la terminal, libera lo que tenía y termina con el código "⟹"The program <b>panics</b> at line " + F.panico + ": it can't go on. It prints the reason on the terminal, frees what it had and ends with code "
+"El programa se para: el sistema le manda la señal "⟹"The program stops: the system sends it the signal "
+"La línea " + F.linea + " termina el programa en el acto, con el código de salida "⟹"Line " + F.linea + " ends the program on the spot, with exit code "
+"main ha terminado: su marco desaparece de la pila" + (conVariables ? ", y con él todas sus variables" : "")⟹"main has ended: its frame disappears from the stack" + (conVariables ? ", and with it all its variables" : "")
+". Rust libera " + (libera === 1 ? "el bloque del montón que tenía dueña" : "los " + libera + " bloques del montón que tenían dueña") + ", sin que nadie se lo pida"⟹". Rust frees " + (libera === 1 ? "the block on the heap that had an owner" : "the " + libera + " blocks on the heap that had an owner") + ", without anyone asking it to"
+". En el montón " + (perdidos === 1 ? "se queda un bloque" : "se quedan " + perdidos + " bloques") + " <b>sin liberar</b>"⟹". " + (perdidos === 1 ? "One block is left" : perdidos + " blocks are left") + " on the heap <b>without being freed</b>"
+". El programa acaba con el código de salida "⟹". The program ends with exit code "
+"El programa empieza por " + cod("main") + ". Su <b>marco</b> ya está en la pila, todavía sin variables."⟹"The program starts with " + cod("main") + ". Its <b>frame</b> is already on the stack, still without variables."
+# los hilos
+"Nace el <b>hilo " + nace[0] + "</b>: tiene su propia pila, y todavía no ha empezado."⟹"<b>Thread " + nace[0] + "</b> is born: it has its own stack, and it hasn't started yet."
+"El <b>hilo " + vu.hilo + "</b> termina" + (vu.valor && vu.valor.clase !== "otro" ? ", y deja " + cod(texto(vu.valor)) + " para quien tenga su recibo" : "") + ". Su pila desaparece."⟹"<b>Thread " + vu.hilo + "</b> ends" + (vu.valor && vu.valor.clase !== "otro" ? ", and leaves " + cod(texto(vu.valor)) + " for whoever has its receipt" : "") + ". Its stack disappears."
+"La closure termina: su marco desaparece de la pila."⟹"The closure ends: its frame disappears from the stack."
+"El hilo " + x.hilo + " se queda <b>esperando</b> en la línea " + x.pila[0].linea + (/\.join\(\)/.test(t) ? ", hasta que el otro termine" : /\.lock\(\)/.test(t) ? ": el cucharón lo tiene otro" : /recv\(\)|^for .* in &?rx\b/.test(t) ? ": por el canal no ha llegado nada" : /^\}\);?$|scope\(/.test(t) ? ", hasta que terminen los demás" : "") + "."⟹"Thread " + x.hilo + " is left <b>waiting</b> at line " + x.pila[0].linea + (/\.join\(\)/.test(t) ? ", until the other one ends" : /\.lock\(\)/.test(t) ? ": someone else has the ladle" : /recv\(\)|^for .* in &?rx\b/.test(t) ? ": nothing has come through the channel" : /^\}\);?$|scope\(/.test(t) ? ", until the others end" : "") + "."
+"Empieza el <b>hilo " + p.hilo + "</b>, por la línea " + p.linea + "."⟹"<b>Thread " + p.hilo + "</b> starts, at line " + p.linea + "."
+(suyas.every(v => deOtro(v, p)) ? (suyas.length === 1 ? " se la han prestado." : " se las han prestado.") : (suyas.length === 1 ? " se la ha llevado: ahora es suya." : " se las ha llevado: ahora son suyas."))⟹(suyas.every(v => deOtro(v, p)) ? (suyas.length === 1 ? " has been lent to it." : " have been lent to it.") : (suyas.length === 1 ? " came along with it: now it's its own." : " came along with it: now they're its own."))
+"En la terminal sale "⟹"On the terminal you see "
+"Sigue" : "Cambio de turno: le toca") + (y.estado !== "espera" && !(x && x.estado === "espera") && x ? " al" : " el") + " <b>hilo " + p.hilo + "</b>."⟹"Next up is" : "Change of turn: now it goes to") + " <b>thread " + p.hilo + "</b>."
+# async
+" no puede seguir: deja el marcapáginas en la línea " + vu.pausa + ", suelta el turno y contesta " + cod("Pending") + ". Su marco desaparece de la pila" + (guarda.length ? ", pero " + lista(guarda) + (guarda.length === 1 ? " se queda guardada" : " se quedan guardadas") + " en el montón" : "") + "."⟹" can't go on: it leaves the bookmark at line " + vu.pausa + ", gives up its turn and answers " + cod("Pending") + ". Its frame disappears from the stack" + (guarda.length ? ", but " + lista(guarda) + (guarda.length === 1 ? " stays stored" : " stay stored") + " on the heap" : "") + "."
+"Y " + cod(m.funcion) + ", que la estaba esperando, tampoco puede seguir: deja el suyo en la línea " + m.linea + ", y su marco se va también."⟹"And " + cod(m.funcion) + ", which was waiting for it, can't go on either: it leaves its own at line " + m.linea + ", and its frame goes away too."
+(vu.funcion.startsWith("closure de ") ? "La closure" : cod(vu.funcion)) + " termina" + (vu.valor && vu.valor.clase !== "otro" ? " y devuelve " + (vu.valor.clase === "closure" ? "una closure" : cod(texto(vu.valor))) : "") + ": su marco desaparece de la pila."⟹(vu.funcion.startsWith("closure in ") ? "The closure" : cod(vu.funcion)) + " ends" + (vu.valor && vu.valor.clase !== "otro" ? " and returns " + (vu.valor.clase === "closure" ? "a closure" : cod(texto(vu.valor))) : "") + ": its frame disappears from the stack."
+const closureDe = m => m.funcion.startsWith("closure de ");⟹const closureDe = m => m.funcion.startsWith("closure in ");
+(crudo ? (/^bloque /.test(nombre) ? "la dirección del " : "la dirección de ") : /^&mut /⟹(crudo ? "the address of " : /^&mut /
+"Se le pregunta a " + cod(m.funcion) : closureDe(m) ? "Se llama a la closure de la línea " + m.linea : "Se llama a " + cod(m.funcion)) + (args.length ? " con " + lista(args) : "") + (abajo ? ": encima del marco de " + (closureDe(abajo) ? "la closure" : cod(abajo.funcion)) + " aparece el suyo." : ".")⟹cod(m.funcion) + " is asked" : closureDe(m) ? "The closure on line " + m.linea + " is called" : cod(m.funcion) + " is called") + (args.length ? " with " + lista(args) : "") + (abajo ? ": its frame appears on top of " + (closureDe(abajo) ? "the closure's." : "the one for " + cod(abajo.funcion) + ".") : ".")
+# lo que cambia
+hechos.push("recupera " + cod(⟹hechos.push("it gets back " + cod(
+(tapa ? "aparece otra variable llamada " : "aparece ") + cod(v.nombre)⟹(tapa ? "another variable appears, called " : "a variable appears, ") + cod(v.nombre)
+? ", " : ", de tipo " + cod(v.tipo) + ", con ")⟹? ", " : ", of type " + cod(v.tipo) + ", with ")
+"" : "el valor ") + dice(v, p) + (tapa ? ". La de antes sigue en su sitio, pero queda <b>tapada</b>" : "")⟹"" : "the value ") + dice(v, p) + (tapa ? ". The earlier one is still in its place, but it's now <b>hidden</b>" : "")
+" recibe otro valor, " + dice(v, p) + ". Ya se puede usar otra vez"⟹" gets another value, " + dice(v, p) + ". It can be used again"
+"el contador del " + cod(bloqueDe(v.ptr, p)) + " pasa a "⟹"the counter of " + cod(bloqueDe(v.ptr, p)) + " becomes "
+"el cucharón del " + cod(bloqueDe(v.ptr, p)) + (v.dentro.cerrojo > 1 ? ": hay quien lo espera" : v.dentro.cerrojo ? " ya lo tiene alguien" : " queda libre")⟹"the ladle of " + cod(bloqueDe(v.ptr, p)) + (v.dentro.cerrojo > 1 ? ": someone is waiting for it" : v.dentro.cerrojo ? " now belongs to someone" : " is free again")
+"lo que hay en el " + cod(bloqueDe(v.ptr, p)) + " pasa a valer "⟹"what's in " + cod(bloqueDe(v.ptr, p)) + " becomes "
+"el cucharón de " + cod(v.nombre) + (v.cerrojo > 1 ? ": hay quien lo espera" : v.cerrojo ? " ya lo tiene alguien" : " queda libre")⟹"the ladle of " + cod(v.nombre) + (v.cerrojo > 1 ? ": someone is waiting for it" : v.cerrojo ? " now belongs to someone" : " is free again")
+"el conserje de " + cod(v.nombre) + " apunta: "⟹"the doorkeeper of " + cod(v.nombre) + " writes down: "
+hechos.push("de " + cod(v.nombre) + (van === 1 ? " sale " : " salen ") + lista(w.quedan.slice(0, van).map(x => cod(texto(x)))))⟹hechos.push(lista(w.quedan.slice(0, van).map(x => cod(texto(x)))) + (van === 1 ? " comes out of " : " come out of ") + cod(v.nombre))
+(van.length === 1 ? " desaparece" : " desaparecen") + ": aquí se cierran las { } en las que " + (van.length === 1 ? "vivía" : "vivían")⟹(van.length === 1 ? " disappears" : " disappear") + ": the { } where " + (van.length === 1 ? "it lived" : "they lived") + " close here"
+? ". Vuelve a verse la que estaba tapada" : ""⟹? ". The one that was hidden can be seen again" : ""
+" se entrega a " + cod("drop") + ", que la hace desaparecer. Desde aquí, el compilador no deja usar "⟹" is handed over to " + cod("drop") + ", which makes it disappear. From here on, the compiler won't let you use "
+"la closure se lleva " + cod(v.nombre) + ", y desde aquí el compilador no deja usarla"⟹"the closure takes " + cod(v.nombre) + " with it, and from here on the compiler won't let you use it"
+" se <b>mueve</b> al montón. Desde aquí, el compilador no deja usar "⟹" <b>moves</b> to the heap. From here on, the compiler won't let you use "
+" se mueve: se va con el resultado de la función"⟹" moves: it goes away with the function's result"
+"el " + cod("for") + " se queda con " + cod(v.nombre) + ", y va entregando lo que tiene dentro. Desde aquí, el compilador no deja usar "⟹"the " + cod("for") + " keeps " + cod(v.nombre) + ", and hands out what it has inside, one by one. From here on, the compiler won't let you use "
+" se <b>mueve</b> dentro de " + cod(v.movida.variable) + ", que pasa a ser su dueña. Desde aquí, el compilador no deja usar "⟹" <b>moves</b> into " + cod(v.movida.variable) + ", which becomes its owner. From here on, the compiler won't let you use "
+" se <b>mueve</b>: ahora está dentro de " + cod(v.movida.funcion + "(…)") + ". Desde aquí, el compilador no deja usar "⟹" <b>moves</b>: now it's inside " + cod(v.movida.funcion + "(…)") + ". From here on, the compiler won't let you use "
+" se entrega a " + cod(v.movida.funcion) + ", que pasa a ser su dueña. Desde aquí, el compilador no deja usar "⟹" is handed over to " + cod(v.movida.funcion) + ", which becomes its owner. From here on, the compiler won't let you use "
+(v.de ? "lo que " + cod(v.de) + " lleva dentro se <b>mueve</b>" : cod(v.nombre) + " se <b>mueve</b>") + (v.movida.variable ? " a " + cod(v.movida.variable) : "") + ". Se " + (v.tam === 1 ? "copia su byte" : "copian sus " + v.tam + " bytes") + (["String", "Vec"].some(x => (v.tipo || "").startsWith(x)) ? "; en el montón no se toca nada, pero la dueña " : ", y la dueña ") + (v.movida.variable ? "es ahora " + cod(v.movida.variable) : "cambia") + ". Desde aquí, el compilador no deja usar "⟹(v.de ? "what " + cod(v.de) + " carries inside <b>moves</b>" : cod(v.nombre) + " <b>moves</b>") + (v.movida.variable ? " to " + cod(v.movida.variable) : "") + ". " + (v.tam === 1 ? "Its byte is copied" : "Its " + v.tam + " bytes are copied") + (["String", "Vec"].some(x => (v.tipo || "").startsWith(x)) ? "; nothing is touched on the heap, but the owner " : ", and the owner ") + (v.movida.variable ? "is now " + cod(v.movida.variable) : "changes") + ". From here on, the compiler won't let you use "
+"lo que hay en el " + cod(bloqueDe(b.dir, p)) + " pasa a valer "⟹"what's in " + cod(bloqueDe(b.dir, p)) + " becomes "
+" no tenía más sitio: se muda a otro bloque, con " + mudado.casillas + " casillas, y se <b>libera</b> el " + cod(bloqueDe(e.dir, p))⟹" had no more room: it relocates to another block, with " + mudado.casillas + " slots, and " + cod(bloqueDe(e.dir, p)) + " is <b>freed</b>"
+"se <b>libera</b> el " + cod(bloqueDe(e.dir, p)) + " del montón" + (duenos(antesDe.monton.find(b => b.dir === e.dir) || {}, antesDe).length ? ": su dueña desaparece" : "")⟹cod(bloqueDe(e.dir, p)) + " on the heap is <b>freed</b>" + (duenos(antesDe.monton.find(b => b.dir === e.dir) || {}, antesDe).length ? ": its owner disappears" : "")
+"el bloque crece hasta " + e.tam + " bytes" + (e.antes !== e.dir ? ": no cabía donde estaba, así que se copia a otro sitio y se libera el viejo" : ", sin moverse de sitio")⟹"the block grows to " + e.tam + " bytes" + (e.antes !== e.dir ? ": it didn't fit where it was, so it's copied somewhere else and the old one is freed" : ", without moving from its place")
+" pasa a valer "⟹" becomes "
+hechos.push("entra en el canal " + lista(y.slice(x.length).map(cod)))⟹hechos.push(lista(y.slice(x.length).map(cod)) + " goes into the channel")
+hechos.push("sale del canal " + lista(x.slice(0, x.length - y.length).map(cod)))⟹hechos.push(lista(x.slice(0, x.length - y.length).map(cod)) + " comes out of the channel")
+"el canal ya no lo usa nadie: se cierra del todo"⟹"nobody uses the channel anymore: it closes for good"
+"lee de la entrada lo que escribe el usuario: "⟹"it reads from the input what the user types: "
+"La línea " + quien + " escribe " + cod(p.escribe.replace(/\n/g, "↵")) + " en la terminal."⟹"Line " + quien + " prints " + cod(p.escribe.replace(/\n/g, "↵")) + " on the terminal."
+" termina " + cod(p.pila[0].funcion) + " aquí mismo" + (sale[1] ? ", y su resultado es " + cod(sale[1]) : "")⟹" ends " + cod(p.pila[0].funcion) + " right here" + (sale[1] ? ", and its result is " + cod(sale[1]) : "")
+"Se cierran las { }: " + cod(p.pila[0].funcion) + " ya tiene su resultado."⟹"The { } close: " + cod(p.pila[0].funcion) + " has its result."
+" es el resultado de "⟹" is the result of "
+": no cambia nada de lo que se ve en la memoria."⟹": nothing changes in what you can see of the memory."
+"con Clippy" : "no compila"⟹"with Clippy" : "doesn't compile"
+textContent = "con Miri"⟹textContent = "with Miri"
+"se para" : "ha terminado") : (multi ? "hilo " + paso.hilo + ": " : "va a ejecutar la ") + "línea "⟹"stops" : "has ended") : (multi ? "thread " + paso.hilo + ": " : "about to run ") + "line "
+La memoria está vacía: el programa ha terminado.⟹The memory is empty: the program has ended.
+"paso " + (k - inicio + 1) + " de "⟹"step " + (k - inicio + 1) + " of "
+=<div class="tc-el

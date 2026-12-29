@@ -1,0 +1,12 @@
+# widgets/medidas.mjs · una frase por línea: español⟹inglés
+{ minimo: "mínimo", mediana: "mediana", media: "media" }⟹{ minimo: "minimum", mediana: "median", media: "mean" }
+d.toFixed(1).replace(".", ",")⟹d.toFixed(1)
+Cargando las medidas…⟹Loading the measurements…
+"No se han podido cargar las medidas ("⟹"The measurements couldn't be loaded ("
+<span>cuánto ha tardado</span>⟹<span>how long it took</span>
+"Medido en un " + D.procesador + ", con " + D.rust.replace(/ \(.*/, "") + ", el " + D.fecha.split("-").reverse().join("·") + ". En tu ordenador saldrán otros números."⟹"Measured on this processor: " + D.procesador + ", with " + D.rust.replace(/ \(.*/, "") + ", on " + new Date(D.fecha + "T12:00:00Z").toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" }) + ". On your computer you'll get other numbers."
+aria-label="Histograma de ' + S.n + ' medidas: '⟹aria-label="Histogram of ' + S.n + ' measurements: '
+" más, fuera del dibujo →" : " más, fuera del dibujo →"⟹" more, off the chart →" : " more, off the chart →"
+", más allá)"⟹", further out)"
+S.n + " medidas"⟹S.n + " measurements"
+[["mínimo", S.minimo], ["mediana", S.mediana], ["media", S.media], ["máximo", S.maximo]]⟹[["minimum", S.minimo], ["median", S.mediana], ["mean", S.media], ["maximum", S.maximo]]

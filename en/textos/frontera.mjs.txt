@@ -1,0 +1,14 @@
+# widgets/frontera.mjs · una frase por línea: español⟹inglés
+C.pyrotulo || "con ctypes"⟹C.pyrotulo || "with ctypes"
+<b>La frontera</b>⟹<b>The border</b>
+C.rsrotulo || "la biblioteca"⟹C.rsrotulo || "the library"
+aria-label="Paso atrás">◀⟹aria-label="Previous step">◀
+class="pri paso">Paso ▶⟹class="pri paso">Step ▶
+<button class="reini">Reiniciar</button>⟹<button class="reini">Restart</button>
+<span class="fl">ida</span>⟹<span class="fl">out</span>
+<span class="fl">vuelta</span>⟹<span class="fl">back</span>
+.join("<i>y</i>")⟹.join("<i>and</i>")
+<i>no cruza nada</i>⟹<i>nothing crosses</i>
+<i>no vuelve nada</i>⟹<i>nothing comes back</i>
+"Python escribe: "⟹"Python prints: "
+"paso " + (k + 1) + " de "⟹"step " + (k + 1) + " of "

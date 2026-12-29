@@ -1,0 +1,27 @@
+# widgets/ensamblador.mjs · una frase por línea: español⟹inglés
+Lo que se repite en cada vuelta del bucle.⟹What is repeated on each pass of the loop.
+aria-label="Paso anterior">◀</button><button class="pri sig">Compilar ▶⟹aria-label="Previous step">◀</button><button class="pri sig">Compile ▶
+<button class="reinicia">Reiniciar</button>⟹<button class="reinicia">Restart</button>
+"1 instrucción" : n + " instrucciones"⟹"1 instruction" : n + " instructions"
+{ je: "son iguales", jne: "no lo son", jb: "es menor", jae: "no es menor", ja: "es mayor", jbe: "no es mayor", js: "es negativo", jns: "no es negativo", jo: "se desborda", jl: "es menor", jg: "es mayor" }⟹{ je: "they're equal", jne: "they aren't", jb: "it's smaller", jae: "it isn't smaller", ja: "it's larger", jbe: "it isn't larger", js: "it's negative", jns: "it isn't negative", jo: "it overflows", jl: "it's smaller", jg: "it's larger" }
+"salta a la " + i.a : "salta a otra función"⟹"jumps to " + i.a : "jumps to another function"
+"salta si es 0" : "salta si no es 0"⟹"jumps if it's 0" : "jumps if it isn't 0"
+"salta si " + (SI[op] || "se cumple")⟹"jumps if " + (SI[op] || "it's met")
+"pone un 0"⟹"puts a 0"
+"escribe" : /\[/.test(args[1] || "") ? "lee" : "copia"⟹"writes" : /\[/.test(args[1] || "") ? "reads" : "copies"
+"copia, si toca"⟹"copies, if need be"
+"toma nota"⟹"takes a note"
+{ add: "suma", sub: "resta", inc: "suma 1", dec: "resta 1", lea: "calcula", imul: "multiplica", mul: "multiplica", mulsd: "multiplica", addsd: "suma",⟹{ add: "adds", sub: "subtracts", inc: "adds 1", dec: "subtracts 1", lea: "calculates", imul: "multiplies", mul: "multiplies", mulsd: "multiplies", addsd: "adds",
+cmp: "compara", test: "mira cómo es", call: "llama", ret: "vuelve", shl: "multiplica", shr: "divide", push: "guarda", pop: "recupera", maxsd: "el mayor" }⟹cmp: "compares", test: "sees what it's like", call: "calls", ret: "goes back", shl: "multiplies", shr: "divides", push: "stores", pop: "gets back", maxsd: "the larger one" }
+"Falta el ensamblador: ejecuta herramientas/ensamblar.py sobre este programa."⟹"The assembly is missing: run herramientas/ensamblar.py on this program."
+Cargando el visualizador…⟹Loading the viewer…
+No se ha podido cargar el visualizador (⟹The viewer couldn't be loaded (
+<span>La hoja</span>⟹<span>The sheet</span>
+"¿cuántas?"⟹"how many?"
+" por vuelta"⟹" per pass"
+"Sin compilar todavía"⟹"Not compiled yet"
+"Antes de compilar: ¿cuál tendrá más instrucciones?"⟹"Before compiling: which one will have more instructions?"
+"Compilar ▶" : "Instrucción ▶"⟹"Compile ▶" : "Instruction ▶"
+"instrucción " + (sel[1] + 1) + " de "⟹"instruction " + (sel[1] + 1) + " of "
+"<b>Son iguales</b>" : "<b>Las compiladas con " + cod("-O") + " son iguales</b>") + ", instrucción a instrucción. "⟹"<b>They're the same</b>" : "<b>The ones compiled with " + cod("-O") + " are the same</b>") + ", instruction by instruction. "
+"una instrucción más"⟹"one more instruction"

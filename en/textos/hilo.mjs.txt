@@ -1,0 +1,6 @@
+# widgets/hilo.mjs · una frase por línea: español⟹inglés
+# La lista de libros es la de esta edición (en/datos/coleccion.json): cada libro que está en inglés lleva a /en, y los demás dicen «(in Spanish)».
+const COLECCION = "https://mirar-y-ver.antonychanes.com/coleccion.json";⟹const COLECCION = new URL("../datos/coleccion.json", import.meta.url);
+.catch(() => pinta(RESERVA));⟹.catch(() => pinta({}));
+El mismo hilo en otros libros</p>⟹The same thread in other books</p>
+<i>en preparación</i>⟹<i>in progress</i>
