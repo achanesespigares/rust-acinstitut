@@ -1,0 +1,22 @@
+$ rustc --edition 2024 program.rs
+$ ./program
+[] 0 0
+[3, 4, -1, 8] 7 7
+[-2, 5] 0 0
+[1, 2, 3] 6 6
+5050
+8 8
+(exit code 0)
+$ printf '#include <stdlib.h>\nstatic int compare(const void *a, const void *b) { return *(const int *)a - *(const int *)b; }\nvoid sort(int *v, size_t n) { qsort(v, n, sizeof(int), compare); }\nint hundred(void) { int t = 0; for (int i = 1; i <= 100; i++) t += i; return t; }\nstatic int double(int n) { return n * 2; }\nint pretty(int n) { return double(double(n)) + 1; }\n' > c.c && gcc -O2 -S -masm=intel c.c -o c.s && grep -E 'qsort|5050|call|lea|double' c.s
+c.c:5:12: error: two or more data types in declaration specifiers
+    5 | static int double(int n) { return n * 2; }
+      |            ^~~~~~
+c.c:5:19: error: expected identifier or '(' before 'int'
+    5 | static int double(int n) { return n * 2; }
+      |                   ^~~
+c.c: In function 'pretty':
+c.c:6:28: error: expected expression before 'double'
+    6 | int pretty(int n) { return double(double(n)) + 1; }
+      |                            ^~~~~~
+$ python3 -c 'import dis; exec("def double(n): return n * 2\ndef f(n): return double(double(n)) + 1"); print(sum(i.opname == "CALL" for i in dis.get_instructions(f)))'
+2

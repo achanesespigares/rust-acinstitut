@@ -1,0 +1,8 @@
+$ rustc --edition 2024 program.rs
+$ ./program
+putting the water on
+None
+adding the coffee
+None
+Some(1)
+(exit code 0)

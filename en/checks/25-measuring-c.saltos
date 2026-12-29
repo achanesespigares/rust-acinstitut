@@ -1,0 +1,22 @@
+use std::hint::black_box;
+use std::time::Instant;
+
+fn main() {
+    let n = 1_000_000;
+    let list: Vec<u64> = (0..n as u64).collect();
+    let in_order: Vec<usize> = (0..n).collect();
+    let mut shuffled = in_order.clone();
+    let mut x = 12345u64;
+    for i in (1..shuffled.len()).rev() {
+        x = x.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
+        shuffled.swap(i, (x >> 33) as usize % (i + 1));
+    }
+    let order = if std::env::args().nth(1).as_deref() == Some("jumps") { &shuffled } else { &in_order };
+    let t = Instant::now();
+    let mut s = 0;
+    for _ in 0..10 {
+        s += order.iter().map(|&i| black_box(&list)[i]).sum::<u64>();
+    }
+    eprintln!("{:?}", t.elapsed());
+    println!("{s}");
+}

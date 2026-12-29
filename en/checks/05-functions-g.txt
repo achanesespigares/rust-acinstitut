@@ -1,0 +1,6 @@
+$ rustc --edition 2024 program.rs
+$ ./program
+55 15 331160281
+(exit code 0)
+$ rustc --edition 2024 -O program.rs && ./program
+55 15 331160281

@@ -1,0 +1,7 @@
+use pyo3::prelude::*;
+use pyo3::types::PyString;
+
+#[pyfunction]
+fn letters(py: Python<'_>, text: Bound<'_, PyString>) -> usize {
+    py.detach(|| text.len().unwrap())
+}

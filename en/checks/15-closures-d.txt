@@ -1,0 +1,23 @@
+$ rustc --edition 2024 program.rs
+error[E0373]: closure may outlive the current function, but it borrows `amount`, which is owned by the current function
+ --> program.rs:2:5
+  |
+2 |     |n| n + amount
+  |     ^^^     ------ `amount` is borrowed here
+  |     |
+  |     may outlive borrowed value `amount`
+  |
+note: closure is returned here
+ --> program.rs:2:5
+  |
+2 |     |n| n + amount
+  |     ^^^^^^^^^^^^^^
+help: to force the closure to take ownership of `amount` (and any other referenced variables), use the `move` keyword
+  |
+2 |     move |n| n + amount
+  |     ++++
+
+error: aborting due to 1 previous error
+
+For more information about this error, try `rustc --explain E0373`.
+(does not compile)

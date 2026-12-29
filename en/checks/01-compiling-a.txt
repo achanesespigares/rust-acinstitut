@@ -1,0 +1,5 @@
+$ rustc --edition 2024 program.rs
+$ ./program
+Hello, I'm
+Tony
+(exit code 0)

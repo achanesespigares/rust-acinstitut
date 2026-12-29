@@ -1,0 +1,5 @@
+$ rustc --edition 2024 program.rs
+$ ./program
+4 receipts
+5050
+(exit code 0)

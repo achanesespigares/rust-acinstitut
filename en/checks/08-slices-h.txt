@@ -1,0 +1,4 @@
+$ rustc --edition 2024 program.rs
+$ ./program
+rats eén
+(exit code 0)

@@ -1,0 +1,16 @@
+$ rustc --edition 2024 program.rs
+error[E0594]: cannot assign to `ana.grade`, as `ana` is not declared as mutable
+ --> program.rs:8:5
+  |
+8 |     ana.grade = 9.0;
+  |     ^^^^^^^^^^^^^^^ cannot assign
+  |
+help: consider changing this to be mutable
+  |
+7 |     let mut ana = Student { name: String::from("Ana"), grade: 8.5 };
+  |         +++
+
+error: aborting due to 1 previous error
+
+For more information about this error, try `rustc --explain E0594`.
+(does not compile)

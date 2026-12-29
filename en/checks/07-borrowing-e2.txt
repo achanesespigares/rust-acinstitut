@@ -1,0 +1,5 @@
+$ rustc --edition 2024 program.rs
+$ ./program
+Looking at Dr Faustus
+Giving away Dr Faustus
+(exit code 0)

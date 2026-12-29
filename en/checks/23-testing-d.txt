@@ -1,0 +1,24 @@
+$ rustc --edition 2024 program.rs
+$ ./program
+in .ordenes
+(exit code 0)
+$ printf 'fn main() {\n    let list = vec![7, 4, 9];\n    let mut total = 0;\n    for grade in &list {\n        total = total + grade;\n        if grade >= grade {\n            println!("{total}");\n        }\n    }\n    if list.len() == 0 {\n        println!("nothing");\n    }\n}\n' > q.rs; clippy-driver --edition 2024 q.rs 2>&1 | grep -E '^(warning|error): |-->'
+warning: manual implementation of an assign operation
+ --> q.rs:5:9
+error: equal expressions as operands to `>=`
+ --> q.rs:6:12
+warning: length comparison to zero
+  --> q.rs:10:8
+error: aborting due to 1 previous error; 2 warnings emitted
+$ printf 'fn count_passing(grades: &[i32]) -> usize {\n    let mut count = 0;\n    for grade in grades {\n        if *grade >= 5 {\n            count += 1;\n        }\n    }\n    count\n}\n\nfn main() {\n    let grades = vec![7, 4, 9];\n    println!("{}", count_passing(&grades));\n}\n' > r.rs; clippy-driver --edition 2024 r.rs 2>&1 | grep -E '^(warning|error): |-->'; ./r || rustc --edition 2024 r.rs && ./r
+2
+2
+$ printf 'fn main(){let x=7;if x>5{println!("yes")}else{println!("no")}}\n' > f.rs; rustfmt --edition 2024 f.rs && cat f.rs
+fn main() {
+    let x = 7;
+    if x > 5 {
+        println!("yes")
+    } else {
+        println!("no")
+    }
+}

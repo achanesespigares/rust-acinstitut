@@ -1,0 +1,37 @@
+$ rustc --edition 2024 program.rs
+$ ./program
+in .ordenes
+(exit code 0)
+$ printf 'pub fn order(loaves: i32) -> i32 {\n    loaves * price()\n}\n\nfn price() -> i32 {\n    2\n}\n' > bakery.rs; printf 'mod bakery;\n\nfn main() {\n    println!("{}", bakery::order(3));\n}\n' > main.rs; rustc --edition 2024 main.rs && ./main
+6
+$ sed "1d" main.rs > sin.rs; rustc --edition 2024 sin.rs 2>&1 | head -14
+error[E0433]: cannot find module or crate `bakery` in this scope
+ --> sin.rs:3:20
+  |
+3 |     println!("{}", bakery::order(3));
+  |                    ^^^^^^ use of unresolved module or unlinked crate `bakery`
+  |
+help: to make use of source file bakery.rs, use `mod bakery` in this file to declare the module
+  |
+2 + mod bakery;
+  |
+
+error: aborting due to 1 previous error
+
+For more information about this error, try `rustc --explain E0433`.
+$ mv bakery.rs fuera.rs; rustc --edition 2024 main.rs 2>&1 | head -2; mv fuera.rs bakery.rs
+error[E0583]: file not found for module `bakery`
+ --> main.rs:1:1
+$ printf 'mod bakery {\n    pub fn order(loaves: i32) -> i32 {\n        loaves * 2\n    }\n}\n' > bakery.rs; rustc --edition 2024 main.rs 2>&1 | head -12
+error[E0425]: cannot find function `order` in module `bakery`
+ --> main.rs:4:28
+  |
+4 |     println!("{}", bakery::order(3));
+  |                            ^^^^^ not found in `bakery`
+  |
+note: function `crate::bakery::bakery::order` exists but is inaccessible
+ --> bakery.rs:2:5
+  |
+2 |     pub fn order(loaves: i32) -> i32 {
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ not accessible
+

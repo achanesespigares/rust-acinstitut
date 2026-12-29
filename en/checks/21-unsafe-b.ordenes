@@ -1,0 +1,1 @@
+rustc --edition 2024 -O program.rs -o fast && ./fast

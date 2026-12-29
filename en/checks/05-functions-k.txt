@@ -1,0 +1,11 @@
+$ rustc --edition 2024 program.rs
+$ ./program
+(exit code 0)
+$ printf 'int twice(int n) { n * 2; }\nint main(void) { return twice(21) == 42; }\n' > a.c && cc a.c -o a && echo it compiles; cc -Wall a.c -o a 2>&1 | grep -o 'Wreturn-type' | head -1
+it compiles
+Wreturn-type
+$ printf 'int go_down(int n) { return 1 + go_down(n + 1); }\nint main(void) { return go_down(0); }\n' > c.c && cc c.c -o c && (./c; echo $?) 2>/dev/null
+139
+$ printf 'def double(n): n * 2\nprint(double(21))\ndef go_down(n): return 1 + go_down(n + 1)\ntry: go_down(0)\nexcept RecursionError: print("RecursionError")\n' | python3 -
+None
+RecursionError

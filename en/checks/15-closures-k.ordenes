@@ -1,0 +1,1 @@
+printf 'cutoff = 5\npasses = lambda n: n >= cutoff\nprint(passes(5))\ncutoff = 6\nprint(passes(5))\ngrades = [7, 2, 4]\nprint([n + 1 for n in grades if n + 1 >= 5])\nqueue = iter([1])\nnext(queue)\ntry: next(queue)\nexcept StopIteration: print("StopIteration")\n' | python3 -

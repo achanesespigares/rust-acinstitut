@@ -1,0 +1,8 @@
+$ rustc --edition 2024 program.rs
+$ ./program
+3 coming up
+6
+3
+(exit code 0)
+$ python3 -c 'C = type("C", (), {}); c = C(); c._x = 1; c._x = 2; print(c._x)'
+2

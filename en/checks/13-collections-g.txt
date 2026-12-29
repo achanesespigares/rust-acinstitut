@@ -1,0 +1,5 @@
+$ rustc --edition 2024 program.rs
+$ ./program
+Some((5, 4))
+None
+(exit code 0)

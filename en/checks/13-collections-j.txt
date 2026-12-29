@@ -1,0 +1,19 @@
+$ rustc --edition 2024 program.rs
+$ ./program
+Ana: 600
+Luis: 700
+1 pairs, room for 3
+2 pairs, room for 3
+3 pairs, room for 3
+4 pairs, room for 7
+5 pairs, room for 7
+6 pairs, room for 7
+7 pairs, room for 7
+8 pairs, room for 14
+9 pairs, room for 14
+1 of 4
+
+thread 'main' panicked at program.rs:18:21:
+index out of bounds: the len is 1 but the index is 8
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+(exit code 101)

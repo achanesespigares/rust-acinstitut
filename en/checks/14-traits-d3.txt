@@ -1,0 +1,26 @@
+$ rustc --edition 2024 program.rs
+error[E0277]: can't compare `Point` with `Point`
+  --> program.rs:15:13
+   |
+15 |     let p = larger(Point { x: 1, y: 2 }, Point { x: 3, y: 4 });
+   |             ^^^^^^ --------------------  -------------------- `Point` doesn't satisfy the trait bound
+   |             |      |
+   |             |      `Point` doesn't satisfy the trait bound
+   |             no implementation for `Point < Point` and `Point > Point`
+   |
+   = help: the trait `PartialOrd` is not implemented for `Point`
+note: required by a bound in `larger`
+  --> program.rs:1:14
+   |
+ 1 | fn larger<T: PartialOrd>(a: T, b: T) -> T {
+   |              ^^^^^^^^^^ required by this bound in `larger`
+help: consider annotating `Point` with `#[derive(PartialOrd)]`
+   |
+ 9 + #[derive(PartialOrd)]
+10 | struct Point {
+   |
+
+error: aborting due to 1 previous error
+
+For more information about this error, try `rustc --explain E0277`.
+(does not compile)

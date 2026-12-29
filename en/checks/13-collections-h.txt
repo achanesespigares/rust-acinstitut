@@ -1,0 +1,4 @@
+$ rustc --edition 2024 program.rs
+$ ./program
+Some("Luis")
+(exit code 0)

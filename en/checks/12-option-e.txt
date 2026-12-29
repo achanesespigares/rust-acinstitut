@@ -1,0 +1,5 @@
+$ rustc --edition 2024 program.rs
+$ ./program
+Ok(30) Err("nobody is that old") Err("it isn't a number")
+Err(ParseIntError { kind: PosOverflow })
+(exit code 0)

@@ -1,0 +1,7 @@
+$ rustc --edition 2024 program.rs
+$ ./program
+
+thread 'main' panicked at program.rs:3:20:
+attempt to add with overflow
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+(exit code 101)

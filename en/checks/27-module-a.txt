@@ -1,0 +1,12 @@
+$ rustc --edition 2024 program.rs
+$ ./program
+in .ordenes
+(exit code 0)
+$ cargo new -q --vcs none --lib words 2>/dev/null; cd words && cargo add -q pyo3@=0.30.1 2>/dev/null && printf '\n[lib]\ncrate-type = ["cdylib"]\n' >> Cargo.toml && cp ../27-module-a.librs src/lib.rs && cargo build -q --release 2>&1 | grep -E '^(warning|error)'; cp target/release/libpalabras.so ../words.so
+cp: cannot stat 'target/release/libpalabras.so': No such file or directory
+$ RUST_BACKTRACE=0 python3 27-module-a.py 2>&1 | grep -vE '^( +[0-9]+:|stack backtrace|note:|  +at)'
+Traceback (most recent call last):
+  File "/tmp/mirar-y-ver-rs-en/27-module-a.py", line 21, in <module>
+    d = words.count(text)
+        ^^^^^^^^^^^
+AttributeError: module 'words' has no attribute 'count'

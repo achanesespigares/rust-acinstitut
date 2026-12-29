@@ -1,0 +1,1721 @@
+[
+{
+"id": "00-como-leer-1",
+"capitulo": 0,
+"titulo": "How to read this book",
+"n": 1,
+"compila": true,
+"miri": false,
+"clippy": false
+},
+{
+"id": "00-como-leer-2",
+"capitulo": 0,
+"titulo": "How to read this book",
+"n": 2,
+"compila": false,
+"miri": false,
+"clippy": false
+},
+{
+"id": "01-compilar-1",
+"capitulo": 1,
+"titulo": "Compiling and running",
+"n": 1,
+"compila": true,
+"miri": false,
+"clippy": false
+},
+{
+"id": "01-compilar-2",
+"capitulo": 1,
+"titulo": "Compiling and running",
+"n": 2,
+"compila": true,
+"miri": false,
+"clippy": false
+},
+{
+"id": "01-compilar-3",
+"capitulo": 1,
+"titulo": "Compiling and running",
+"n": 3,
+"compila": false,
+"miri": false,
+"clippy": false
+},
+{
+"id": "01-compilar-4",
+"capitulo": 1,
+"titulo": "Compiling and running",
+"n": 4,
+"compila": false,
+"miri": false,
+"clippy": false
+},
+{
+"id": "01-compilar-5",
+"capitulo": 1,
+"titulo": "Compiling and running",
+"n": 5,
+"compila": true,
+"miri": false,
+"clippy": false
+},
+{
+"id": "02-variables-1",
+"capitulo": 2,
+"titulo": "Variables and types",
+"n": 1,
+"compila": true,
+"miri": false,
+"clippy": false
+},
+{
+"id": "02-variables-2",
+"capitulo": 2,
+"titulo": "Variables and types",
+"n": 2,
+"compila": false,
+"miri": false,
+"clippy": false
+},
+{
+"id": "02-variables-3",
+"capitulo": 2,
+"titulo": "Variables and types",
+"n": 3,
+"compila": true,
+"miri": false,
+"clippy": false
+},
+{
+"id": "02-variables-4",
+"capitulo": 2,
+"titulo": "Variables and types",
+"n": 4,
+"compila": true,
+"miri": false,
+"clippy": false
+},
+{
+"id": "02-variables-5",
+"capitulo": 2,
+"titulo": "Variables and types",
+"n": 5,
+"compila": true,
+"miri": false,
+"clippy": false
+},
+{
+"id": "02-variables-6",
+"capitulo": 2,
+"titulo": "Variables and types",
+"n": 6,
+"compila": false,
+"miri": false,
+"clippy": false
+},
+{
+"id": "02-variables-7",
+"capitulo": 2,
+"titulo": "Variables and types",
+"n": 7,
+"compila": true,
+"miri": false,
+"clippy": false
+},
+{
+"id": "02-variables-8",
+"capitulo": 2,
+"titulo": "Variables and types",
+"n": 8,
+"compila": true,
+"miri": false,
+"clippy": false
+},
+{
+"id": "03-expresiones-1",
+"capitulo": 3,
+"titulo": "Expressions, conversions and overflow",
+"n": 1,
+"compila": true,
+"miri": false,
+"clippy": false
+},
+{
+"id": "03-expresiones-2",
+"capitulo": 3,
+"titulo": "Expressions, conversions and overflow",
+"n": 2,
+"compila": false,
+"miri": false,
+"clippy": false
+},
+{
+"id": "03-expresiones-3",
+"capitulo": 3,
+"titulo": "Expressions, conversions and overflow",
+"n": 3,
+"compila": true,
+"miri": false,
+"clippy": false
+},
+{
+"id": "03-expresiones-4",
+"capitulo": 3,
+"titulo": "Expressions, conversions and overflow",
+"n": 4,
+"compila": true,
+"miri": false,
+"clippy": false
+},
+{
+"id": "03-expresiones-5",
+"capitulo": 3,
+"titulo": "Expressions, conversions and overflow",
+"n": 5,
+"compila": false,
+"miri": false,
+"clippy": false
+},
+{
+"id": "03-expresiones-6",
+"capitulo": 3,
+"titulo": "Expressions, conversions and overflow",
+"n": 6,
+"compila": true,
+"miri": false,
+"clippy": false
+},
+{
+"id": "03-expresiones-7",
+"capitulo": 3,
+"titulo": "Expressions, conversions and overflow",
+"n": 7,
+"compila": true,
+"miri": false,
+"clippy": false
+},
+{
+"id": "03-expresiones-8",
+"capitulo": 3,
+"titulo": "Expressions, conversions and overflow",
+"n": 8,
+"compila": true,
+"miri": false,
+"clippy": false
+},
+{
+"id": "04-decidir-1",
+"capitulo": 4,
+"titulo": "Deciding and repeating",
+"n": 1,
+"compila": true,
+"miri": false,
+"clippy": false
+},
+{
+"id": "04-decidir-2",
+"capitulo": 4,
+"titulo": "Deciding and repeating",
+"n": 2,
+"compila": false,
+"miri": false,
+"clippy": false
+},
+{
+"id": "04-decidir-3",
+"capitulo": 4,
+"titulo": "Deciding and repeating",
+"n": 3,
+"compila": true,
+"miri": false,
+"clippy": false
+},
+{
+"id": "04-decidir-4",
+"capitulo": 4,
+"titulo": "Deciding and repeating",
+"n": 4,
+"compila": false,
+"miri": false,
+"clippy": false
+},
+{
+"id": "04-decidir-5",
+"capitulo": 4,
+"titulo": "Deciding and repeating",
+"n": 5,
+"compila": true,
+"miri": false,
+"clippy": false
+},
+{
+"id": "04-decidir-6",
+"capitulo": 4,
+"titulo": "Deciding and repeating",
+"n": 6,
+"compila": true,
+"miri": false,
+"clippy": false
+},
+{
+"id": "04-decidir-7",
+"capitulo": 4,
+"titulo": "Deciding and repeating",
+"n": 7,
+"compila": true,
+"miri": false,
+"clippy": false
+},
+{
+"id": "04-decidir-8",
+"capitulo": 4,
+"titulo": "Deciding and repeating",
+"n": 8,
+"compila": true,
+"miri": false,
+"clippy": false
+},
+{
+"id": "05-funciones-1",
+"capitulo": 5,
+"titulo": "Functions and the stack",
+"n": 1,
+"compila": true,
+"miri": false,
+"clippy": false
+},
+{
+"id": "05-funciones-2",
+"capitulo": 5,
+"titulo": "Functions and the stack",
+"n": 2,
+"compila": false,
+"miri": false,
+"clippy": false
+},
+{
+"id": "05-funciones-3",
+"capitulo": 5,
+"titulo": "Functions and the stack",
+"n": 3,
+"compila": true,
+"miri": false,
+"clippy": false
+},
+{
+"id": "05-funciones-4",
+"capitulo": 5,
+"titulo": "Functions and the stack",
+"n": 4,
+"compila": true,
+"miri": false,
+"clippy": false
+},
+{
+"id": "05-funciones-5",
+"capitulo": 5,
+"titulo": "Functions and the stack",
+"n": 5,
+"compila": true,
+"miri": false,
+"clippy": false
+},
+{
+"id": "05-funciones-6",
+"capitulo": 5,
+"titulo": "Functions and the stack",
+"n": 6,
+"compila": true,
+"miri": false,
+"clippy": false
+},
+{
+"id": "05-funciones-7",
+"capitulo": 5,
+"titulo": "Functions and the stack",
+"n": 7,
+"compila": true,
+"miri": false,
+"clippy": false
+},
+{
+"id": "05-funciones-8",
+"capitulo": 5,
+"titulo": "Functions and the stack",
+"n": 8,
+"compila": true,
+"miri": false,
+"clippy": false
+},
+{
+"id": "06-propiedad-1",
+"capitulo": 6,
+"titulo": "Ownership: exactly one owner",
+"n": 1,
+"compila": true,
+"miri": false,
+"clippy": false
+},
+{
+"id": "06-propiedad-2",
+"capitulo": 6,
+"titulo": "Ownership: exactly one owner",
+"n": 2,
+"compila": true,
+"miri": false,
+"clippy": false
+},
+{
+"id": "06-propiedad-3",
+"capitulo": 6,
+"titulo": "Ownership: exactly one owner",
+"n": 3,
+"compila": true,
+"miri": false,
+"clippy": false
+},
+{
+"id": "06-propiedad-4",
+"capitulo": 6,
+"titulo": "Ownership: exactly one owner",
+"n": 4,
+"compila": false,
+"miri": false,
+"clippy": false
+},
+{
+"id": "06-propiedad-5",
+"capitulo": 6,
+"titulo": "Ownership: exactly one owner",
+"n": 5,
+"compila": true,
+"miri": false,
+"clippy": false
+},
+{
+"id": "06-propiedad-6",
+"capitulo": 6,
+"titulo": "Ownership: exactly one owner",
+"n": 6,
+"compila": true,
+"miri": false,
+"clippy": false
+},
+{
+"id": "06-propiedad-7",
+"capitulo": 6,
+"titulo": "Ownership: exactly one owner",
+"n": 7,
+"compila": true,
+"miri": false,
+"clippy": false
+},
+{
+"id": "06-propiedad-8",
+"capitulo": 6,
+"titulo": "Ownership: exactly one owner",
+"n": 8,
+"compila": true,
+"miri": false,
+"clippy": false
+},
+{
+"id": "06-propiedad-9",
+"capitulo": 6,
+"titulo": "Ownership: exactly one owner",
+"n": 9,
+"compila": true,
+"miri": false,
+"clippy": false
+},
+{
+"id": "06-propiedad-10",
+"capitulo": 6,
+"titulo": "Ownership: exactly one owner",
+"n": 10,
+"compila": false,
+"miri": false,
+"clippy": false
+},
+{
+"id": "07-prestar-1",
+"capitulo": 7,
+"titulo": "Borrowing: & and &mut",
+"n": 1,
+"compila": true,
+"miri": false,
+"clippy": false
+},
+{
+"id": "07-prestar-2",
+"capitulo": 7,
+"titulo": "Borrowing: & and &mut",
+"n": 2,
+"compila": true,
+"miri": false,
+"clippy": false
+},
+{
+"id": "07-prestar-3",
+"capitulo": 7,
+"titulo": "Borrowing: & and &mut",
+"n": 3,
+"compila": false,
+"miri": false,
+"clippy": false
+},
+{
+"id": "07-prestar-4",
+"capitulo": 7,
+"titulo": "Borrowing: & and &mut",
+"n": 4,
+"compila": true,
+"miri": false,
+"clippy": false
+},
+{
+"id": "07-prestar-5",
+"capitulo": 7,
+"titulo": "Borrowing: & and &mut",
+"n": 5,
+"compila": false,
+"miri": false,
+"clippy": false
+},
+{
+"id": "07-prestar-6",
+"capitulo": 7,
+"titulo": "Borrowing: & and &mut",
+"n": 6,
+"compila": true,
+"miri": false,
+"clippy": false
+},
+{
+"id": "07-prestar-7",
+"capitulo": 7,
+"titulo": "Borrowing: & and &mut",
+"n": 7,
+"compila": false,
+"miri": false,
+"clippy": false
+},
+{
+"id": "07-prestar-8",
+"capitulo": 7,
+"titulo": "Borrowing: & and &mut",
+"n": 8,
+"compila": false,
+"miri": false,
+"clippy": false
+},
+{
+"id": "07-prestar-9",
+"capitulo": 7,
+"titulo": "Borrowing: & and &mut",
+"n": 9,
+"compila": true,
+"miri": false,
+"clippy": false
+},
+{
+"id": "08-trozos-1",
+"capitulo": 8,
+"titulo": "Slices: String, &str and &[T]",
+"n": 1,
+"compila": true,
+"miri": false,
+"clippy": false
+},
+{
+"id": "08-trozos-2",
+"capitulo": 8,
+"titulo": "Slices: String, &str and &[T]",
+"n": 2,
+"compila": true,
+"miri": false,
+"clippy": false
+},
+{
+"id": "08-trozos-3",
+"capitulo": 8,
+"titulo": "Slices: String, &str and &[T]",
+"n": 3,
+"compila": true,
+"miri": false,
+"clippy": false
+},
+{
+"id": "08-trozos-4",
+"capitulo": 8,
+"titulo": "Slices: String, &str and &[T]",
+"n": 4,
+"compila": true,
+"miri": false,
+"clippy": false
+},
+{
+"id": "08-trozos-5",
+"capitulo": 8,
+"titulo": "Slices: String, &str and &[T]",
+"n": 5,
+"compila": false,
+"miri": false,
+"clippy": false
+},
+{
+"id": "08-trozos-6",
+"capitulo": 8,
+"titulo": "Slices: String, &str and &[T]",
+"n": 6,
+"compila": true,
+"miri": false,
+"clippy": false
+},
+{
+"id": "08-trozos-7",
+"capitulo": 8,
+"titulo": "Slices: String, &str and &[T]",
+"n": 7,
+"compila": true,
+"miri": false,
+"clippy": false
+},
+{
+"id": "08-trozos-8",
+"capitulo": 8,
+"titulo": "Slices: String, &str and &[T]",
+"n": 8,
+"compila": true,
+"miri": false,
+"clippy": false
+},
+{
+"id": "08-trozos-9",
+"capitulo": 8,
+"titulo": "Slices: String, &str and &[T]",
+"n": 9,
+"compila": true,
+"miri": false,
+"clippy": false
+},
+{
+"id": "09-struct-1",
+"capitulo": 9,
+"titulo": "struct and methods",
+"n": 1,
+"compila": true,
+"miri": false,
+"clippy": false
+},
+{
+"id": "09-struct-2",
+"capitulo": 9,
+"titulo": "struct and methods",
+"n": 2,
+"compila": true,
+"miri": false,
+"clippy": false
+},
+{
+"id": "09-struct-3",
+"capitulo": 9,
+"titulo": "struct and methods",
+"n": 3,
+"compila": true,
+"miri": false,
+"clippy": false
+},
+{
+"id": "09-struct-4",
+"capitulo": 9,
+"titulo": "struct and methods",
+"n": 4,
+"compila": true,
+"miri": false,
+"clippy": false
+},
+{
+"id": "09-struct-5",
+"capitulo": 9,
+"titulo": "struct and methods",
+"n": 5,
+"compila": true,
+"miri": false,
+"clippy": false
+},
+{
+"id": "09-struct-6",
+"capitulo": 9,
+"titulo": "struct and methods",
+"n": 6,
+"compila": true,
+"miri": false,
+"clippy": false
+},
+{
+"id": "09-struct-7",
+"capitulo": 9,
+"titulo": "struct and methods",
+"n": 7,
+"compila": true,
+"miri": false,
+"clippy": false
+},
+{
+"id": "09-struct-8",
+"capitulo": 9,
+"titulo": "struct and methods",
+"n": 8,
+"compila": true,
+"miri": false,
+"clippy": false
+},
+{
+"id": "09-struct-9",
+"capitulo": 9,
+"titulo": "struct and methods",
+"n": 9,
+"compila": true,
+"miri": false,
+"clippy": false
+},
+{
+"id": "09-struct-10",
+"capitulo": 9,
+"titulo": "struct and methods",
+"n": 10,
+"compila": false,
+"miri": false,
+"clippy": false
+},
+{
+"id": "10-vidas-1",
+"capitulo": 10,
+"titulo": "Lifetimes",
+"n": 1,
+"compila": true,
+"miri": false,
+"clippy": false
+},
+{
+"id": "10-vidas-2",
+"capitulo": 10,
+"titulo": "Lifetimes",
+"n": 2,
+"compila": false,
+"miri": false,
+"clippy": false
+},
+{
+"id": "10-vidas-3",
+"capitulo": 10,
+"titulo": "Lifetimes",
+"n": 3,
+"compila": false,
+"miri": false,
+"clippy": false
+},
+{
+"id": "10-vidas-4",
+"capitulo": 10,
+"titulo": "Lifetimes",
+"n": 4,
+"compila": true,
+"miri": false,
+"clippy": false
+},
+{
+"id": "10-vidas-5",
+"capitulo": 10,
+"titulo": "Lifetimes",
+"n": 5,
+"compila": false,
+"miri": false,
+"clippy": false
+},
+{
+"id": "10-vidas-6",
+"capitulo": 10,
+"titulo": "Lifetimes",
+"n": 6,
+"compila": true,
+"miri": false,
+"clippy": false
+},
+{
+"id": "10-vidas-7",
+"capitulo": 10,
+"titulo": "Lifetimes",
+"n": 7,
+"compila": true,
+"miri": false,
+"clippy": false
+},
+{
+"id": "10-vidas-8",
+"capitulo": 10,
+"titulo": "Lifetimes",
+"n": 8,
+"compila": false,
+"miri": false,
+"clippy": false
+},
+{
+"id": "10-vidas-9",
+"capitulo": 10,
+"titulo": "Lifetimes",
+"n": 9,
+"compila": false,
+"miri": false,
+"clippy": false
+},
+{
+"id": "11-enum-1",
+"capitulo": 11,
+"titulo": "enum and match",
+"n": 1,
+"compila": true,
+"miri": false,
+"clippy": false
+},
+{
+"id": "11-enum-2",
+"capitulo": 11,
+"titulo": "enum and match",
+"n": 2,
+"compila": false,
+"miri": false,
+"clippy": false
+},
+{
+"id": "11-enum-3",
+"capitulo": 11,
+"titulo": "enum and match",
+"n": 3,
+"compila": true,
+"miri": false,
+"clippy": false
+},
+{
+"id": "11-enum-4",
+"capitulo": 11,
+"titulo": "enum and match",
+"n": 4,
+"compila": false,
+"miri": false,
+"clippy": false
+},
+{
+"id": "11-enum-5",
+"capitulo": 11,
+"titulo": "enum and match",
+"n": 5,
+"compila": true,
+"miri": false,
+"clippy": false
+},
+{
+"id": "11-enum-6",
+"capitulo": 11,
+"titulo": "enum and match",
+"n": 6,
+"compila": true,
+"miri": false,
+"clippy": false
+},
+{
+"id": "11-enum-7",
+"capitulo": 11,
+"titulo": "enum and match",
+"n": 7,
+"compila": true,
+"miri": false,
+"clippy": false
+},
+{
+"id": "11-enum-8",
+"capitulo": 11,
+"titulo": "enum and match",
+"n": 8,
+"compila": false,
+"miri": false,
+"clippy": false
+},
+{
+"id": "12-option-1",
+"capitulo": 12,
+"titulo": "Option and Result",
+"n": 1,
+"compila": true,
+"miri": false,
+"clippy": false
+},
+{
+"id": "12-option-2",
+"capitulo": 12,
+"titulo": "Option and Result",
+"n": 2,
+"compila": false,
+"miri": false,
+"clippy": false
+},
+{
+"id": "12-option-3",
+"capitulo": 12,
+"titulo": "Option and Result",
+"n": 3,
+"compila": true,
+"miri": false,
+"clippy": false
+},
+{
+"id": "12-option-4",
+"capitulo": 12,
+"titulo": "Option and Result",
+"n": 4,
+"compila": true,
+"miri": false,
+"clippy": false
+},
+{
+"id": "12-option-5",
+"capitulo": 12,
+"titulo": "Option and Result",
+"n": 5,
+"compila": true,
+"miri": false,
+"clippy": false
+},
+{
+"id": "12-option-6",
+"capitulo": 12,
+"titulo": "Option and Result",
+"n": 6,
+"compila": true,
+"miri": false,
+"clippy": false
+},
+{
+"id": "12-option-7",
+"capitulo": 12,
+"titulo": "Option and Result",
+"n": 7,
+"compila": true,
+"miri": false,
+"clippy": false
+},
+{
+"id": "12-option-8",
+"capitulo": 12,
+"titulo": "Option and Result",
+"n": 8,
+"compila": true,
+"miri": false,
+"clippy": false
+},
+{
+"id": "12-option-9",
+"capitulo": 12,
+"titulo": "Option and Result",
+"n": 9,
+"compila": true,
+"miri": false,
+"clippy": false
+},
+{
+"id": "13-colecciones-1",
+"capitulo": 13,
+"titulo": "Vec and HashMap",
+"n": 1,
+"compila": true,
+"miri": false,
+"clippy": false
+},
+{
+"id": "13-colecciones-2",
+"capitulo": 13,
+"titulo": "Vec and HashMap",
+"n": 2,
+"compila": true,
+"miri": false,
+"clippy": false
+},
+{
+"id": "13-colecciones-3",
+"capitulo": 13,
+"titulo": "Vec and HashMap",
+"n": 3,
+"compila": false,
+"miri": false,
+"clippy": false
+},
+{
+"id": "13-colecciones-4",
+"capitulo": 13,
+"titulo": "Vec and HashMap",
+"n": 4,
+"compila": false,
+"miri": false,
+"clippy": false
+},
+{
+"id": "13-colecciones-5",
+"capitulo": 13,
+"titulo": "Vec and HashMap",
+"n": 5,
+"compila": true,
+"miri": false,
+"clippy": false
+},
+{
+"id": "13-colecciones-6",
+"capitulo": 13,
+"titulo": "Vec and HashMap",
+"n": 6,
+"compila": true,
+"miri": false,
+"clippy": false
+},
+{
+"id": "13-colecciones-7",
+"capitulo": 13,
+"titulo": "Vec and HashMap",
+"n": 7,
+"compila": true,
+"miri": false,
+"clippy": false
+},
+{
+"id": "13-colecciones-8",
+"capitulo": 13,
+"titulo": "Vec and HashMap",
+"n": 8,
+"compila": true,
+"miri": false,
+"clippy": false
+},
+{
+"id": "14-traits-1",
+"capitulo": 14,
+"titulo": "Traits and generics",
+"n": 1,
+"compila": false,
+"miri": false,
+"clippy": false
+},
+{
+"id": "14-traits-2",
+"capitulo": 14,
+"titulo": "Traits and generics",
+"n": 2,
+"compila": true,
+"miri": false,
+"clippy": false
+},
+{
+"id": "14-traits-3",
+"capitulo": 14,
+"titulo": "Traits and generics",
+"n": 3,
+"compila": true,
+"miri": false,
+"clippy": false
+},
+{
+"id": "14-traits-4",
+"capitulo": 14,
+"titulo": "Traits and generics",
+"n": 4,
+"compila": false,
+"miri": false,
+"clippy": false
+},
+{
+"id": "14-traits-5",
+"capitulo": 14,
+"titulo": "Traits and generics",
+"n": 5,
+"compila": true,
+"miri": false,
+"clippy": false
+},
+{
+"id": "14-traits-6",
+"capitulo": 14,
+"titulo": "Traits and generics",
+"n": 6,
+"compila": true,
+"miri": false,
+"clippy": false
+},
+{
+"id": "14-traits-7",
+"capitulo": 14,
+"titulo": "Traits and generics",
+"n": 7,
+"compila": true,
+"miri": false,
+"clippy": false
+},
+{
+"id": "14-traits-8",
+"capitulo": 14,
+"titulo": "Traits and generics",
+"n": 8,
+"compila": false,
+"miri": false,
+"clippy": false
+},
+{
+"id": "14-traits-9",
+"capitulo": 14,
+"titulo": "Traits and generics",
+"n": 9,
+"compila": true,
+"miri": false,
+"clippy": false
+},
+{
+"id": "15-closures-1",
+"capitulo": 15,
+"titulo": "Closures and iterators",
+"n": 1,
+"compila": true,
+"miri": false,
+"clippy": false
+},
+{
+"id": "15-closures-2",
+"capitulo": 15,
+"titulo": "Closures and iterators",
+"n": 2,
+"compila": true,
+"miri": false,
+"clippy": false
+},
+{
+"id": "15-closures-3",
+"capitulo": 15,
+"titulo": "Closures and iterators",
+"n": 3,
+"compila": true,
+"miri": false,
+"clippy": false
+},
+{
+"id": "15-closures-4",
+"capitulo": 15,
+"titulo": "Closures and iterators",
+"n": 4,
+"compila": false,
+"miri": false,
+"clippy": false
+},
+{
+"id": "15-closures-5",
+"capitulo": 15,
+"titulo": "Closures and iterators",
+"n": 5,
+"compila": true,
+"miri": false,
+"clippy": false
+},
+{
+"id": "15-closures-6",
+"capitulo": 15,
+"titulo": "Closures and iterators",
+"n": 6,
+"compila": true,
+"miri": false,
+"clippy": false
+},
+{
+"id": "15-closures-7",
+"capitulo": 15,
+"titulo": "Closures and iterators",
+"n": 7,
+"compila": true,
+"miri": false,
+"clippy": false
+},
+{
+"id": "15-closures-8",
+"capitulo": 15,
+"titulo": "Closures and iterators",
+"n": 8,
+"compila": true,
+"miri": false,
+"clippy": false
+},
+{
+"id": "15-closures-9",
+"capitulo": 15,
+"titulo": "Closures and iterators",
+"n": 9,
+"compila": true,
+"miri": false,
+"clippy": false
+},
+{
+"id": "15-closures-10",
+"capitulo": 15,
+"titulo": "Closures and iterators",
+"n": 10,
+"compila": true,
+"miri": false,
+"clippy": false
+},
+{
+"id": "16-box-1",
+"capitulo": 16,
+"titulo": "Box, Rc and RefCell",
+"n": 1,
+"compila": true,
+"miri": false,
+"clippy": false
+},
+{
+"id": "16-box-2",
+"capitulo": 16,
+"titulo": "Box, Rc and RefCell",
+"n": 2,
+"compila": true,
+"miri": false,
+"clippy": false
+},
+{
+"id": "16-box-3",
+"capitulo": 16,
+"titulo": "Box, Rc and RefCell",
+"n": 3,
+"compila": true,
+"miri": false,
+"clippy": false
+},
+{
+"id": "16-box-4",
+"capitulo": 16,
+"titulo": "Box, Rc and RefCell",
+"n": 4,
+"compila": true,
+"miri": false,
+"clippy": false
+},
+{
+"id": "16-box-5",
+"capitulo": 16,
+"titulo": "Box, Rc and RefCell",
+"n": 5,
+"compila": false,
+"miri": false,
+"clippy": false
+},
+{
+"id": "16-box-6",
+"capitulo": 16,
+"titulo": "Box, Rc and RefCell",
+"n": 6,
+"compila": true,
+"miri": false,
+"clippy": false
+},
+{
+"id": "16-box-7",
+"capitulo": 16,
+"titulo": "Box, Rc and RefCell",
+"n": 7,
+"compila": true,
+"miri": false,
+"clippy": false
+},
+{
+"id": "16-box-8",
+"capitulo": 16,
+"titulo": "Box, Rc and RefCell",
+"n": 8,
+"compila": true,
+"miri": false,
+"clippy": false
+},
+{
+"id": "16-box-9",
+"capitulo": 16,
+"titulo": "Box, Rc and RefCell",
+"n": 9,
+"compila": true,
+"miri": false,
+"clippy": false
+},
+{
+"id": "16-box-10",
+"capitulo": 16,
+"titulo": "Box, Rc and RefCell",
+"n": 10,
+"compila": true,
+"miri": false,
+"clippy": false
+},
+{
+"id": "17-verificador-1",
+"capitulo": 17,
+"titulo": "How the borrow checker reasons",
+"n": 1,
+"compila": false,
+"miri": false,
+"clippy": false
+},
+{
+"id": "17-verificador-2",
+"capitulo": 17,
+"titulo": "How the borrow checker reasons",
+"n": 2,
+"compila": true,
+"miri": false,
+"clippy": false
+},
+{
+"id": "17-verificador-3",
+"capitulo": 17,
+"titulo": "How the borrow checker reasons",
+"n": 3,
+"compila": true,
+"miri": false,
+"clippy": false
+},
+{
+"id": "17-verificador-4",
+"capitulo": 17,
+"titulo": "How the borrow checker reasons",
+"n": 4,
+"compila": false,
+"miri": false,
+"clippy": false
+},
+{
+"id": "17-verificador-5",
+"capitulo": 17,
+"titulo": "How the borrow checker reasons",
+"n": 5,
+"compila": false,
+"miri": false,
+"clippy": false
+},
+{
+"id": "17-verificador-6",
+"capitulo": 17,
+"titulo": "How the borrow checker reasons",
+"n": 6,
+"compila": true,
+"miri": false,
+"clippy": false
+},
+{
+"id": "17-verificador-7",
+"capitulo": 17,
+"titulo": "How the borrow checker reasons",
+"n": 7,
+"compila": false,
+"miri": false,
+"clippy": false
+},
+{
+"id": "17-verificador-8",
+"capitulo": 17,
+"titulo": "How the borrow checker reasons",
+"n": 8,
+"compila": true,
+"miri": false,
+"clippy": false
+},
+{
+"id": "18-abstraer-1",
+"capitulo": 18,
+"titulo": "Abstracting without paying",
+"n": 1,
+"compila": true,
+"miri": false,
+"clippy": false
+},
+{
+"id": "19-hilos-1",
+"capitulo": 19,
+"titulo": "Threads, channels and Mutex",
+"n": 1,
+"compila": true,
+"miri": false,
+"clippy": false
+},
+{
+"id": "19-hilos-2",
+"capitulo": 19,
+"titulo": "Threads, channels and Mutex",
+"n": 2,
+"compila": false,
+"miri": false,
+"clippy": false
+},
+{
+"id": "19-hilos-3",
+"capitulo": 19,
+"titulo": "Threads, channels and Mutex",
+"n": 3,
+"compila": true,
+"miri": false,
+"clippy": false
+},
+{
+"id": "19-hilos-4",
+"capitulo": 19,
+"titulo": "Threads, channels and Mutex",
+"n": 4,
+"compila": true,
+"miri": false,
+"clippy": false
+},
+{
+"id": "19-hilos-5",
+"capitulo": 19,
+"titulo": "Threads, channels and Mutex",
+"n": 5,
+"compila": true,
+"miri": false,
+"clippy": false
+},
+{
+"id": "19-hilos-6",
+"capitulo": 19,
+"titulo": "Threads, channels and Mutex",
+"n": 6,
+"compila": false,
+"miri": false,
+"clippy": false
+},
+{
+"id": "19-hilos-7",
+"capitulo": 19,
+"titulo": "Threads, channels and Mutex",
+"n": 7,
+"compila": false,
+"miri": false,
+"clippy": false
+},
+{
+"id": "19-hilos-8",
+"capitulo": 19,
+"titulo": "Threads, channels and Mutex",
+"n": 8,
+"compila": true,
+"miri": false,
+"clippy": false
+},
+{
+"id": "19-hilos-9",
+"capitulo": 19,
+"titulo": "Threads, channels and Mutex",
+"n": 9,
+"compila": false,
+"miri": false,
+"clippy": false
+},
+{
+"id": "19-hilos-10",
+"capitulo": 19,
+"titulo": "Threads, channels and Mutex",
+"n": 10,
+"compila": true,
+"miri": false,
+"clippy": false
+},
+{
+"id": "20-async-1",
+"capitulo": 20,
+"titulo": "async and await",
+"n": 1,
+"compila": true,
+"miri": false,
+"clippy": false
+},
+{
+"id": "20-async-2",
+"capitulo": 20,
+"titulo": "async and await",
+"n": 2,
+"compila": false,
+"miri": false,
+"clippy": false
+},
+{
+"id": "20-async-4",
+"capitulo": 20,
+"titulo": "async and await",
+"n": 4,
+"compila": true,
+"miri": false,
+"clippy": false
+},
+{
+"id": "21-unsafe-1",
+"capitulo": 21,
+"titulo": "unsafe and Miri",
+"n": 1,
+"compila": false,
+"miri": false,
+"clippy": false
+},
+{
+"id": "21-unsafe-2",
+"capitulo": 21,
+"titulo": "unsafe and Miri",
+"n": 2,
+"compila": false,
+"miri": false,
+"clippy": false
+},
+{
+"id": "21-unsafe-3",
+"capitulo": 21,
+"titulo": "unsafe and Miri",
+"n": 3,
+"compila": true,
+"miri": false,
+"clippy": false
+},
+{
+"id": "21-unsafe-4",
+"capitulo": 21,
+"titulo": "unsafe and Miri",
+"n": 4,
+"compila": true,
+"miri": false,
+"clippy": false
+},
+{
+"id": "21-unsafe-5",
+"capitulo": 21,
+"titulo": "unsafe and Miri",
+"n": 5,
+"compila": true,
+"miri": true,
+"clippy": false
+},
+{
+"id": "21-unsafe-6",
+"capitulo": 21,
+"titulo": "unsafe and Miri",
+"n": 6,
+"compila": true,
+"miri": true,
+"clippy": false
+},
+{
+"id": "21-unsafe-8",
+"capitulo": 21,
+"titulo": "unsafe and Miri",
+"n": 8,
+"compila": true,
+"miri": true,
+"clippy": false
+},
+{
+"id": "21-unsafe-9",
+"capitulo": 21,
+"titulo": "unsafe and Miri",
+"n": 9,
+"compila": true,
+"miri": true,
+"clippy": false
+},
+{
+"id": "21-unsafe-10",
+"capitulo": 21,
+"titulo": "unsafe and Miri",
+"n": 10,
+"compila": true,
+"miri": false,
+"clippy": false
+},
+{
+"id": "22-modulos-1",
+"capitulo": 22,
+"titulo": "Modules, crates and Cargo",
+"n": 1,
+"compila": false,
+"miri": false,
+"clippy": false
+},
+{
+"id": "22-modulos-2",
+"capitulo": 22,
+"titulo": "Modules, crates and Cargo",
+"n": 2,
+"compila": false,
+"miri": false,
+"clippy": false
+},
+{
+"id": "22-modulos-3",
+"capitulo": 22,
+"titulo": "Modules, crates and Cargo",
+"n": 3,
+"compila": true,
+"miri": false,
+"clippy": false
+},
+{
+"id": "22-modulos-4",
+"capitulo": 22,
+"titulo": "Modules, crates and Cargo",
+"n": 4,
+"compila": false,
+"miri": false,
+"clippy": false
+},
+{
+"id": "22-modulos-5",
+"capitulo": 22,
+"titulo": "Modules, crates and Cargo",
+"n": 5,
+"compila": true,
+"miri": false,
+"clippy": false
+},
+{
+"id": "23-pruebas-4",
+"capitulo": 23,
+"titulo": "Tests and Clippy",
+"n": 4,
+"compila": true,
+"miri": false,
+"clippy": true
+},
+{
+"id": "23-pruebas-5",
+"capitulo": 23,
+"titulo": "Tests and Clippy",
+"n": 5,
+"compila": true,
+"miri": false,
+"clippy": true
+},
+{
+"id": "24-frontera-1",
+"capitulo": 24,
+"titulo": "Rust from Python and with C",
+"n": 1,
+"compila": false,
+"miri": false,
+"clippy": false
+},
+{
+"id": "24-frontera-2",
+"capitulo": 24,
+"titulo": "Rust from Python and with C",
+"n": 2,
+"compila": true,
+"miri": false,
+"clippy": false
+},
+{
+"id": "24-frontera-3",
+"capitulo": 24,
+"titulo": "Rust from Python and with C",
+"n": 3,
+"compila": true,
+"miri": false,
+"clippy": false
+},
+{
+"id": "24-frontera-4",
+"capitulo": 24,
+"titulo": "Rust from Python and with C",
+"n": 4,
+"compila": true,
+"miri": false,
+"clippy": false
+},
+{
+"id": "24-frontera-5",
+"capitulo": 24,
+"titulo": "Rust from Python and with C",
+"n": 5,
+"compila": true,
+"miri": false,
+"clippy": false
+},
+{
+"id": "24-frontera-6",
+"capitulo": 24,
+"titulo": "Rust from Python and with C",
+"n": 6,
+"compila": true,
+"miri": false,
+"clippy": false
+},
+{
+"id": "26-palabras-3",
+"capitulo": 26,
+"titulo": "Project: counting words, from C to Rust",
+"n": 3,
+"compila": true,
+"miri": false,
+"clippy": false
+},
+{
+"id": "26-palabras-4",
+"capitulo": 26,
+"titulo": "Project: counting words, from C to Rust",
+"n": 4,
+"compila": true,
+"miri": false,
+"clippy": false
+},
+{
+"id": "26-palabras-5",
+"capitulo": 26,
+"titulo": "Project: counting words, from C to Rust",
+"n": 5,
+"compila": true,
+"miri": false,
+"clippy": false
+},
+{
+"id": "26-palabras-6",
+"capitulo": 26,
+"titulo": "Project: counting words, from C to Rust",
+"n": 6,
+"compila": false,
+"miri": false,
+"clippy": false
+},
+{
+"id": "26-palabras-7",
+"capitulo": 26,
+"titulo": "Project: counting words, from C to Rust",
+"n": 7,
+"compila": true,
+"miri": false,
+"clippy": false
+},
+{
+"id": "26-palabras-8",
+"capitulo": 26,
+"titulo": "Project: counting words, from C to Rust",
+"n": 8,
+"compila": false,
+"miri": false,
+"clippy": false
+},
+{
+"id": "26-palabras-10",
+"capitulo": 26,
+"titulo": "Project: counting words, from C to Rust",
+"n": 10,
+"compila": true,
+"miri": false,
+"clippy": false
+}
+]

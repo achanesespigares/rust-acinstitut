@@ -1,0 +1,5 @@
+$ rustc --edition 2024 program.rs
+$ ./program
+8
+4
+(exit code 0)

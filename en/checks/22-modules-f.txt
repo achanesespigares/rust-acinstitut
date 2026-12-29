@@ -1,0 +1,8 @@
+$ rustc --edition 2024 program.rs
+$ ./program
+5
+Some((3, 4))
+None
+(exit code 0)
+$ sed 's/println!("{}", p.smash());/println!("{}", p.smash()); p.insert(1);/' program.rs > q.rs; rustc --edition 2024 q.rs 2>&1 | grep '^error\['
+error[E0382]: borrow of moved value: `p`

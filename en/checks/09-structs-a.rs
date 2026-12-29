@@ -1,0 +1,15 @@
+struct Rectangle {
+    width: f64,
+    height: f64,
+}
+
+impl Rectangle {
+    fn area(&self) -> f64 {
+        self.width * self.height
+    }
+}
+
+fn main() {
+    let r = Rectangle { width: 3.0, height: 4.0 };
+    println!("{}", r.area());
+}

@@ -1,0 +1,6 @@
+$ rustc --edition 2024 program.rs
+$ ./program
+[1, 2, 3]
+[1, 2, 3]
+[1, 2, 3, 4]
+(exit code 0)

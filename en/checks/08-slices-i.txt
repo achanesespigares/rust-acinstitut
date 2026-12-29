@@ -1,0 +1,16 @@
+$ rustc --edition 2024 program.rs
+$ ./program
+1: 5 of 8
+2: 10 of 16
+3: 15 of 16
+4: 20 of 32
+5: 25 of 32
+6: 30 of 32
+8
+11
+(exit code 0)
+$ printf '#include <stdio.h>\n#include <string.h>\nint main(void) { printf("%%zu\\n", strlen("née")); }\n' > c.c && cc c.c -o c && ./c
+4
+$ printf 's = "née"\nprint(len(s), repr("Dr Faustus"[3:100]))\ntry: [7, 9, 4, 6][4]\nexcept IndexError: print("IndexError")\n' | python3 -
+3 'Faustus'
+IndexError

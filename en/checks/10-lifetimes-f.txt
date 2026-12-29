@@ -1,0 +1,4 @@
+$ rustc --edition 2024 program.rs
+$ ./program
+“I know that I know nothing”, Socrates
+(exit code 0)

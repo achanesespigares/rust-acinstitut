@@ -1,0 +1,4 @@
+$ rustc --edition 2024 program.rs
+$ ./program
+A minor
+(exit code 0)

@@ -1,0 +1,8 @@
+$ rustc --edition 2024 program.rs
+$ ./program
+W 1
+X 16
+Y 2
+Z 24
+Payment 24, String 24
+(exit code 0)

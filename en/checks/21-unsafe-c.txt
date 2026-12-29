@@ -1,0 +1,7 @@
+$ rustc --edition 2024 program.rs
+$ ./program
+false
+(exit code 0)
+$ printf 'fn main() {\n    unsafe {\n        let x: i32 = "hello";\n    }\n}\n' > c.rs; rustc --edition 2024 c.rs 2>&1 | grep -E '^error\[|^ +-->'
+error[E0308]: mismatched types
+ --> c.rs:3:22

@@ -1,0 +1,2 @@
+printf '#include <stdio.h>\nint main(void) { int grade = 7; if (grade = 5) puts("it goes in"); if (1) puts("with 1 too"); }\n' > c.c && cc c.c -o c && ./c
+python3 -c "if 1: print('it goes in')"; printf 'grade = 7\nif grade = 5: pass\n' | python3 - 2>&1 | grep -o SyntaxError

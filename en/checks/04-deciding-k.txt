@@ -1,0 +1,17 @@
+$ rustc --edition 2024 program.rs
+error[E0308]: mismatched types
+ --> program.rs:2:8
+  |
+2 |     if 1 {
+  |        ^ expected `bool`, found integer
+
+error: aborting due to 1 previous error
+
+For more information about this error, try `rustc --explain E0308`.
+(does not compile)
+$ printf '#include <stdio.h>\nint main(void) { int grade = 7; if (grade = 5) puts("it goes in"); if (1) puts("with 1 too"); }\n' > c.c && cc c.c -o c && ./c
+it goes in
+with 1 too
+$ python3 -c "if 1: print('it goes in')"; printf 'grade = 7\nif grade = 5: pass\n' | python3 - 2>&1 | grep -o SyntaxError
+it goes in
+SyntaxError

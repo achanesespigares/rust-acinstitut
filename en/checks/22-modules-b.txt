@@ -1,0 +1,18 @@
+$ rustc --edition 2024 program.rs
+error[E0616]: field `coins` of struct `PiggyBank` is private
+  --> program.rs:22:7
+   |
+22 |     p.coins += 1;
+   |       ^^^^^ private field
+
+error: aborting due to 1 previous error
+
+For more information about this error, try `rustc --explain E0616`.
+(does not compile)
+$ sed '/p.coins += 1/d; s/let mut p/let p/' program.rs > e.rs; rustc --edition 2024 e.rs 2>&1 | head -6
+error[E0451]: field `coins` of struct `PiggyBank` is private
+  --> e.rs:22:25
+   |
+22 |     let q = PiggyBank { coins: 100 };
+   |                         ^^^^^ private field
+

@@ -1,0 +1,12 @@
+$ rustc --edition 2024 program.rs
+$ ./program
+19999999
+~ without -O: 63.421805ms
+(exit code 0)
+$ rustc --edition 2024 -O program.rs -o fast && ./fast
+19999999
+~ with -O: 11.084436ms
+~ result ignored: 56ns
+the ignored one takes less than a microsecond: true
+~ with black_box: 10.541552ms
+with black_box it takes more than a millisecond: true

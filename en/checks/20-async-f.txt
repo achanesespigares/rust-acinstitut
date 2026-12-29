@@ -1,0 +1,6 @@
+$ rustc --edition 2024 program.rs
+$ ./program
+sponge cake
+2 questions
+~ 20920080 questions
+(exit code 0)

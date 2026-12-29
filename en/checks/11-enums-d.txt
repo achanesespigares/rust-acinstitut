@@ -1,0 +1,6 @@
+$ rustc --edition 2024 program.rs
+$ ./program
+6.28
+14
+24 bytes
+(exit code 0)

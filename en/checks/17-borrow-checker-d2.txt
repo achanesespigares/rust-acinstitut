@@ -1,0 +1,4 @@
+$ rustc --edition 2024 program.rs
+$ ./program
+Ana 8 congratulations
+(exit code 0)

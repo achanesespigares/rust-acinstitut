@@ -1,0 +1,25 @@
+$ rustc --edition 2024 program.rs
+error[E0502]: cannot borrow `ana.name` as immutable because it is also borrowed as mutable
+  --> program.rs:14:27
+   |
+13 |     let m = reward(&mut ana);
+   |                    -------- mutable borrow occurs here
+14 |     println!("{} {} {m}", ana.name, ana.grade);
+   |                      -    ^^^^^^^^ immutable borrow occurs here
+   |                      |
+   |                      mutable borrow later used here
+
+error[E0502]: cannot borrow `ana.grade` as immutable because it is also borrowed as mutable
+  --> program.rs:14:37
+   |
+13 |     let m = reward(&mut ana);
+   |                    -------- mutable borrow occurs here
+14 |     println!("{} {} {m}", ana.name, ana.grade);
+   |                      -              ^^^^^^^^^ immutable borrow occurs here
+   |                      |
+   |                      mutable borrow later used here
+
+error: aborting due to 2 previous errors
+
+For more information about this error, try `rustc --explain E0502`.
+(does not compile)

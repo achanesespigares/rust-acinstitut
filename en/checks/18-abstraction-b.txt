@@ -1,0 +1,10 @@
+$ rustc --edition 2024 program.rs
+$ ./program
+3
+4
+2.5
+hello
+hello
+(exit code 0)
+$ nm program | grep -c 7show
+0

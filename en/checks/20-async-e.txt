@@ -1,0 +1,8 @@
+$ rustc --edition 2024 program.rs
+$ ./program
+putting the water on
+putting the bread in
+pouring the coffee
+spreading the butter
+breakfast is served
+(exit code 0)

@@ -1,0 +1,8 @@
+$ rustc --edition 2024 program.rs
+$ ./program
+Ready(())
+
+thread 'main' panicked at program.rs:6:18:
+`async fn` resumed after completion
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+(exit code 101)

@@ -1,0 +1,10 @@
+$ rustc --edition 2024 program.rs
+$ ./program
+in .ordenes
+(exit code 0)
+$ cargo new -q --vcs none --lib half 2>/dev/null; cd half && cargo add -q --dev proptest@=1.12.0 2>/dev/null && printf 'pub fn average(a: i32, b: i32) -> i32 {\n    (a + b) / 2\n}\n\n#[cfg(test)]\nmod tests {\n    use super::*;\n    use proptest::prelude::*;\n\n    proptest! {\n        #[test]\n        fn in_between(a in 0..=i32::MAX, b in 0..=i32::MAX) {\n            let m = average(a, b);\n            prop_assert!(a.min(b) <= m && m <= a.max(b));\n        }\n    }\n}\n' > src/lib.rs && cargo test -q > ../output.txt 2>&1; grep 'Test failed' ../output.txt; grep 'minimal' ../output.txt | sed 's/^/~ /'; grep 'minimal' ../output.txt | sed -E 's/[^0-9]+([0-9]+)[^0-9]+([0-9]+)/\1 \2/' | awk '{printf "%d\n", $1 + $2}'
+Test failed: attempt to add with overflow.
+~ minimal failing input: a = 155533926, b = 1991949722
+2147483648
+$ cd half && sed -i 's/(a + b) \/ 2/a + (b - a) \/ 2/' src/lib.rs && cargo test -q --lib 2>&1 | grep result | sed 's/; finished.*//'
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out

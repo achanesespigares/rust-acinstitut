@@ -1,0 +1,10 @@
+$ rustc --edition 2024 program.rs
+$ ./program
+i32 has Send
+String has Send
+Arc<String> has Send
+Mutex<i32> has Send
+RefCell<i32> has Send
+Mutex<i32> has Sync
+RwLock<i32> has Sync
+(exit code 0)

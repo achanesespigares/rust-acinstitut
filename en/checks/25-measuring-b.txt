@@ -1,0 +1,14 @@
+$ rustc --edition 2024 program.rs
+$ ./program
+exercise 2: sum 346, mean 38.4, median 12
+the bar: mean 183636, median 2000
+exercise 5: read 10 times faster, 9.82 s; sort, 1.72 s
+(exit code 0)
+$ rustc --edition 2024 -O program.rs -o fast && ./fast
+exercise 2: sum 346, mean 38.4, median 12
+the bar: mean 183636, median 2000
+exercise 5: read 10 times faster, 9.82 s; sort, 1.72 s
+~ exercise 4: rows 12.103544ms, columns 20.076611ms
+exercise 4: they add up to the same: true
+~ exercise 7: Vec 5.5 ns, HashMap 19.4 ns per lookup
+exercise 7: they find the same: true; the Vec is faster: true

@@ -1,0 +1,18 @@
+$ rustc --edition 2024 program.rs
+error[E0277]: `Student` doesn't implement `std::fmt::Display`
+ --> program.rs:8:15
+  |
+8 |     println!("{ana}");
+  |               ^^^^^ `Student` cannot be formatted with the default formatter
+  |
+help: the trait `std::fmt::Display` is not implemented for `Student`
+ --> program.rs:1:1
+  |
+1 | struct Student {
+  | ^^^^^^^^^^^^^^
+  = note: in format strings you may be able to use `{:?}` (or `{:#?}` for pretty-print) instead
+
+error: aborting due to 1 previous error
+
+For more information about this error, try `rustc --explain E0277`.
+(does not compile)

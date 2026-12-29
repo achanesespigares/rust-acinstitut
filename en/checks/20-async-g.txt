@@ -1,0 +1,16 @@
+$ rustc --edition 2024 program.rs
+$ ./program
+~ 10000 threads
+~ 1.520484688s
+~ VmPeak:	21672744 kB
+~ VmHWM:	   98340 kB
+Threads:	1
+(exit code 0)
+$ cargo new -q --vcs none tables 2>/dev/null; cd tables && cp ../program.rs src/main.rs && cargo add -q tokio@=1.54.1 --optional --features rt,time,macros && cargo run -q --release --features tokio
+~ one after another: 502.702976ms
+~ at the same time: 300.82475ms
+~ ten that sleep for 100 ms: 1.002192506s
+~ ten thousand tables: 1.008188382s
+~ VmPeak:	    7380 kB
+~ VmHWM:	    6236 kB
+Threads:	1

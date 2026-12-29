@@ -1,0 +1,4 @@
+$ rustc --edition 2024 program.rs
+$ ./program
+He who reads much and travels much sees and knows a great deal
+(exit code 0)

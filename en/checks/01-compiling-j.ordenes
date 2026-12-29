@@ -1,0 +1,2 @@
+python3 -c "print(7 / 2, 7 / 2.0)"
+printf '#include <stdio.h>\nint main(void) { printf("%%d %%g\\n", 7 / 2, 7 / 2.0); }\n' > c.c && cc c.c -o c && ./c

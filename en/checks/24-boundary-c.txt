@@ -1,0 +1,53 @@
+$ rustc --edition 2024 program.rs
+warning: type `Mixed` is more private than the item `mixed`
+ --> program.rs:8:1
+  |
+8 | pub extern "C" fn mixed(m: Mixed) -> u32 {
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ function `mixed` is reachable at visibility `pub`
+  |
+note: but type `Mixed` is only usable at visibility `pub(crate)`
+ --> program.rs:2:1
+  |
+2 | struct Mixed {
+  | ^^^^^^^^^^^^
+  = note: `#[warn(private_interfaces)]` on by default
+
+warning: `extern` fn uses type `Mixed`, which is not FFI-safe
+ --> program.rs:8:28
+  |
+8 | pub extern "C" fn mixed(m: Mixed) -> u32 {
+  |                            ^^^^^ not FFI-safe
+  |
+  = help: consider adding a `#[repr(C)]` or `#[repr(transparent)]` attribute to this struct
+  = note: this struct has unspecified layout
+note: the type is defined here
+ --> program.rs:2:1
+  |
+2 | struct Mixed {
+  | ^^^^^^^^^^^^
+  = note: `#[warn(improper_ctypes_definitions)]` on by default
+
+warning: `extern` fn uses type `String`, which is not FFI-safe
+  --> program.rs:12:31
+   |
+12 | pub extern "C" fn greet(name: String, v: Vec<i32>, ok: bool, p: *const u8) -> f64 {
+   |                               ^^^^^^ not FFI-safe
+   |
+   = help: consider adding a `#[repr(C)]` or `#[repr(transparent)]` attribute to this struct
+   = note: this struct has unspecified layout
+
+warning: `extern` fn uses type `Vec<i32>`, which is not FFI-safe
+  --> program.rs:12:42
+   |
+12 | pub extern "C" fn greet(name: String, v: Vec<i32>, ok: bool, p: *const u8) -> f64 {
+   |                                          ^^^^^^^^ not FFI-safe
+   |
+   = help: consider adding a `#[repr(C)]` or `#[repr(transparent)]` attribute to this struct
+   = note: this struct has unspecified layout
+
+warning: 4 warnings emitted
+
+$ ./program
+6
+1
+(exit code 0)

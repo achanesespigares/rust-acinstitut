@@ -1,0 +1,5 @@
+$ rustc --edition 2024 program.rs
+$ ./program
+NaN false false
+[5.0, 7.5, 9.0]
+(exit code 0)

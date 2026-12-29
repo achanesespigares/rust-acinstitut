@@ -1,0 +1,16 @@
+$ rustc --edition 2024 program.rs
+warning: variant `Empty` is never constructed
+ --> program.rs:1:16
+  |
+1 | enum Mailbox { Empty, Letter(String) }
+  |      -------   ^^^^^
+  |      |
+  |      variant in this enum
+  |
+  = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: 1 warning emitted
+
+$ ./program
+Hello
+(exit code 0)

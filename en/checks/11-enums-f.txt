@@ -1,0 +1,20 @@
+$ rustc --edition 2024 program.rs
+error[E0382]: use of partially moved value: `mailbox`
+ --> program.rs:8:29
+  |
+5 |     if let Mailbox::Letter(text) = mailbox {
+  |                            ---- value partially moved here
+...
+8 |     if let Mailbox::Empty = mailbox {
+  |                             ^^^^^^^ value used here after partial move
+  |
+  = note: partial move occurs because value has type `String`, which does not implement the `Copy` trait
+help: borrow this binding in the pattern to avoid moving the value
+  |
+5 |     if let Mailbox::Letter(ref text) = mailbox {
+  |                            +++
+
+error: aborting due to 1 previous error
+
+For more information about this error, try `rustc --explain E0382`.
+(does not compile)

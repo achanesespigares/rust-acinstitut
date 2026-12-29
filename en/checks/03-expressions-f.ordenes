@@ -1,0 +1,2 @@
+rustc --edition 2024 -O program.rs && ./program
+rustc --edition 2024 -O -C overflow-checks=on program.rs && ./program

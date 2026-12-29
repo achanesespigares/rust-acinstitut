@@ -1,0 +1,24 @@
+$ rustc --edition 2024 program.rs
+error[E0369]: binary operation `==` cannot be applied to type `Point`
+ --> program.rs:9:22
+  |
+9 |     println!("{}", a == b);
+  |                    - ^^ - Point
+  |                    |
+  |                    Point
+  |
+note: an implementation of `PartialEq` might be missing for `Point`
+ --> program.rs:1:1
+  |
+1 | struct Point {
+  | ^^^^^^^^^^^^ must implement `PartialEq`
+help: consider annotating `Point` with `#[derive(PartialEq)]`
+  |
+1 + #[derive(PartialEq)]
+2 | struct Point {
+  |
+
+error: aborting due to 1 previous error
+
+For more information about this error, try `rustc --explain E0369`.
+(does not compile)

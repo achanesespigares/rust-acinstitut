@@ -1,0 +1,74 @@
+use pyo3::prelude::*;
+
+/// Counting words, with the engine in Rust.
+#[pymodule]
+mod words {
+    use pyo3::exceptions::PyValueError;
+    use pyo3::prelude::*;
+    use std::collections::HashMap;
+
+    fn pieces(text: &str) -> HashMap<&str, u32> {
+        let mut times = HashMap::new();
+        for p in text
+            .split(|c: char| !c.is_alphabetic())
+            .filter(|p| !p.is_empty())
+        {
+            *times.entry(p).or_insert(0) += 1;
+        }
+        times
+    }
+
+    /// How many times each word appears, in lowercase.
+    #[pyfunction]
+    fn count(text: &str) -> HashMap<String, u32> {
+        let lowercase = text.to_lowercase();
+        pieces(&lowercase)
+            .into_iter()
+            .map(|(p, n)| (p.to_string(), n))
+            .collect()
+    }
+
+    /// The n words that appear most, from most to least.
+    #[pyfunction]
+    fn most_common(text: &str, n: usize) -> PyResult<Vec<(String, u32)>> {
+        if n == 0 {
+            return Err(PyValueError::new_err("n has to be at least 1"));
+        }
+        let lowercase = text.to_lowercase();
+        let mut all: Vec<(&str, u32)> = pieces(&lowercase).into_iter().collect();
+        all.sort_by(|a, b| b.1.cmp(&a.1).then(a.0.cmp(b.0)));
+        Ok(all
+            .into_iter()
+            .take(n)
+            .map(|(p, n)| (p.to_string(), n))
+            .collect())
+    }
+
+    /// How many different words there are. It only returns a number.
+    #[pyfunction]
+    fn different(text: &str) -> usize {
+        pieces(&text.to_lowercase()).len()
+    }
+
+    /// Like count, but it lets go of the GIL while it counts.
+    #[pyfunction]
+    fn count_unlocked(py: Python<'_>, text: &str) -> HashMap<String, u32> {
+        py.detach(|| {
+            let lowercase = text.to_lowercase();
+            pieces(&lowercase)
+                .into_iter()
+                .map(|(p, n)| (p.to_string(), n))
+                .collect()
+        })
+    }
+
+    /// The first word in the text. It has a bug: it doesn't think of a text without words.
+    #[pyfunction]
+    fn first_word(text: &str) -> String {
+        let lowercase = text.to_lowercase();
+        let p = lowercase
+            .split(|c: char| !c.is_alphabetic())
+            .find(|p| !p.is_empty());
+        p.unwrap().to_string()
+    }
+}

@@ -1,0 +1,31 @@
+$ rustc --edition 2024 program.rs
+$ ./program
+from 11 to 20: con 4275, por 3945, lo 3492, las 3486, le 3420, su 3388, don 2714, del 2536, me 2345, como 2270
+quijote: Some(2241)
+sancho: Some(2174)
+dulcinea: Some(286)
+rocinante: Some(207)
+rust: None
+only once: 11151
+the longest ones (letters, bytes): [(18, 18, "desembarazadamente"), (18, 19, "correspondiéndoles"), (19, 19, "estraordinariamente"), (19, 19, "extraordinariamente"), (21, 21, "bienintencionadamente")]
+without the filter: 459386 pieces, 22944 different; the first one ("", 75753)
+the middle, 1084144, between two letters? true
+around the cut: “ puede c|aber e”
+without looking: 383634 words, 22944 different; the same top ten: true
+“İ” in lowercase: ['i', '\u{307}']
+splitting first: ["i\u{307}stanbul"]; turning it into lowercase first: ["i", "stanbul"]
+Zipf: rank 1, “que”, 20769 times, 1 × 20769 = 20769
+Zipf: rank 2, “de”, 18410 times, 2 × 18410 = 36820
+Zipf: rank 10, “se”, 4752 times, 10 × 4752 = 47520
+Zipf: rank 20, “como”, 2270 times, 20 × 2270 = 45400
+Zipf: rank 100, “mis”, 388 times, 100 × 388 = 38800
+Zipf: rank 1000, “obligado”, 36 times, 1000 × 36 = 36000
+Zipf: rank 10000, “hermosean”, 2 times, 10000 × 2 = 20000
+Zipf, from rank 2 to 1000: from 35640 to 57855
+(exit code 0)
+$ rustc --edition 2024 -O program.rs -o fast && ./fast | grep -E "^~|lo mismo"
+~ SipHash 17.5 ms, djb2 15.9 ms
+~ 1 threads 17.7 ms, 2 threads 11.2 ms, 3 threads 14.7 ms, 4 threads 14.5 ms
+$ python3 26-words-d.py
+383633 words, 22943 different
+~ Python, counting: 0.26 s

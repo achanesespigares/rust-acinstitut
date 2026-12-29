@@ -1,0 +1,11 @@
+$ rustc --edition 2024 program.rs
+$ ./program
+A square
+A rectangle
+A circle
+Visa, all at once
+Visa, in 3 installments
+In cash
+Cards only
+Paid with Visa
+(exit code 0)

@@ -1,0 +1,16 @@
+$ rustc --edition 2024 program.rs
+$ ./program
+1000
+(exit code 0)
+$ python3 25-measuring-c.py
+~ with the bubble sort: 20,676,143 instructions; sort 19,019,519, read 379,756, median 7
+sort takes more than 90%: True | read, less than 2%: True
+~ without callgrind 4 ms, with callgrind 441 ms
+with sort_unstable, the median: 1000
+~ with sort_unstable: 1,856,352 instructions
+with sort_unstable, less than a tenth: True
+~ the sum: 115,358,369 and 115,358,369 instructions
+twice, the same number: True
+~ in order 132,493,398 instructions, jumping around 132,493,398
+almost the same (less than one in a million apart): True
+~ time spent adding: in order 9.797718ms, jumping around 24.412532ms

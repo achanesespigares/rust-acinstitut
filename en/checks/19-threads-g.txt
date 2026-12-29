@@ -1,0 +1,6 @@
+$ rustc --edition 2024 program.rs
+$ ./program
+["Ana", "Luis"]
+(exit code 0)
+$ grep -v 'drop(tx)' program.rs > sin.rs; rustc --edition 2024 sin.rs && timeout 3 ./sin; echo "código $?"
+código 124

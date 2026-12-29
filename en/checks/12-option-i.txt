@@ -1,0 +1,4 @@
+$ rustc --edition 2024 program.rs
+$ ./program
+Ok(25) Err(Negative(-3)) Err(NotANumber)
+(exit code 0)

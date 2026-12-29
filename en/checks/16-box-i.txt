@@ -1,0 +1,24 @@
+$ rustc --edition 2024 program.rs
+error[E0507]: cannot move out of `self.top` which is behind a mutable reference
+  --> program.rs:12:22
+   |
+12 |         let before = self.top;
+   |                      ^^^^^^^^ move occurs because `self.top` has type `Option<Box<Node>>`, which does not implement the `Copy` trait
+   |
+note: if `Node` implemented `Clone`, you could clone the value
+  --> program.rs:1:1
+   |
+ 1 | struct Node {
+   | ^^^^^^^^^^^ consider implementing `Clone` for this type
+...
+12 |         let before = self.top;
+   |                      -------- you could clone this value
+help: consider borrowing here
+   |
+12 |         let before = &self.top;
+   |                      +
+
+error: aborting due to 1 previous error
+
+For more information about this error, try `rustc --explain E0507`.
+(does not compile)

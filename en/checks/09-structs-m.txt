@@ -1,0 +1,8 @@
+$ rustc --edition 2024 program.rs
+$ ./program
+Student {
+    name: "Ana",
+    grade: 8.5,
+}
+Ana 8.5
+(exit code 0)
