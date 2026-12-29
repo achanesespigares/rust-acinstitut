@@ -12,8 +12,8 @@ $ rustc --edition 2024 --emit mir program.rs && grep -A 2 -E "^ +bb[01]:" progra
     bb1: {
         _1 = std::io::_print(move _2) -> [return: bb2, unwind continue];
     }
-$ test $(stat -c %s program) -gt 4000000 && test $(stat -c %s program) -lt 5000000 && echo "entre 4 y 5 MB"
-entre 4 y 5 MB
+$ test $(stat -c %s program) -gt 4000000 && test $(stat -c %s program) -lt 5000000 && echo "between 4 and 5 MB"
+between 4 and 5 MB
 $ rustc --explain E0277 | head -2
 You tried to use a type which doesn't implement some trait in a place which
 expected that trait.

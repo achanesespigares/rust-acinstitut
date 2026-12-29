@@ -1,1 +1,1 @@
-./program | head -11 > rust.txt && python3 26-words-c.py > python.txt && diff rust.txt python.txt && echo "Rust con two threads y Python escriben lo mismo"
+./program | head -11 > rust.txt && python3 26-words-c.py > python.txt && diff rust.txt python.txt && echo "Rust with two threads and Python write the same"

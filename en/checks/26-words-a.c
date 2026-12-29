@@ -164,7 +164,7 @@ int main(void) {
             all[k++] = e;
     qsort(all, t.n, sizeof(struct entry *), compare);
     printf("%ld words, %zu different\n", total, t.n);
-    for (size_t j = 0; j < 20 && j < t.n; j++)
+    for (size_t j = 0; j < 10 && j < t.n; j++)
         printf("%7ld %s\n", all[j]->value, all[j]->key);
     free(all);
     clear(&t);

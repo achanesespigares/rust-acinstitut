@@ -50,7 +50,7 @@ async fn toast() {
 fn main() {
     println!("good morning");
     toast();
-    println!("where's the toast?");
+    println!("where is the toast?");
 }
 ```
 

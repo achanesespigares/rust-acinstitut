@@ -23,5 +23,5 @@ Hello, world!
 $ cd hello && cargo check 2>&1 | sed -E "s/in [0-9.]+s/in …/"
     Checking hello v0.1.0 (/tmp/mirar-y-ver-rs-en/hello)
     Finished `dev` profile [unoptimized + debuginfo] target(s) in …
-$ cd hello && cargo build --release 2>/dev/null; test $(stat -c %s target/release/hello) -gt 400000 && test $(stat -c %s target/release/hello) -lt 480000 && echo "entre 400 y 480 kB"
-entre 400 y 480 kB
+$ cd hello && cargo build --release 2>/dev/null; test $(stat -c %s target/release/hello) -gt 400000 && test $(stat -c %s target/release/hello) -lt 480000 && echo "between 400 and 480 kB"
+between 400 and 480 kB

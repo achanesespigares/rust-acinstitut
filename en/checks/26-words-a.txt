@@ -12,20 +12,10 @@ $ ./program
    4769 los
    4752 se
 (exit code 0)
-$ ./program > rust.txt && python3 26-words-a.py > python.txt && diff rust.txt python.txt && echo "Rust y Python escriben lo mismo"
-Rust y Python escriben lo mismo
-$ gcc -O2 26-words-a.c -o c && ./c > c.txt && diff rust.txt c.txt && echo "Rust y C escriben lo mismo"
-11a12,21
->    4275 con
->    3945 por
->    3492 lo
->    3486 las
->    3420 le
->    3388 su
->    2714 don
->    2536 del
->    2345 me
->    2270 como
+$ ./program > rust.txt && python3 26-words-a.py > python.txt && diff rust.txt python.txt && echo "Rust and Python write the same"
+Rust and Python write the same
+$ gcc -O2 26-words-a.c -o c && ./c > c.txt && diff rust.txt c.txt && echo "Rust and C write the same"
+Rust and C write the same
 $ rustc --edition 2024 -O program.rs -o fast && valgrind ./fast 2>&1 >/dev/null | grep -E "total heap usage|definitely lost|still reachable" | sed 's/^==[0-9]*== */Rust: /'
 Rust: total heap usage: 383,660 allocs, 383,658 frees, 6,761,954 bytes allocated
 Rust: definitely lost: 0 bytes in 0 blocks

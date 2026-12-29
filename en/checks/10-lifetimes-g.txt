@@ -14,4 +14,6 @@ error: aborting due to 1 previous error
 
 For more information about this error, try `rustc --explain E0621`.
 (does not compile)
-$ printf '#include <stdio.h>\nconst char *greet(void) { char s[8] = "Hello"; return s; }\nint main(void) { return greet() == 0; }\n' > q.q && cc q.q -o q 2>&1 | grep -o 'Wreturn-local-addr'; test -x q && echo it compiles
+$ printf '#include <stdio.h>\nconst char *greet(void) { char s[8] = "Hello"; return s; }\nint main(void) { return greet() == 0; }\n' > c.c && cc c.c -o c 2>&1 | grep -o 'Wreturn-local-addr'; test -x c && echo it compiles
+Wreturn-local-addr
+it compiles

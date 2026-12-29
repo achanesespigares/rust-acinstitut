@@ -598,7 +598,7 @@ una⟹one
 ha_pasado⟹has_passed
 "salta el pan"⟹"the toast pops up"
 "buenos días"⟹"good morning"
-"¿y la tostada?"⟹"where's the toast?"
+"¿y la tostada?"⟹"where is the toast?"
 "pongo el pan"⟹"putting the bread in"
 "¡ya está!"⟹"it's already done!"
 "pongo el agua"⟹"putting the water on"
@@ -977,3 +977,38 @@ f"~ Python con Counter {mediana_ms(lambda: con_counter(texto), 3):.0f} ms; Rust,
 f"~ solo contar {mediana_ms(lambda: palabras.distintas(texto)):.1f} ms; diez primeras {mediana_ms(lambda: palabras.mas_comunes(texto, 10)):.1f} ms"⟹f"~ just counting {median_ms(lambda: words.different(text)):.1f} ms; top ten {median_ms(lambda: words.most_common(text, 10)):.1f} ms"
 f"~ dos hilos con el GIL {mediana_ms(lambda: dos_hilos(palabras.cuenta)):.1f} ms; sin el GIL {mediana_ms(lambda: dos_hilos(palabras.cuenta_suelta)):.1f} ms"⟹f"~ two threads with the GIL {median_ms(lambda: two_threads(words.count)):.1f} ms; without the GIL {median_ms(lambda: two_threads(words.count_unlocked)):.1f} ms"
 f"~ diez primeras en Python, sobre el dict de Rust {mediana_ms(lambda: Counter(palabras.cuenta(texto)).most_common(10)):.1f} ms"⟹f"~ top ten in Python, over the dict from Rust {median_ms(lambda: Counter(words.count(text)).most_common(10)):.1f} ms"
+libpalabras⟹libwords
+
+# Órdenes de la terminal: textos y nombres que solo salen en las comprobaciones
+"entre 4 y 5 MB"⟹"between 4 and 5 MB"
+"entre 400 y 480 kB"⟹"between 400 and 480 kB"
+"código $?"⟹"code $?"
+"las mismas"⟹"the same"
+"compila, sin avisos"⟹"it compiles, no warnings"
+[18a] limpia⟹clean
+[18a] $con collect, al montón:⟹with collect, to the heap:
+[18a] $  sin collect:⟹  without collect:
+[18b] $7muestra⟹4show
+[18d] doble⟹twice
+[19a] $patatas⟹potatoes
+[19a,19g,22c] sin⟹without
+[22c] fuera⟹away
+[16j] amiga⟹friend
+[23a] libpanaderia⟹libbakery
+[24a] $aborting|sigo⟹aborting|still
+[10g] $c.c⟹c.c
+[10g] $cc c.c -o c 2⟹cc c.c -o c 2
+[10g] $test -x c ⟹test -x c 
+[11j] ROJO⟹RED
+[11j] AMBAR⟹YELLOW
+[11j] VERDE⟹GREEN
+[11j] "rojo"⟹"red"
+[11j] "ambar"⟹"yellow"
+"Rust y Python escriben lo mismo"⟹"Rust and Python write the same"
+"Rust y C escriben lo mismo"⟹"Rust and C write the same"
+"Rust sin copias y Python escriben lo mismo"⟹"Rust without copies and Python write the same"
+"Rust con dos hilos y Python escriben lo mismo"⟹"Rust with two threads and Python write the same"
+[26b] $Rust sin copias: ⟹Rust without copies: 
+[26d] $|lo mismo"⟹|the same"
+[20f] cocina⟹cook
+[18d] $def doble(n): return n * 2\ndef f(n): return doble(doble(n)) + 1⟹def double(n): return n * 2\ndef f(n): return double(double(n)) + 1

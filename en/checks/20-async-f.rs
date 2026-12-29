@@ -14,7 +14,7 @@ impl Wake for Bell {
     }
 }
 
-fn kitchen<F: Future>(recipe: F) -> F::Output {
+fn cook<F: Future>(recipe: F) -> F::Output {
     let mut recipe = pin!(recipe);
     let bell = Arc::new(Bell(thread::current())).into();
     let mut context = Context::from_waker(&bell);
@@ -60,7 +60,7 @@ fn oven() -> Oven {
 }
 
 fn main() {
-    println!("{}", kitchen(oven()));
+    println!("{}", cook(oven()));
     println!("{} questions", QUESTIONS.swap(0, Ordering::Relaxed));
     // the one from before: it never stops asking
     let mut h = Box::pin(oven());

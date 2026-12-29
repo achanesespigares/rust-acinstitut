@@ -23,9 +23,15 @@ Zipf: rank 1000, “obligado”, 36 times, 1000 × 36 = 36000
 Zipf: rank 10000, “hermosean”, 2 times, 10000 × 2 = 20000
 Zipf, from rank 2 to 1000: from 35640 to 57855
 (exit code 0)
-$ rustc --edition 2024 -O program.rs -o fast && ./fast | grep -E "^~|lo mismo"
-~ SipHash 17.5 ms, djb2 15.9 ms
-~ 1 threads 17.7 ms, 2 threads 11.2 ms, 3 threads 14.7 ms, 4 threads 14.5 ms
+$ rustc --edition 2024 -O program.rs -o fast && ./fast | grep -E "^~|the same"
+without looking: 383634 words, 22944 different; the same top ten: true
+with djb2, the same: true
+~ SipHash 29.0 ms, djb2 24.3 ms
+1 threads, the same: true
+2 threads, the same: true
+3 threads, the same: true
+4 threads, the same: true
+~ 1 threads 18.0 ms, 2 threads 10.8 ms, 3 threads 14.3 ms, 4 threads 12.3 ms
 $ python3 26-words-d.py
 383633 words, 22943 different
-~ Python, counting: 0.26 s
+~ Python, counting: 0.29 s

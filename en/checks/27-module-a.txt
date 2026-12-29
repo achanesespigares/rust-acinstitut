@@ -2,11 +2,30 @@ $ rustc --edition 2024 program.rs
 $ ./program
 in .ordenes
 (exit code 0)
-$ cargo new -q --vcs none --lib words 2>/dev/null; cd words && cargo add -q pyo3@=0.30.1 2>/dev/null && printf '\n[lib]\ncrate-type = ["cdylib"]\n' >> Cargo.toml && cp ../27-module-a.librs src/lib.rs && cargo build -q --release 2>&1 | grep -E '^(warning|error)'; cp target/release/libpalabras.so ../words.so
-cp: cannot stat 'target/release/libpalabras.so': No such file or directory
+$ cargo new -q --vcs none --lib words 2>/dev/null; cd words && cargo add -q pyo3@=0.30.1 2>/dev/null && printf '\n[lib]\ncrate-type = ["cdylib"]\n' >> Cargo.toml && cp ../27-module-a.librs src/lib.rs && cargo build -q --release 2>&1 | grep -E '^(warning|error)'; cp target/release/libwords.so ../words.so
 $ RUST_BACKTRACE=0 python3 27-module-a.py 2>&1 | grep -vE '^( +[0-9]+:|stack backtrace|note:|  +at)'
-Traceback (most recent call last):
-  File "/tmp/mirar-y-ver-rs-en/27-module-a.py", line 21, in <module>
-    d = words.count(text)
-        ^^^^^^^^^^^
-AttributeError: module 'words' has no attribute 'count'
+
+thread '<unnamed>' panicked at src/lib.rs:72:11:
+called `Option::unwrap()` on a `None` value
+count returns a dict with 22943 words; the same as Counter: True
+the top ten, the same: True
+[('que', 20769), ('de', 18410), ('y', 18272)]
+different: 22943
+the help: How many times each word appears, in lowercase.
+{'él': 2, 'señor': 1}
+[('él', 2)]
+{}
+words.count(b"hello") → TypeError: 'bytes' object is not an instance of 'str' | is it an Exception? True
+words.count(None) → TypeError: 'None' is not an instance of 'str' | is it an Exception? True
+words.count("\ud800 hello") → UnicodeEncodeError: 'utf-8' codec can't encode character '\ud800' in position 0: surrogates not allowed | is it an Exception? True
+words.most_common("yes", 0) → ValueError: n has to be at least 1 | is it an Exception? True
+words.most_common("yes", -1) → OverflowError: can't convert negative int to unsigned | is it an Exception? True
+words.first_word("1605") → PanicException: called `Option::unwrap()` on a `None` value | is it an Exception? False
+hello
+two threads, with the GIL, the same: True
+two threads, without the GIL, the same: True
+Counter(count).most_common(10) == most_common(10): True
+~ Python with Counter 243 ms; Rust, the whole dict 33.2 ms
+~ just counting 26.7 ms; top ten 29.5 ms
+~ two threads with the GIL 43.8 ms; without the GIL 25.5 ms
+~ top ten in Python, over the dict from Rust 34.6 ms

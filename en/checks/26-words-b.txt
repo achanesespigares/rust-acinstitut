@@ -12,9 +12,9 @@ $ ./program
    4769 los
    4752 se
 (exit code 0)
-$ ./program > rust.txt && python3 26-words-b.py > python.txt && diff rust.txt python.txt && echo "Rust sin copias y Python escriben lo mismo"
-Rust sin copias y Python escriben lo mismo
-$ rustc --edition 2024 -O program.rs -o fast && valgrind ./fast 2>&1 >/dev/null | grep -E "total heap usage|definitely lost|still reachable" | sed 's/^==[0-9]*== */Rust sin copias: /'
-Rust sin copias: total heap usage: 28 allocs, 26 frees, 6,712,920 bytes allocated
-Rust sin copias: definitely lost: 0 bytes in 0 blocks
-Rust sin copias: still reachable: 548 bytes in 2 blocks
+$ ./program > rust.txt && python3 26-words-b.py > python.txt && diff rust.txt python.txt && echo "Rust without copies and Python write the same"
+Rust without copies and Python write the same
+$ rustc --edition 2024 -O program.rs -o fast && valgrind ./fast 2>&1 >/dev/null | grep -E "total heap usage|definitely lost|still reachable" | sed 's/^==[0-9]*== */Rust without copies: /'
+Rust without copies: total heap usage: 28 allocs, 26 frees, 6,712,920 bytes allocated
+Rust without copies: definitely lost: 0 bytes in 0 blocks
+Rust without copies: still reachable: 548 bytes in 2 blocks

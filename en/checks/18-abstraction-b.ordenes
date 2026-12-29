@@ -1,1 +1,1 @@
-nm program | grep -c 7show
+nm program | grep -c 4show

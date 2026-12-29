@@ -3,8 +3,8 @@ $ ./program
 end
 2000000
 (exit code 0)
-$ printf 'use std::sync::Mutex;\nuse std::thread;\nuse std::time::Duration;\nfn main() {\n    let pot = Mutex::new(0);\n    let pan = Mutex::new(0);\n    thread::scope(|s| {\n        s.spawn(|| {\n            let _a = pot.lock().unwrap();\n            thread::sleep(Duration::from_millis(100));\n            let _b = pan.lock().unwrap();\n        });\n        s.spawn(|| {\n            let _b = pan.lock().unwrap();\n            thread::sleep(Duration::from_millis(100));\n            let _a = pot.lock().unwrap();\n        });\n    });\n}\n' > dl.rs; rustc --edition 2024 dl.rs && timeout 3 ./dl; echo "código $?"
-código 124
+$ printf 'use std::sync::Mutex;\nuse std::thread;\nuse std::time::Duration;\nfn main() {\n    let pot = Mutex::new(0);\n    let pan = Mutex::new(0);\n    thread::scope(|s| {\n        s.spawn(|| {\n            let _a = pot.lock().unwrap();\n            thread::sleep(Duration::from_millis(100));\n            let _b = pan.lock().unwrap();\n        });\n        s.spawn(|| {\n            let _b = pan.lock().unwrap();\n            thread::sleep(Duration::from_millis(100));\n            let _a = pot.lock().unwrap();\n        });\n    });\n}\n' > dl.rs; rustc --edition 2024 dl.rs && timeout 3 ./dl; echo "code $?"
+code 124
 $ python3 -c 'from itertools import permutations; o = set(permutations("aaabbb")); print(len(o), sum("".join(x) in ("aaabbb", "bbbaaa") for x in o)); from math import comb; print(comb(20, 10), 1 / (0.1 + 0.9 / 10), 1 / (0.1 + 0.9 / 1e6))'
 20 2
 184756 5.2631578947368425 9.999910000809992

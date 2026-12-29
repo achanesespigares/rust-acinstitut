@@ -1,4 +1,4 @@
 sed '/^fn main/,$d' program.rs > border.rs; rustc --edition 2024 --crate-type cdylib border.rs 2>&1; nm -D --defined-only libborder.so | awk '{print $3}' | sort; nm libborder.so | grep -c '6triple$'
 python3 24-boundary-a.py
-python3 -c 'import ctypes; r = ctypes.CDLL("./libborder.so"); print(r.divide(7, 0)); print("still here")' > s.txt 2>&1; echo "código $?"; grep -E 'panicked|divide by zero|cannot unwind|aborting|sigo' s.txt
-python3 -c 'import ctypes; r = ctypes.CDLL("./libborder.so"); print(r.twice(1500000000))' > s.txt 2>&1; echo "código $?"; grep -E 'overflow|aborting' s.txt; rustc --edition 2024 -O --crate-type cdylib border.rs -o libo.so && python3 -c 'import ctypes; r = ctypes.CDLL("./libo.so"); print(r.twice(1500000000), r.twice(3000000000))'
+python3 -c 'import ctypes; r = ctypes.CDLL("./libborder.so"); print(r.divide(7, 0)); print("still here")' > s.txt 2>&1; echo "code $?"; grep -E 'panicked|divide by zero|cannot unwind|aborting|still' s.txt
+python3 -c 'import ctypes; r = ctypes.CDLL("./libborder.so"); print(r.twice(1500000000))' > s.txt 2>&1; echo "code $?"; grep -E 'overflow|aborting' s.txt; rustc --edition 2024 -O --crate-type cdylib border.rs -o libo.so && python3 -c 'import ctypes; r = ctypes.CDLL("./libo.so"); print(r.twice(1500000000), r.twice(3000000000))'

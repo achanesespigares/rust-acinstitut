@@ -3,5 +3,6 @@ $ ./program
 (exit code 0)
 $ for i in $(seq 500); do ./program x > o.txt; head -1 o.txt; done | sort | uniq -c | sed 's/^/~ /'
 ~     500 chopping onions
-$ grep -v 'helper.join' program.rs > sin.rs; rustc --edition 2024 -A unused sin.rs; for i in $(seq 100); do ./sin x | grep -c patatas; done | sort | uniq -c | sed 's/^/~ /'
-~     100 0
+$ grep -v 'helper.join' program.rs > without.rs; rustc --edition 2024 -A unused without.rs; for i in $(seq 100); do ./without x | grep -c potatoes; done | sort | uniq -c | sed 's/^/~ /'
+~      97 0
+~       3 1

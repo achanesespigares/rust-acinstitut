@@ -1,4 +1,4 @@
 printf 'pub fn order(loaves: i32) -> i32 {\n    loaves * price()\n}\n\nfn price() -> i32 {\n    2\n}\n' > bakery.rs; printf 'mod bakery;\n\nfn main() {\n    println!("{}", bakery::order(3));\n}\n' > main.rs; rustc --edition 2024 main.rs && ./main
-sed "1d" main.rs > sin.rs; rustc --edition 2024 sin.rs 2>&1 | head -14
-mv bakery.rs fuera.rs; rustc --edition 2024 main.rs 2>&1 | head -2; mv fuera.rs bakery.rs
+sed "1d" main.rs > without.rs; rustc --edition 2024 without.rs 2>&1 | head -14
+mv bakery.rs away.rs; rustc --edition 2024 main.rs 2>&1 | head -2; mv away.rs bakery.rs
 printf 'mod bakery {\n    pub fn order(loaves: i32) -> i32 {\n        loaves * 2\n    }\n}\n' > bakery.rs; rustc --edition 2024 main.rs 2>&1 | head -12

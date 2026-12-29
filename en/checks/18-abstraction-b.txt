@@ -6,5 +6,5 @@ $ ./program
 hello
 hello
 (exit code 0)
-$ nm program | grep -c 7show
-0
+$ nm program | grep -c 4show
+4

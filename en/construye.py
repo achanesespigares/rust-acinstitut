@@ -34,7 +34,7 @@ CORPUS = (r"/tmp/corpus-lab", "/tmp/corpus-lab-en")
 CAMBIOS = {
     "trazar.py": [PROGRAMA, CARPETA], "extraer.py": [], "coincide.py": [], "vigia.c": [], "ejemplos_lab.py": [], "corpus_lab.py": [CORPUS],
     "rastro_gdb.py": [PROGRAMA, (r'f"async de \{', 'f"async in {'), (r'f"closure de \{', 'f"closure in {'), (r'f"la closure de la línea \{', 'f"the closure on line {'),
-                      (r'"emisor"', '"sender"'), (r'"receptor"', '"receiver"')],
+                      (r'"emisor"', '"sender"'), (r'"receptor"', '"receiver"'), (r'"ha_pasado"', '"has_passed"')],
     "ensamblar.py": [PROGRAMA, (r'"call pánico"', '"call panic"')],
     "probar.py": [PROGRAMA],
     "comprobar.py": [(r"\./programa\b", "./program"), (r"\(señal", "(signal"), (r"\(código de salida", "(exit code"), (r"\(no compila\)", "(does not compile)")],
