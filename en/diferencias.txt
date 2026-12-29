@@ -1,0 +1,26 @@
+# Lo que se ha adaptado en vez de traducir, y por qué. Formato de compara.py: «archivo inglés | qué | por qué».
+# Con «qué» = una de las cuentas de compara.py (cifras, párrafos…), esa cuenta deja de comprobarse en ese capítulo; con «texto», solo se anota.
+00-how-to-read.md | texto | Se dice que lo que GitHub vuelve a comprobar en cada cambio es la edición original, en español. Los libros de la colección que no están en inglés llevan «(in Spanish)».
+01-compiling.md | cifras | La columna del error pasa de 28 a 29: el texto de la línea tiene una letra más.
+01-compiling.md | texto | Se quita que los mensajes del compilador están en inglés, y su traducción.
+02-variables.md | cifras | Los números grandes se dicen como se dicen en inglés: «4.3 billion», «2.1 billion», «8 billion», y «from 0 to 255».
+02-variables.md | texto | De la ñ se dice que es una letra del español.
+07-borrowing.md | texto | En el ejercicio de matemáticas, la variable $o$ (que se confunde con un cero) es $b$.
+08-slices.md | cifras | «Hello» ocupa 5 bytes; «Hola», 4.
+08-slices.md | texto | «El Quijote» → «Dr Faustus», de Christopher Marlowe (tiene los mismos 10 bytes); «Platero» → «Dracula»; las palabras con letras de dos bytes son née, façade, soufflé, jalapeño, éclair, élan y über.
+10-lifetimes.md | texto | La cita del Quijote, en inglés. «Sr. Ruiz» → «Mr. Ruiz».
+11-enums.md | texto | El semáforo en ámbar es «Yellow».
+13-collections.md | texto | Los días de la semana y las palabras de los HashMap son otras, con otros hash: las casillas en las que caen no son las del español.
+18-abstraction.md | texto | El nombre que el compilador le pone a cada copia de show tiene otras letras (4show, y no 7muestra).
+21-unsafe.md | texto | Los títulos y las explicaciones de los ejercicios nombran swap, que en inglés se llama igual que lo que hace.
+22-modules.md | texto | «crate» y «cargo» son palabras inglesas corrientes: en vez de traducirlas, se explica por qué se llaman así.
+23-testing.md | texto | Las goteras de la casa son polvo en los rincones («dust»): «lint» es la pelusa.
+24-boundary.md | cifras | El nombre que Rust le pone a la función tiene otras letras: _8frontera6triple → _6border6triple. Y strlen de «hello\0how are you» da 5; el de «hola», 4.
+24-boundary.md | texto | La función doble se llama twice: double es una palabra reservada en C. El ejercicio 3, «Diez años», se llama «Two endings».
+25-measuring.md | cifras | «38{,}4» se escribe 38.4.
+25-measuring.md | texto | Los tiempos son los del ordenador en el que se escribió el libro en español. La frase de Knuth, con sus palabras: «premature optimization is the root of all evil».
+26-words.md | párrafos | Tres más: que no hace falta saber español, qué dice el archivo mancha.txt, y de quién es la traducción (John Ormsby, 1885) y qué es un morisco.
+26-words.md | cifras | El año de la traducción de Ormsby, y los decimales, que se escriben con punto.
+26-words.md | texto | El programa cuenta las palabras del Quijote en español, como en los otros libros de la colección que hacen el mismo proyecto; cada palabra lleva al lado lo que significa. Las frases de las pruebas que no dependen del español están en inglés.
+27-module.md | texto | Los tiempos son los del ordenador en el que se escribió el libro en español. El texto de ejemplo («¡Él, SEÑOR! Él») sigue en español, con su traducción.
+index.md | texto | «Lo que hay ahora» es un índice con enlaces a los capítulos.
