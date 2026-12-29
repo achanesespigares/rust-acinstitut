@@ -630,3 +630,350 @@ ha_pasado⟹has_passed
 // apartado 10: una nota que señala dentro de la propia receta⟹// section 10: a note that points inside the recipe itself
 // apartado 10: sin clavarla, no se le puede preguntar⟹// section 10: without pinning it, you can't ask it anything
 // apartado 3: preguntar a una receta terminada⟹// section 3: asking a finished recipe
+# ── capítulo 21 ──
+con_prestamos⟹with_loans
+con_papeles⟹with_slips
+parte⟹split
+[21] cambia⟹swap
+Caja⟹MyBox
+nueva⟹new
+sitio⟹space
+SAL⟹SALT
+echa⟹add_salt
+rapido⟹fast
+// SAFETY: los dos trozos están dentro de v, y no se pisan.⟹// SAFETY: both slices are inside v, and they don't overlap.
+// SAFETY: sitio no mide cero, y solo se escribe si lo hay.⟹// SAFETY: space isn't zero-sized, and we only write if we got it.
+// SAFETY: p es nuestro, y vive hasta el drop.⟹// SAFETY: p is ours, and it lives until the drop.
+// SAFETY: se pidió en nueva, y drop solo pasa una vez.⟹// SAFETY: it was asked for in new, and drop only happens once.
+// SAFETY: cada p tiene una sola dueña... ¿no?⟹// SAFETY: each p has just one owner... right?
+// SAFETY: i y j están dentro de v, y v es nuestra mientras dure la función.⟹// SAFETY: i and j are inside v, and v is ours for as long as the function lasts.
+// SAFETY: p es nuestro, y sigue vivo hasta el drop.⟹// SAFETY: p is ours, and it stays alive until the drop.
+// SAFETY: viene de nueva, y cada p tiene una sola dueña.⟹// SAFETY: it comes from new, and each p has just one owner.
+// apartado 6: sin unsafe, dos trozos de la misma lista no se pueden prestar a la vez⟹// section 6: without unsafe, two slices of the same list can't be lent out at once
+// apartado 5: con -O da otra cosa⟹// section 5: with -O it gives something else
+// ejercicio 1: (a) y (c); la (b) es el apartado 2⟹// exercise 1: (a) and (c); (b) is section 2
+// ejercicio 3: uno de más⟹// exercise 3: one too many
+// ejercicio 4: sin el assert⟹// exercise 4: without the assert
+// ejercicio 5: dos cocineros y la sal, sin cucharón⟹// exercise 5: two cooks and the salt, with no ladle
+// ejercicio 5, arreglado⟹// exercise 5, fixed
+// ejercicio 6: un interruptor mal hecho⟹// exercise 6: a badly made light switch
+// ejercicio 8: copiar la caja es pedir otro trastero⟹// exercise 8: copying the box is asking for another storage unit
+// apartado 7: llamar a una función unsafe⟹// section 7: calling an unsafe function
+// apartado 4: cuánto tarda Miri⟹// section 4: how long Miri takes
+# ── capítulo 22 ──
+panaderia⟹bakery
+pide⟹order
+barras⟹loaves
+hucha⟹piggy_bank
+Hucha⟹PiggyBank
+monedas⟹coins
+[22] h⟹p
+[22] g⟹q
+tienda⟹store
+apunta⟹jot_down
+caja⟹my_box
+rompe⟹smash
+fraccion⟹fraction
+partes⟹parts
+hornos⟹ovens
+dado⟹die
+cara⟹face
+rand_viejo⟹old_rand
+"van {barras}"⟹"{loaves} coming up"
+"en .ordenes"⟹"in .ordenes"
+// apartado 2: la Caja del capítulo 21, con llave⟹// section 2: the MyBox from chapter 21, with a lock
+// SAFETY: viene de nueva, y nadie más puede tocarlo.⟹// SAFETY: it comes from new, and nobody else can touch it.
+// ejercicio 1: (a) y (b)⟹// exercise 1: (a) and (b)
+// apartado 5: cada módulo, en su archivo; y ejercicio 5⟹// section 5: each module, in its own file; and exercise 5
+// apartados 6 y 7: un dado, con cargo⟹// sections 6 and 7: a die, with cargo
+// apartado 7: qué versiones valen, según el paquete que usa Cargo⟹// section 7: which versions will do, according to the package Cargo uses
+// ejercicio 7 y 8⟹// exercises 7 and 8
+// apartado 9: pub(crate), super y pub use⟹// section 9: pub(crate), super and pub use
+# ── capítulo 23 ──
+tres_barras⟹three_loaves
+ninguna⟹no_loaves
+[23] h⟹p
+[23] saca⟹take_out
+saca_dos⟹takes_out_two
+saca_todas⟹takes_out_all
+no_hay_tanto⟹not_enough
+aprobados⟹count_passing
+iguales⟹equal
+medio⟹half
+tercio⟹third
+unidad⟹unit
+pruebas⟹tests
+la_unidad⟹the_unit
+bisiesto⟹leap
+anyo⟹year
+primo⟹is_prime
+esta_en_medio⟹in_between
+cobra_bien⟹charges_correctly
+en_2024_si⟹yes_in_2024
+en_2023_no⟹not_in_2023
+de_dos⟹of_two
+los_de_euler⟹eulers
+salida⟹output
+"falla con {n}"⟹"fails with {n}"
+// apartados 3 y 5: las pruebas del módulo y el ejemplo de la documentación, con cargo⟹// sections 3 and 5: the module's tests and the example in the documentation, with cargo
+/// Lo que cuestan unas barras de pan.⟹/// What a few loaves of bread cost.
+/// assert_eq!(panaderia::precio(3), 6);⟹/// assert_eq!(bakery::price(3), 6);
+// apartado 8: proptest⟹// section 8: proptest
+// ejercicios 1, 3, 5, 6 y 8⟹// exercises 1, 3, 5, 6 and 8
+// ejercicio 4 y apartado 6: Clippy⟹// exercise 4 and section 6: Clippy
+// apartado 6: la errata de las fracciones, que compila y miente; y apartado 9⟹// section 6: the typo in the fractions, which compiles and lies; and section 9
+// src/panaderia.rs⟹// src/bakery.rs
+# ── capítulo 24 ──
+[24] doble⟹twice
+[24] h⟹p
+[24] suma_uno⟹add
+frontera⟹border
+libfrontera⟹libborder
+libdoble⟹libtwice
+[24] sale⟹out
+[24] listo⟹done
+frio⟹cold
+grados⟹degrees
+tira⟹discard
+divide_bien⟹divide_safely
+aplica⟹apply
+mas_uno⟹plus_one
+TIPO⟹TYPE
+MezclaC⟹MixedC
+mezcla⟹mixed
+siete⟹seven
+vocales⟹vowels
+cuadrados⟹squares
+cruzando⟹crossing
+"listo"⟹"done"
+b"hola\0que tal\0"⟹b"hello\0how are you\0"
+"sigo aquí"⟹"still here"
+b"murcielago"⟹b"education"
+// SAFETY: quien llama promete que en p hay n números.⟹// SAFETY: the caller promises that there are n numbers at p.
+// SAFETY: quien llama promete que p es un texto que acaba en cero.⟹// SAFETY: the caller promises that p is a text that ends in zero.
+// 1: no se puede⟹// 1: it can't be done
+// 0: todo bien⟹// 0: all good
+/// En p hay n números.⟹/// There are n numbers at p.
+/// h viene de nueva.⟹/// p comes from new.
+/// h viene de nueva, y no se ha tirado antes.⟹/// p comes from new, and hasn't been discarded before.
+/// sale es una dirección buena.⟹/// out is a good address.
+/// p es un texto que acaba en cero.⟹/// p is a text that ends in zero.
+// la biblioteca de los apartados 1, 2, 5, 6, 7 y 11, compilada como cdylib, y Python con ctypes⟹// the library for sections 1, 2, 5, 6, 7 and 11, compiled as a cdylib, and Python with ctypes
+// apartados 8 y 9: PyO3, y lo que tarda cada cosa⟹// sections 8 and 9: PyO3, and how long each thing takes
+// apartado 10 y ejercicio 1: lo que el compilador no deja cruzar⟹// section 10 and exercise 1: what the compiler won't let across
+"~ sin restype:"⟹"~ without restype:"
+f"~ doble: python {python:.3f} s, cruzando {cruzando:.3f} s, {cruzando / python:.1f} veces"⟹f"~ twice: python {python:.3f} s, crossing {crossing:.3f} s, {crossing / python:.1f} times"
+f"~ cuadrados: python {tp:.3f} s, rust {tr:.4f} s, {tp / tr:.0f} veces"⟹f"~ squares: python {tp:.3f} s, rust {tr:.4f} s, {tp / tr:.0f} times"
+"./libfrontera.so"⟹"./libborder.so"
+"./libdoble.so"⟹"./libtwice.so"
+# ── capítulo 25 ──
+[25] doble⟹twice
+tirado⟹ignored
+mirado⟹watched
+[25a] con⟹with
+[25c] con⟹with_it
+ordena⟹sort
+mediana⟹median
+medidas⟹measurements
+filas⟹rows
+columnas⟹columns
+en_vec⟹in_vec
+en_hash⟹in_hash
+fuente⟹source
+mas⟹more
+orden⟹order
+anotado⟹annotated
+solo⟹alone
+saltos⟹jumps
+tiempos⟹times
+mide⟹measure
+serie⟹series
+enlazada⟹linked
+barajado⟹shuffled
+enorden⟹in_order
+en_python⟹in_python
+cuadrados_python⟹squares_python
+cuadrados_rust⟹squares_rust
+"Vec, en orden"⟹"Vec, in order"
+"Lista enlazada"⟹"Linked list"
+"Vec, a saltos"⟹"Vec, jumping around"
+// Capítulo 25, apartados 1 y 2: el cronómetro, con y sin -O, y el resultado tirado.⟹// Chapter 25, sections 1 and 2: the stopwatch, with and without -O, and the result thrown away.
+"~ sin -O: {:?}"⟹"~ without -O: {:?}"
+"~ con -O: {:?}"⟹"~ with -O: {:?}"
+"~ resultado tirado: {:?}"⟹"~ result ignored: {:?}"
+"el tirado tarda menos de un microsegundo: {}"⟹"the ignored one takes less than a microsecond: {}"
+"~ con black_box: {:?}"⟹"~ with black_box: {:?}"
+"con black_box tarda más de un milisegundo: {}"⟹"with black_box it takes more than a millisecond: {}"
+// Capítulo 25: las cuentas de los ejercicios y de las conexiones, y dos medidas de los ejercicios.⟹// Chapter 25: the calculations in the exercises and the connections, and two measurements from the exercises.
+// Ejercicio 2⟹// Exercise 2
+"ejercicio 2: suma {}, media {:.1}, mediana {}"⟹"exercise 2: sum {}, mean {:.1}, median {}"
+// Conexiones: el bar⟹// Connections: the bar
+"el bar: media {:.0}, mediana {}"⟹"the bar: mean {:.0}, median {}"
+// Ejercicio 5: 10 s, ordena 92 %, lee 2 %⟹// Exercise 5: 10 s, sort 92%, read 2%
+"ejercicio 5: lee 10 veces más rápida, {:.2} s; ordena, {:.2} s"⟹"exercise 5: read 10 times faster, {:.2} s; sort, {:.2} s"
+// Ejercicio 4: filas o columnas⟹// Exercise 4: rows or columns
+"~ ejercicio 4: filas {:?}, columnas {:?}"⟹"~ exercise 4: rows {:?}, columns {:?}"
+"ejercicio 4: suman lo mismo: {}"⟹"exercise 4: they add up to the same: {}"
+// Ejercicio 7: buscar entre diez nombres⟹// Exercise 7: looking up a name among ten
+"~ ejercicio 7: Vec {:.1} ns, HashMap {:.1} ns por búsqueda"⟹"~ exercise 7: Vec {:.1} ns, HashMap {:.1} ns per lookup"
+"ejercicio 7: encuentran lo mismo: {}; el Vec va más deprisa: {}"⟹"exercise 7: they find the same: {}; the Vec is faster: {}"
+// Capítulo 25, apartado 6: el programa de las notas, que perfila 25-medir-c.py con callgrind.⟹// Chapter 25, section 6: the program with the grades, which 25-medir-c.py profiles with callgrind.
+// Capítulo 25, apartado 7: lo que debía del capítulo 24, medido siete veces⟹// Chapter 25, section 7: what I owed from chapter 24, measured seven times
+"""Capítulo 25, apartado 6 y A fondo 9: contar instrucciones con callgrind."""⟹"""Chapter 25, section 6 and In depth 9: counting instructions with callgrind."""
+"lee"⟹"read"
+"ordena"⟹"sort"
+"mediana"⟹"median"
+# Las notas, con la burbuja⟹# The grades, with the bubble sort
+"programa.rs"⟹"program.rs"
+f"~ con la burbuja: {total:,} instrucciones; ordena {partes['ordena']:,}, lee {partes['lee']:,}, mediana {partes['mediana']:,}"⟹f"~ with the bubble sort: {total:,} instructions; sort {parts['sort']:,}, read {parts['read']:,}, median {parts['median']:,}"
+"ordena se lleva más del 90 %:"⟹"sort takes more than 90%:"
+"| lee, menos del 2 %:"⟹"| read, less than 2%:"
+f"~ sin callgrind {solo * 1000:.0f} ms, con callgrind {con * 1000:.0f} ms"⟹f"~ without callgrind {alone * 1000:.0f} ms, with callgrind {with_it * 1000:.0f} ms"
+# Con sort_unstable⟹# With sort_unstable
+"ordena(&mut notas);"⟹"sort(&mut grades);"
+"notas.sort_unstable();"⟹"grades.sort_unstable();"
+"con sort_unstable, la mediana:"⟹"with sort_unstable, the median:"
+f"~ con sort_unstable: {total_q:,} instrucciones"⟹f"~ with sort_unstable: {total_q:,} instructions"
+"con sort_unstable, menos de la décima parte:"⟹"with sort_unstable, less than a tenth:"
+# La suma del apartado 1, dos veces⟹# The sum from section 1, twice
+f"~ la suma: {a:,} y {b:,} instrucciones"⟹f"~ the sum: {a:,} and {b:,} instructions"
+"dos veces, el mismo número:"⟹"twice, the same number:"
+# En orden y a saltos: el mismo trabajo, distinto tiempo⟹# In order and jumping around: the same work, a different time
+"orden"⟹"order"
+"saltos"⟹"jumps"
+f"~ en orden {orden:,} instrucciones, a saltos {saltos:,}"⟹f"~ in order {order:,} instructions, jumping around {jumps:,}"
+"casi las mismas (menos de una por cada millón de diferencia):"⟹"almost the same (less than one in a million apart):"
+f"~ tiempo de las sumas: en orden {tiempos['orden']}, a saltos {tiempos['saltos']}"⟹f"~ time spent adding: in order {times['order']}, jumping around {times['jumps']}"
+"los cuadrados dan lo mismo:"⟹"the squares give the same:"
+f"~ doble: python {dp:.4f} s, cruzando {dc:.4f} s, {dc / dp:.1f} veces"⟹f"~ twice: python {dp:.4f} s, crossing {dc:.4f} s, {dc / dp:.1f} times"
+"Rust, más de veinte veces más rápido:"⟹"Rust, more than twenty times faster:"
+"cruzar la frontera, más lento que quedarse en Python:"⟹"crossing the border, slower than staying in Python:"
+"{r}, en {:?}"⟹"{r}, in {:?}"
+// trocea el texto en números⟹// splits the text into numbers
+// el método de la burbuja⟹// bubble sort
+// coge la del medio⟹// takes the one in the middle
+# ── capítulo 26 ──
+distintas⟹different
+todas⟹all
+palabras⟹words
+una_frase⟹a_sentence
+vacio⟹empty
+solo_signos⟹only_punctuation
+tilde⟹accent
+enie⟹enye
+dieresis⟹diaeresis
+guion⟹hyphen
+por⟹times_sign
+minusculas⟹lowercase
+[26] mitad⟹middle
+[26] corte⟹cut_point
+Djb2Rapido⟹FastDjb2
+solas⟹once
+cuenta_djb2⟹count_djb2
+[26] partes⟹pieces
+con_hilos⟹with_threads
+mapas⟹maps
+ordenadas⟹sorted
+mediana_ms⟹median_ms
+veinte⟹twenty
+largas⟹long_ones
+sin_filtro⟹no_filter
+sin_mirar⟹without_looking
+estambul⟹istanbul
+despues⟹after
+maximo⟹maximum
+minimo⟹minimum
+"{} bytes: {texto}"⟹"{} bytes: {text}"
+"No se puede: {e}"⟹"It can't be done: {e}"
+"el sol y el mar y el cielo"⟹"the sun and the sea and the sky"
+"{} distintas"⟹"{} different"
+"no se puede leer quijote.txt"⟹"can't read quijote.txt"
+"{total} palabras, {} distintas"⟹"{total} words, {} different"
+"{} distintas; «sí», {} veces"⟹"{} different; “sí”, {} times"
+"bien-hecho"⟹"well-made"
+"bien"⟹"well"
+"hecho"⟹"made"
+"año 1605"⟹"year 1605"
+[26-9] "año"⟹"year"
+[26-10] "año"⟹"año"
+"palabras,"⟹"words,"
+"distintas"⟹"different"
+// … y se ordena y se escribe como antes⟹// … and it's sorted and printed as before
+// Capítulo 26, apartado 5: el libro entero, con una copia por palabra.⟹// Chapter 26, section 5: the whole book, with one copy per word.
+// Capítulo 26, apartado 7: el libro entero, sin copias.⟹// Chapter 26, section 7: the whole book, without copies.
+// Capítulo 26, apartado 8: el libro entero, sin copias y con dos hilos.⟹// Chapter 26, section 8: the whole book, without copies and with two threads.
+"{palabras} palabras, {} distintas"⟹"{words} words, {} different"
+"corte en el byte {} (la mitad es {})"⟹"cut at byte {} (the middle is {})"
+// Capítulo 26: los ejercicios, la ley de Zipf, el hash de C y los hilos.⟹// Chapter 26: the exercises, Zipf's law, C's hash and the threads.
+// Ejercicio 1⟹// Exercise 1
+"de la 11 a la 20: {}"⟹"from 11 to 20: {}"
+// Ejercicio 3⟹// Exercise 3
+"una sola vez: {}"⟹"only once: {}"
+// Ejercicio 4⟹// Exercise 4
+"las más largas (letras, bytes): {largas:?}"⟹"the longest ones (letters, bytes): {long_ones:?}"
+// Ejercicio 5⟹// Exercise 5
+"sin filtro: {total} trozos, {} distintos; el primero {:?}"⟹"without the filter: {total} pieces, {} different; the first one {:?}"
+// Ejercicio 7: cortar sin mirar⟹// Exercise 7: cutting without looking
+"la mitad, {mitad}, ¿entre dos letras? {}"⟹"the middle, {middle}, between two letters? {}"
+"alrededor del corte: «{}|{}»"⟹"around the cut: “{}|{}”"
+"sin mirar: {total} palabras, {} distintas; las diez primeras iguales: {}"⟹"without looking: {total} words, {} different; the same top ten: {}"
+// Ejercicio 8⟹// Exercise 8
+"«İ» en minúsculas: {:?}"⟹"“İ” in lowercase: {:?}"
+"partiendo primero: {antes:?}; pasando antes a minúsculas: {despues:?}"⟹"splitting first: {before:?}; turning it into lowercase first: {after:?}"
+// La ley de Zipf⟹// Zipf's law
+"Zipf: puesto {r}, «{p}», {n} veces, {r} × {n} = {}"⟹"Zipf: rank {r}, “{p}”, {n} times, {r} × {n} = {}"
+"Zipf, del puesto 2 al 1000: de {minimo} a {maximo}"⟹"Zipf, from rank 2 to 1000: from {minimum} to {maximum}"
+// A fondo 10: el hash de C⟹// In depth 10: C's hash
+"con djb2, lo mismo: {}"⟹"with djb2, the same: {}"
+// Ejercicio 6⟹// Exercise 6
+"{n} hilos, lo mismo: {}"⟹"{n} threads, the same: {}"
+"{n} hilos {:.1} ms"⟹"{n} threads {:.1} ms"
+f"~ Python, contar: {statistics.median(tiempos):.2f} s"⟹f"~ Python, counting: {statistics.median(times):.2f} s"
+[26] "pingüino"⟹"pingüino"
+[26] "sí"⟹"sí"
+# ── capítulo 27 ──
+[27] mitad⟹half
+mitades⟹halves
+mas_comunes⟹most_common
+cuenta_suelta⟹count_unlocked
+dos_hilos⟹two_threads
+hilos⟹threads
+trozos⟹pieces
+con_counter⟹with_counter
+llamada⟹call
+[27] primera⟹first_word
+"n tiene que ser al menos 1"⟹"n has to be at least 1"
+/// Contar palabras, con el motor en Rust.⟹/// Counting words, with the engine in Rust.
+/// Cuántas veces sale cada palabra, en minúsculas.⟹/// How many times each word appears, in lowercase.
+/// Las n palabras que más salen, de más a menos.⟹/// The n words that appear most, from most to least.
+/// Cuántas palabras distintas hay. Solo devuelve un número.⟹/// How many different words there are. It only returns a number.
+/// Como cuenta, pero suelta el GIL mientras cuenta.⟹/// Like count, but it lets go of the GIL while it counts.
+/// La primera palabra del texto. Tiene un fallo: no piensa en un texto sin palabras.⟹/// The first word in the text. It has a bug: it doesn't think of a text without words.
+// Capítulo 27: el módulo palabras (27-modulo-a.librs), compilado con PyO3 y usado desde Python, que lee "quijote.txt"⟹// Chapter 27: the module words (27-modulo-a.librs), compiled with PyO3 and used from Python, which reads "quijote.txt"
+// Capítulo 27, A fondo: tocar un objeto de Python sin el GIL no compila (27-modulo-b.librs)⟹// Chapter 27, In depth: touching a Python object without the GIL doesn't compile (27-modulo-b.librs)
+# Apartado 1: lo mismo que Counter⟹# Section 1: the same as Counter
+"cuenta devuelve un"⟹"count returns a"
+"con"⟹"with"
+"palabras; igual que Counter:"⟹"words; the same as Counter:"
+"las diez primeras, iguales:"⟹"the top ten, the same:"
+"distintas:"⟹"different:"
+"la ayuda:"⟹"the help:"
+# Apartado 2: la frontera, llamada a llamada⟹# Section 2: the border, call by call
+# un HashMap no guarda orden: se ordena por veces para que la salida sea siempre la misma⟹# a HashMap keeps no order: it is sorted by times so that the output is always the same
+'palabras.cuenta(b"hola")'⟹'words.count(b"hello")'
+'palabras.cuenta(None)'⟹'words.count(None)'
+'palabras.cuenta("\\ud800 hola")'⟹'words.count("\\ud800 hello")'
+'palabras.mas_comunes("sí", 0)'⟹'words.most_common("yes", 0)'
+'palabras.mas_comunes("sí", -1)'⟹'words.most_common("yes", -1)'
+'palabras.primera("1605")'⟹'words.first_word("1605")'
+"| ¿es Exception?"⟹"| is it an Exception?"
+"¡Hola, mundo!"⟹"Hello, world!"
+# Apartado 5: dos hilos de Python, con el GIL y sin él⟹# Section 5: two Python threads, with the GIL and without it
+"dos hilos, con el GIL, igual:"⟹"two threads, with the GIL, the same:"
+"dos hilos, sin el GIL, igual:"⟹"two threads, without the GIL, the same:"
+# Ejercicio 5: las diez primeras, en Python o en Rust⟹# Exercise 5: the top ten, in Python or in Rust
+"Counter(cuenta).most_common(10) == mas_comunes(10):"⟹"Counter(count).most_common(10) == most_common(10):"
+f"~ Python con Counter {mediana_ms(lambda: con_counter(texto), 3):.0f} ms; Rust, el dict entero {mediana_ms(lambda: palabras.cuenta(texto)):.1f} ms"⟹f"~ Python with Counter {median_ms(lambda: with_counter(text), 3):.0f} ms; Rust, the whole dict {median_ms(lambda: words.count(text)):.1f} ms"
+f"~ solo contar {mediana_ms(lambda: palabras.distintas(texto)):.1f} ms; diez primeras {mediana_ms(lambda: palabras.mas_comunes(texto, 10)):.1f} ms"⟹f"~ just counting {median_ms(lambda: words.different(text)):.1f} ms; top ten {median_ms(lambda: words.most_common(text, 10)):.1f} ms"
+f"~ dos hilos con el GIL {mediana_ms(lambda: dos_hilos(palabras.cuenta)):.1f} ms; sin el GIL {mediana_ms(lambda: dos_hilos(palabras.cuenta_suelta)):.1f} ms"⟹f"~ two threads with the GIL {median_ms(lambda: two_threads(words.count)):.1f} ms; without the GIL {median_ms(lambda: two_threads(words.count_unlocked)):.1f} ms"
+f"~ diez primeras en Python, sobre el dict de Rust {mediana_ms(lambda: Counter(palabras.cuenta(texto)).most_common(10)):.1f} ms"⟹f"~ top ten in Python, over the dict from Rust {median_ms(lambda: Counter(words.count(text)).most_common(10)):.1f} ms"

@@ -62,3 +62,114 @@ pin retain_mut is_pending b_ paella task Poll future poll_fn poll Ready Pending 
 "VmHWM"
 "Threads"
 // 5050
+// src/main.rs
+"ana"
+"luis"
+///
+/// ```
+as_mut_ptr
+from_raw_parts_mut
+Layout
+dealloc
+is_null
+from_raw
+into_raw
+as_ptr
+get_unchecked
+should_panic
+NAN
+/// # Safety
+b"aeiou"
+c_char
+strlen
+from_raw_parts
+CStr
+triple
+from_ptr
+to_bytes
+null
+import
+ctypes
+CDLL
+except
+Exception
+__name__
+argtypes
+c_double
+restype
+pack
+hex
+POINTER
+c_int
+c_size_t
+c_void_p
+c_uint
+is
+class
+def
+__enter__
+__exit__
+with
+byref
+value
+CFUNCTYPE
+lambda
+c_char_p
+calc
+BaseException
+perf_counter
+range
+python
+tp
+tr
+"eva"
+"pau"
+"noa"
+"leo"
+"ivan"
+"sara"
+"teo"
+"rustc"
+"--edition"
+"-o"
+"valgrind"
+"--tool=callgrind"
+"--callgrind-out-file=cg.out"
+"callgrind_annotate"
+"--inclusive=yes"
+"cg.out"
+"([\d,]+) \(100\.0%\)\s+PROGRAM TOTALS"
+"q.rs"
+"dead_code"
+"s.rs"
+"h.rs"
+"25-medir-c.saltos"
+black_box debug_assertions as_nanos as_micros partial_cmp bar pathlib re subprocess run check True capture_output text stdout search group Path read_text write_text strip total_q stderr statistics timeit median repeat number dp dc divan bench Bencher
+is_alphabetic to_lowercase then split_at values is_char_boundary BuildHasherDefault Hasher Djb2 wrapping_mul finish default it keys vs vm Counter open encoding read lower isalpha most_common append
+"mancha.txt"
+"espana.txt"
+"¡Él, SEÑOR!"
+"[{p}] → [{m}]"
+"En un lugar de la Mancha"
+"¿¡—!?"
+"¡ÉL!"
+"él"
+"SEÑOR"
+"señor"
+"PINGÜINO"
+"pingüino"
+"3×4"
+"Sí y SÍ"
+"quijote.txt"
+"quijote"
+"sancho"
+"dulcinea"
+"rocinante"
+"rust"
+"İstanbul"
+"İ"
+"~ SipHash {:.1} ms, djb2 {:.1} ms"
+"utf-8"
+concurrent futures ThreadPoolExecutor ts dict __doc__ sorted items key kv eval isinstance update
+"¡Él, SEÑOR! Él"
+"→"

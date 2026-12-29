@@ -25,7 +25,7 @@ CONOCIDOS = {x for l in F.read_text(encoding="utf-8").splitlines() for x in ([l]
 def lee():
     comunes, propios = {}, {}
     for n, l in enumerate((EN / "nombres.txt").read_text(encoding="utf-8").splitlines(), 1):
-        if not l.strip() or l.startswith("# "):
+        if not l.strip() or l.startswith("# ") and (n < 9 or "⟹" not in l):      # «# …⟹# …» es un comentario de Python
             continue
         if l.count("⟹") != 1:
             raise SystemExit(f"nombres.txt:{n}: hace falta un «⟹» y solo uno")
@@ -93,6 +93,8 @@ def traduce(t, capitulo=None, avisa=None, py=False):
                 return tab[s]
             if g == "nom" and s[0] == "_" and s[1:] in tab:                  # _sobra: una variable que no se usa
                 return "_" + tab[s[1:]]
+            if g == "cad" and py and s.startswith('"""') and "fn " in s:       # un programa de Rust dentro de uno de Python
+                return '"""' + traduce(s[3:-3], capitulo, avisa) + '"""'
             if g == "cad":
                 nuevo = huecos(s, tab)
                 if avisa is not None and s not in CONOCIDOS and re.search(r"[^\W\d_]{2,}|\b[yoe]\b|[^\x00-\x7f]", re.sub(r"^\w*#*\"|\{[^{}]*\}|\\u\{[^}]*\}|\\.", " ", s)):
