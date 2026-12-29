@@ -11,7 +11,7 @@ subtitle: The compiler's calendar
 
 At a museum there is an exhibition that runs from June 1 to June 30. If you draw it on a calendar, it's **a bar**. Your visit, from the 10th to the 12th, is another bar, a shorter one. The visit is fine if its bar fits **inside** the other one.
 
-Now you're offered a double pass. It's good for two exhibitions: one ends on the 15th and the other, on the 30th. They won't tell you which of the two you'll get until you arrive. Until what day can you safely go?
+Now you're offered a double pass. It's good for two exhibitions: one ends on the 15th and the other on the 30th. They won't tell you which of the two you'll get until you arrive. Until what day can you safely go?
 
 Until the 15th. If you don't know which one it will be, you can only count on **the one that ends first**.
 
@@ -25,7 +25,7 @@ A borrow can't outlast what was borrowed. But how does the compiler know? And wh
 
 Each piece of data has a **lifetime**: from when it's created until it disappears. And each borrow has another: from when it's borrowed until the last time it's used. The compiler draws them as bars and checks that the borrow's bar fits inside the data's.
 
-It almost always does it on its own. But at the boundary of a function it can't, because **it only reads the signature**, never the body. And if the signature doesn't make clear whose the borrow that comes out is, you have to say so yourself.
+It almost always does it on its own. But at the boundary of a function it can't, because **it only reads the signature**, never the body. And if the signature doesn't make clear who the borrow that comes out belongs to, you have to say so yourself.
 
 To do that, lifetimes are given names: `'a`, which is read “tick a” or “lifetime a”. An apostrophe and a letter.
 
@@ -49,7 +49,7 @@ fn main() {
 ```
 
 ```{anywidget} ../widgets/traza-rust.mjs
-{"archivo":"datos/trazas/10-vidas-1.json","config":{"etiqueta":"lifetimes","idea":"The blue bar is the data's lifetime. The gold one, the borrow's. The gold one fits inside the blue one.","titulo":"A visit within the dates","vidas":[{"nombre":"book","de":2,"a":6},{"nombre":"visitor","de":3,"a":4,"presta":"book"}]}}
+{"archivo":"datos/trazas/10-vidas-1.json","config":{"etiqueta":"lifetimes","idea":"The blue bar is the data's lifetime. The gold one is the borrow's. The gold one fits inside the blue one.","titulo":"A visit within the dates","vidas":[{"nombre":"book","de":2,"a":6},{"nombre":"visitor","de":3,"a":4,"presta":"book"}]}}
 ```
 
 `book` lives until the last `}`. The borrow in `visitor` ends on line 4, which is the last one where it's used. Everything is in order.
@@ -75,7 +75,7 @@ fn main() {
 
 `book` dies on line 6 and `visitor` is used on line 7. The message, `does not live long enough`, means exactly that.
 
-### 3 · Whose is what comes out?
+### 3 · What comes out: whose is it?
 
 So far, the compiler sees everything. The difficulties start with a function that receives **two** borrows and returns **one**:
 
@@ -139,7 +139,7 @@ The body of the function hasn't changed by a single letter, and the program does
 ### 5 · Until the first one ends
 
 :::{tip} Predict
-Now `moon` lives a shorter time than `sun`. Does it compile?
+Now `moon` doesn't live as long as `sun`. Does it compile?
 :::
 
 ```rust
@@ -162,7 +162,7 @@ fn main() {
 {"archivo":"datos/trazas/10-vidas-5.json","config":{"etiqueta":"E0597","idea":"winner fits inside the bar for sun, but not inside the one for moon. And it has to fit in both.","titulo":"The one that ends first","vidas":[{"nombre":"sun","de":6,"a":13},{"nombre":"moon","de":9,"a":11},{"nombre":"winner","de":10,"a":12,"presta":["sun","moon"]}]}}
 ```
 
-No, and it's just as well: the longer one is “moon”, so on line 12 it would be reading a string that has already been freed.
+No, and it's just as well: the longer one is “moon”, so line 12 would be reading a string that has already been freed.
 
 What if `sun` were the longer one? It wouldn't compile either. The compiler doesn't look at which strings they are, or at what the function does inside: it trusts the signature, and the signature says “from either of the two”.
 
@@ -230,7 +230,7 @@ fn main() {
 {"archivo":"datos/trazas/10-vidas-7.json","config":{"etiqueta":"Student<'a>","idea":"The student doesn't have their name: they have a note of where it is. The string belongs to list.","titulo":"A name on loan","vidas":[{"nombre":"list","de":7,"a":10},{"nombre":"ana","de":8,"a":9,"presta":"list"}]}}
 ```
 
-`Student<'a>` is read: “a student that **can't outlive** what it's looking at”. Not a single letter has been copied, and in exchange `ana` is tied to `list`. If someone throws the list away, the student is no use:
+`Student<'a>` is read: “a student that **can't outlive** what it's looking at”. Not a single letter has been copied, and in exchange `ana` is tied to `list`. If someone throws the list away, the student is useless:
 
 ```rust
 struct Student<'a> {
@@ -290,7 +290,7 @@ fn motto() -> &'static str {
 }
 ```
 
-No borrow goes in, so the compiler can't guess whose the one that comes out is. `'static` answers: nobody's, it will always be there.
+No borrow goes in, so the compiler can't guess who the one that comes out belongs to. `'static` answers: to nobody, it will always be there.
 
 Sometimes the compiler suggests `'static` to fix an error. Be suspicious: it almost always means that the data should be a `String`.
 ::::
@@ -299,7 +299,7 @@ Sometimes the compiler suggests `'static` to fix an error. Be suspicious: it alm
 :class: seealso
 | | Rust | C | Python |
 |---|---|---|---|
-| Returning one of two borrows | You have to say whose it is | It isn't said, and you have to read the manual | You return it, and that's that |
+| Returning one of two borrows | You have to say whose it is | Nothing says so, and you have to read the manual | You return it, and that's that |
 | Returning a borrow of one of the function's variables | Doesn't compile | Compiles, with a warning, and fails | No problem: the data stays alive |
 | A `struct` that looks at a string from outside | `struct Student<'a>` | `char *name`, and a comment | It's always like that |
 | Who knows how long it's good for? | The compiler | Whoever programmed it | Python, while it runs |
@@ -311,7 +311,7 @@ Checked with Rust 1.100, GCC 13 and Python 3.13.
 
 ## Connections
 
-- **Math.** A lifetime is an interval. “The borrow fits in the data” is an inclusion, $B \subseteq D$. And the lifetime `'a` in `longer` is an intersection: what comes out is good in $A \cap B$.
+- **Math.** A lifetime is an interval. “The borrow fits in the data” is an inclusion, $R \subseteq D$. And the lifetime `'a` in `longer` is an intersection: what comes out is good in $A \cap B$.
 - **History.** The idea comes from university research: Rust's authors [acknowledge the influence](https://doc.rust-lang.org/reference/influences.html) of ML Kit and of Cyclone, an experimental C that set out to be safe.
 
 ```{anywidget} ../widgets/hilo.mjs
@@ -324,9 +324,9 @@ Checked with Rust 1.100, GCC 13 and Python 3.13.
 
 ## What is still missing
 
-This is the end of Part II, the hardest in the book. **Ownership, borrowing and lifetimes**: what is most Rust about Rust has now been told. From here on, it's all about using it.
+This is the end of Part II, the hardest in the book. **Ownership, borrowing and lifetimes**: we've now covered what makes Rust Rust. From here on, it's all about using it.
 
-And to use it, one piece is missing. A `struct` is for saying “and”: a student has a name **and** a grade. But how do you say “**or**”? A traffic light is red, yellow **or** green. A payment is in cash, by a card that has one number **or** with a phone that has another. What type is that?
+And to use it, one piece is missing. A `struct` is for saying “and”: a student has a name **and** a grade. But how do you say “**or**”? A traffic light is red, yellow **or** green. A payment is in cash, with a card that has one number **or** with a phone that has another. What type is that?
 
 ## Exercises
 
@@ -347,14 +347,14 @@ And to use it, one piece is missing. A `struct` is for saying “and”: a stude
    ```text
    (a) fn f(x: &str) -> usize
    (b) fn f(x: &str) -> &str
-   (q) fn f(x: &str, n: usize) -> &str
+   (c) fn f(x: &str, n: usize) -> &str
    (d) fn f(x: &str, y: &str) -> &str
    (e) fn f(x: &str, y: &str) -> String
    ```
 
 3. **Two fixes.** The program in section 5 doesn't compile. Fix it in two ways, moving **just one line** in each and without touching `longer`.
 
-4. **True or false.** (a) Writing `'a` makes a piece of data live longer. (b) A borrow can last less than the borrowed data. (c) A program with many `'a`s is slower. (d) `"hello"` lives until the program ends.
+4. **True or false.** (a) Writing `'a` makes a piece of data live longer. (b) A borrow can end before the borrowed data does. (c) A program with many `'a`s is slower. (d) `"hello"` lives until the program ends.
 
 5. **A real greeting.** Fix the function `greet` from section 9.
 

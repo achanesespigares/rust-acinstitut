@@ -3,24 +3,47 @@
 00-how-to-read.md | texto | Se dice que lo que GitHub vuelve a comprobar en cada cambio es la edición original, en español. Los libros de la colección que no están en inglés llevan «(in Spanish)».
 01-compiling.md | cifras | La columna del error pasa de 28 a 29: el texto de la línea tiene una letra más.
 01-compiling.md | texto | Se quita que los mensajes del compilador están en inglés, y su traducción.
+01-compiling.md | texto | Corregido un error del original (el español sigue igual): el ejecutable mide 445 kB, no 435 (eso son KiB), y el `!` no es parte del nombre de la macro, sino la señal de que lo es.
 02-variables.md | cifras | Los números grandes se dicen como se dicen en inglés: «4.3 billion», «2.1 billion», «8 billion», y «from 0 to 255».
 02-variables.md | texto | De la ñ se dice que es una letra del español.
+02-variables.md | texto | Corregido un error del original (el español sigue igual): en un char caben casi todos los emojis, no todos (una bandera son dos caracteres).
+04-deciding.md | texto | Se dice que en España las notas van de cero a diez y se aprueba con un cinco.
+05-functions.md | texto | En la tabla, la función doble de C se llama twice, y se dice por qué: double es el nombre de un tipo.
+06-ownership.md | texto | Corregido un error del original (el español sigue igual): lo del trait Copy no es la última frase del error E0382, sino una de las tres.
 07-borrowing.md | texto | En el ejercicio de matemáticas, la variable $o$ (que se confunde con un cero) es $b$.
 08-slices.md | cifras | «Hello» ocupa 5 bytes; «Hola», 4.
 08-slices.md | texto | «El Quijote» → «Dr Faustus», de Christopher Marlowe (tiene los mismos 10 bytes); «Platero» → «Dracula»; las palabras con letras de dos bytes son née, façade, soufflé, jalapeño, éclair, élan y über.
+08-slices.md | texto | Corregido un error del original (el español sigue igual): lo que cambia en la línea 4 es el bloque al que apunta list, no la dirección del bloque 1; y hay emojis de tres bytes.
 10-lifetimes.md | texto | La cita del Quijote, en inglés. «Sr. Ruiz» → «Mr. Ruiz».
 11-enums.md | texto | El semáforo en ámbar es «Yellow».
 13-collections.md | texto | Los días de la semana y las palabras de los HashMap son otras, con otros hash: las casillas en las que caen no son las del español.
+14-traits.md | texto | Corregido un error del original (el español sigue igual): el cuadrado y el círculo no caben en un array porque son dos tipos distintos; medir, miden lo mismo (8 bytes).
+15-closures.md | texto | Corregido un error del original (el español sigue igual): la norma es un mínimo («at least up to that mark»), como en el programa, y no «hasta la marca».
+16-box.md | texto | Corregido un error del original (el español sigue igual): las closures no caben en el mismo Vec porque cada una es de un tipo; pueden medir lo mismo.
+17-borrow-checker.md | cifras | Corregido un error del original (el español sigue igual): a la orden que enseña el MIR le falta --edition 2024 (sin ella fallan los programas del capítulo 20), y lo que da sale ya un poco simplificado.
 18-abstraction.md | texto | El nombre que el compilador le pone a cada copia de show tiene otras letras (4show, y no 7muestra).
+18-abstraction.md | cifras | Corregido un error del original (el español sigue igual): la pista del ejercicio 8 manda al apartado 9 del capítulo 3, no al 8.
+18-abstraction.md | texto | Las «casas» de la memoria, que son del libro de C y aquí no se han explicado, son bytes.
+19-threads.md | texto | Corregido un error del original (el español sigue igual): el Python sin turnos existe desde la 3.13; desde la 3.14 tiene soporte oficial (PEP 779). La ventanilla de la cocina es una «serving window».
+20-async.md | cifras | Los diez mil hilos tardan 1.5 s en la grabación inglesa; en la española, 1,6.
 21-unsafe.md | texto | Los títulos y las explicaciones de los ejercicios nombran swap, que en inglés se llama igual que lo que hace.
+21-unsafe.md | texto | Miri tarda unos cinco segundos en la grabación inglesa; en la española, casi cuatro.
 22-modules.md | texto | «crate» y «cargo» son palabras inglesas corrientes: en vez de traducirlas, se explica por qué se llaman así.
+22-modules.md | texto | En cargo tree, libc va por la 0.2.192: es lo que hay al grabar.
 23-testing.md | texto | Las goteras de la casa son polvo en los rincones («dust»): «lint» es la pelusa.
+23-testing.md | texto | Se dice que lo que se vuelve a ejecutar en cada cambio es la edición original.
+23-testing.md | texto | Corregido un error del original (el español sigue igual): cargo clippy --fix arregla dos de las cuatro notas, no casi todas; y use no trae nada, se apunta el teléfono, como dice el capítulo 22.
 24-boundary.md | cifras | El nombre que Rust le pone a la función tiene otras letras: _8frontera6triple → _6border6triple. Y strlen de «hello\0how are you» da 5; el de «hola», 4.
 24-boundary.md | texto | La función doble se llama twice: double es una palabra reservada en C. El ejercicio 3, «Diez años», se llama «Two endings».
+24-boundary.md | texto | Corregido un error del original (el español sigue igual): las sorpresas que vienen de que Python no lee la firma son las tres primeras; la cuarta es un pánico.
 25-measuring.md | cifras | «38{,}4» se escribe 38.4.
 25-measuring.md | texto | Los tiempos son los del ordenador en el que se escribió el libro en español. La frase de Knuth, con sus palabras: «premature optimization is the root of all evil».
+25-measuring.md | texto | Corregido un error del original (el español sigue igual): el proyecto de las palabras es uno de los últimos del libro de C, no el último.
 26-words.md | párrafos | Tres más: que no hace falta saber español, qué dice el archivo mancha.txt, y de quién es la traducción (John Ormsby, 1885) y qué es un morisco.
 26-words.md | cifras | El año de la traducción de Ormsby, y los decimales, que se escriben con punto.
 26-words.md | texto | El programa cuenta las palabras del Quijote en español, como en los otros libros de la colección que hacen el mismo proyecto; cada palabra lleva al lado lo que significa. Las frases de las pruebas que no dependen del español están en inglés.
+26-words.md | texto | Corregido un error del original (el español sigue igual): el trozo vacío está antes de «¡», no entre «¡» y «É»; y en la novela es el morisco quien lee el margen.
 27-module.md | texto | Los tiempos son los del ordenador en el que se escribió el libro en español. El texto de ejemplo («¡Él, SEÑOR! Él») sigue en español, con su traducción.
+27-module.md | texto | Corregido un error del original (el español sigue igual): con una ABI anterior a la 3.10, PyO3 sí deja usar &str, pero copia el texto en cada llamada.
 index.md | texto | «Lo que hay ahora» es un índice con enlaces a los capítulos.
+lab.md | texto | Corregido un error del original (el español sigue igual): para tener Miri se instala antes la versión nocturna: rustup toolchain install nightly --component miri.

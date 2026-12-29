@@ -59,7 +59,7 @@ fn main() {
 {"archivo":"datos/trazas/21-unsafe-1.json","config":{"etiqueta":"E0502","idea":"The usual error, the one from chapter 7. Does the unsafe silence it?","titulo":"The inspector is still there"}}
 ```
 
-No, not there either. `unsafe` **doesn't fire the inspector**: everything they know how to check, they go on checking. In fact, they warn you that this `unsafe` isn't needed (*unnecessary `unsafe` block*): there was no door to open there.
+No, not there either. `unsafe` **doesn't fire the inspector**: they keep checking everything they know how to check. In fact, they warn you that this `unsafe` isn't needed (*unnecessary `unsafe` block*): there was no door to open there.
 
 What it does is allow [five things](https://doc.rust-lang.org/book/ch20-01-unsafe-rust.html) that are forbidden outside it:
 
@@ -75,7 +75,7 @@ Five, and not one more.
 
 ### 2 · An address on a slip of paper
 
-A loan is a visitor, and the inspector has them on the list: when they come in, when they leave.
+A loan is a visitor, and the inspector has them on the list, and knows when they come in and when they leave.
 
 A **raw pointer** is something else. It's **an address jotted down on a slip of paper**. Nobody keeps an eye on it. It may lead to your storage unit, or to somebody else's, or to a vacant lot.
 
@@ -92,7 +92,7 @@ fn main() {
 {"archivo":"datos/trazas/21-unsafe-2.json","config":{"etiqueta":"E0133","idea":"There are two suspicious lines, 3 and 4. The compiler complains about just one.","titulo":"Jotting it down and going there","traduce":{"dereference of raw pointer":"a raw pointer is followed here","dereference of raw pointer is unsafe and requires unsafe block":"following a raw pointer is dangerous, and it has to be done inside an `unsafe`"}}}
 ```
 
-Line 3 doesn't bother it. **Jotting down an address costs nothing**. The dangerous part is **going there**.
+Line 3 doesn't bother the compiler. **Jotting down an address costs nothing**. The dangerous part is **going there**.
 
 So let's go, and sign for it:
 
@@ -146,7 +146,7 @@ This is called **undefined behavior**. And the bad part isn't that it goes wrong
 
 So how do you find a bug that doesn't tell you it's there? With a device that tests the wires.
 
-**Miri** runs your program, but it doesn't hand it to the processor: it reads the program itself, line by line. And it keeps a notebook with every storage unit that is asked for, every one that is given back, and who has permission to go in.
+**Miri** runs your program, but it doesn't hand it to the processor: it does the reading itself, line by line. And it keeps a notebook with every storage unit that is asked for, every one that is given back, and who has permission to go in.
 
 It comes with the *nightly* version of Rust. In a Cargo project, this is how you install it and use it:
 
@@ -177,7 +177,7 @@ Where it was asked for, where it was given back, and where it was used when it n
 But it doesn't work miracles:
 
 - **It only tests the outlets you use.** If your program doesn't go through a line, neither does Miri.
-- **It's slow.** A loop that goes around a hundred thousand times, which takes less than a thousandth of a second, took Miri almost four seconds.
+- **It's slow.** A loop that goes around a hundred thousand times, which takes less than a thousandth of a second, took Miri about five seconds.
 - **If it beeps, there's a bug. If it stays quiet**, there may still be one.
 
 ### 5 · “But it works”
@@ -394,12 +394,12 @@ In C, **the whole house is the electrical panel**. And even Python has its littl
 
 ## Connections
 
-- **Mathematics.** There's a principle in logic called *ex falso quodlibet*: from something false, **anything** follows. The story goes that Bertrand Russell was challenged to prove that, if $1 = 2$, he was the Pope. “The Pope and I are two”, he replied. “Since two equals one, **the Pope and I are one**”. That's exactly what happened in section 5: you gave the compiler a false premise, and its reasoning was perfect.
+- **Math.** There's a principle in logic called *ex falso quodlibet*: from something false, **anything** follows. The story goes that Bertrand Russell was challenged to prove that, if $1 = 2$, he was the Pope. “The Pope and I are two”, he replied. “Since two equals one, **the Pope and I are one**”. That's exactly what happened in section 5: you gave the compiler a false premise, and its reasoning was perfect.
 - **Electricians make mistakes too.** In November 2026, a team at Microsoft published the bugs it had found [inside Rust's own library](https://microsoft.com/en-us/security/blog/2026/11/09/forge-lab-uses-agentic-tools-to-identify-memory-safety-issues-in-rust). With some of them, a program without a single `unsafe` was enough to cause undefined behavior. It isn't the fault of whoever flips the switch: it's the fault of whoever did the wiring. And it can be fixed **once, for everyone**.
 
 ```{anywidget} ../widgets/hilo.mjs
 {"hilos":[
-{"libro":"c","ruta":"/chapters/undefined-behavior","texto":"Undefined behavior, at home. There's no door to open there: you're already inside."},
+{"libro":"c","ruta":"/chapters/undefined-behavior","texto":"Undefined behavior, on its home turf. There's no door to open there: you're already inside."},
 {"libro":"lean","ruta":"/capitulos/negacion","texto":"From something false, anything follows. Here it's a tactic, and it's used every day."},
 {"libro":"haskell","ruta":"/capitulos/io","texto":"It has a door too, and you can read the sign from a long way off: unsafePerformIO."},
 {"libro":"go","ruta":"/capitulos/punteros","texto":"Here it's a whole package. In case there was any doubt, it's called unsafe."}
@@ -492,7 +492,7 @@ We've put in the door, the sign and the switch. What we haven't put in is **the 
 2. (a) No. (b) Yes. (c) No: it's a light switch. (d) Yes: it's an `unsafe fn`.
 3. It prints `7`, `8`, `9` and **anything at all**: on my computer, a 0. Miri lets the first three through and stops at the fourth, because the list takes up twelve bytes and that number starts at the thirteenth.
 4. According to the program, **18,446,744,073,709,551,611**. `n - i` is $4 - 9$, and a `usize` can't be negative: with `-O`, it wraps around (chapter 3). Luis thinks he has eighteen quintillion grades, and he can write in all of them. That's what the `assert!` prevents.
-5. No. You got a 2 **by luck**. It's the data race from chapter 19: both of them can taste the broth at the same time. Miri sees it right away: `Data race detected`. It's fixed with a ladle, and without `unsafe`:
+5. No. It printed a 2 **by luck**. It's the data race from chapter 19: both of them can taste the broth at the same time. Miri sees it right away: `Data race detected`. It's fixed with a ladle, and without `unsafe`:
 
    ```text
    static SALT: Mutex<i32> = Mutex::new(0);
@@ -502,7 +502,7 @@ We've put in the door, the sign and the switch. What we haven't put in is **the 
    }
    ```
 
-6. Your friend. Their function just says `fn`: it promised to be a light switch, and with an empty list it gives you a shock. They can add `assert!(!v.is_empty())`, return an `Option<i32>` or, if they don't want to check anything, call it `unsafe fn` and put up the sign.
+6. Your friend. Their function just says `fn`: it promised to be a light switch, and with an empty list it gives you a shock. They can add `assert!(!v.is_empty())`, return an `Option<i32>` or, if they don't want to check anything, declare it `unsafe fn` and put up the sign.
 
 ::::{div}
 :class: afondo

@@ -8,13 +8,13 @@ fn main() {
     let clock = Instant::now();
     let mut tables = vec![];
     for _ in 0..10_000 {
-        if let Ok(m) = std::thread::Builder::new().spawn(|| std::thread::sleep(Duration::from_secs(1))) {
-            tables.push(m);
+        if let Ok(t) = std::thread::Builder::new().spawn(|| std::thread::sleep(Duration::from_secs(1))) {
+            tables.push(t);
         }
     }
     println!("~ {} threads", tables.len());
-    for m in tables {
-        m.join().unwrap();
+    for t in tables {
+        t.join().unwrap();
     }
     println!("~ {:?}", clock.elapsed());
     memory();
@@ -44,8 +44,8 @@ async fn main() {
 
     let clock = Instant::now();
     let tables: Vec<_> = (0..10).map(|_| tokio::spawn(asleep())).collect();
-    for m in tables {
-        m.await.unwrap();
+    for t in tables {
+        t.await.unwrap();
     }
     println!("~ ten that sleep for 100 ms: {:?}", clock.elapsed());
 
@@ -54,8 +54,8 @@ async fn main() {
     for _ in 0..10_000 {
         tables.push(tokio::spawn(wait(1000)));
     }
-    for m in tables {
-        m.await.unwrap();
+    for t in tables {
+        t.await.unwrap();
     }
     println!("~ ten thousand tables: {:?}", clock.elapsed());
     memory();

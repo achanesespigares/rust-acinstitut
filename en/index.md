@@ -5,7 +5,7 @@ subtitle: how your code thinks
 
 A book for learning Rust by watching how each program thinks: line by line, with its memory in view and **knowing at every moment who owns each piece of data**. (*Mirar y ver* is Spanish for “to look and to see”.) It is part of a collection, with the books on [Python](https://python.antonychanes.com/en/), [R](https://r.antonychanes.com/en/), [Julia](https://julia.antonychanes.com/en/), SageMath, Lean 4, MATLAB, [SQL](https://sql.antonychanes.com/en/) and [C](https://c.antonychanes.com/en/), and it is made with the same method. Each idea starts from an everyday situation, is built with code and is checked by watching it run.
 
-Almost every language chooses between two paths. In some, like C, memory is your business: you're fast, and one slip costs you dearly. In others, like Python, someone cleans up after you: it's comfortable, and it takes time. Rust found a third path. **Every piece of data has an owner**; when the owner disappears, the data is freed. And the one who makes sure that nobody cheats is the compiler, before the program starts running.
+Almost every language chooses between two paths. In some, like C, memory is your job: you're fast, and one slip costs you dearly. In others, like Python, someone cleans up after you: it's convenient, and it costs time. Rust found a third path. **Every piece of data has an owner**; when the owner disappears, the data is freed. And the one who makes sure that nobody cheats is the compiler, before the program starts running.
 
 That idea, **ownership**, is the one that beginners find hardest, because you can't see it: it happens inside the compiler. In this book you can see it.
 

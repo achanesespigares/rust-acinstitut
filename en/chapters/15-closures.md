@@ -11,7 +11,7 @@ subtitle: Giving a rule the way you'd give a number
 
 At a fair there is a guard at the entrance to each ride. They all do the same thing: they look at whoever arrives and say “go in” or “you can't go in”.
 
-What changes is **the rule**. On the Ferris wheel, those who come up to a mark painted on the wall. On the little train, children under six. On the bumper cars, those who bring a token. You don't need a special guard for each place: you hire the usual one and **give them the rule**.
+What changes is **the rule**. On the Ferris wheel, those who are at least as tall as a mark painted on the wall. On the little train, children under six. On the bumper cars, those who bring a token. You don't need a special guard for each place: you hire the usual one and **give them the rule**.
 
 ## The question
 
@@ -35,13 +35,13 @@ Can you write just one function and **give it the condition**, the way you'd giv
 
 Yes. A function is a value too: it can be stored in a variable and handed to another function.
 
-And so as not to have to write a whole function each time, there is a short form, the **closure**: a function without a name.
+And so that you don't have to write a whole function each time, there is a short form, the **closure**: a function without a name.
 
 ```text
 |n| n >= 5
 ```
 
-Between the bars, what it's given; after them, what it answers. It's read “given `n`, say whether it's 5 or more”. It's the guard's rule.
+Between the bars goes what it's given; after them, what it answers. It's read “given `n`, say whether it's 5 or more”. It's the guard's rule.
 
 ## Building it
 
@@ -101,7 +101,7 @@ fn main() {
 
 Line 3 doesn't compare anything. It only writes down the rule.
 
-The rule says “up to that mark”, and the mark, `cutoff`, doesn't come with `n`: it's on the wall. We say that the closure **captures** `cutoff`. Notice that `passes` has a borrow inside: it knows **where** the mark is.
+The rule says “at least up to that mark”, and the mark, `cutoff`, doesn't come with `n`: it's on the wall. We say that the closure **captures** `cutoff`. Notice that `passes` has a borrow inside: it knows **where** the mark is.
 
 ### 3 · All together
 
@@ -125,7 +125,7 @@ fn main() {
 ```
 
 ```{anywidget} ../widgets/traza-rust.mjs
-{"archivo":"datos/trazas/15-closures-3.json","config":{"etiqueta":"impl Fn","idea":"The rule is written in the call itself. Watch how it goes back to it for each grade.","titulo":"Just one function for every rule"}}
+{"archivo":"datos/trazas/15-closures-3.json","config":{"etiqueta":"impl Fn","idea":"The rule is written in the call itself. Watch how the program goes back to it for each grade.","titulo":"Just one function for every rule"}}
 ```
 
 The type of `accepts` has changed to `impl Fn(i32) -> bool`. `Fn` is a **trait**, a license like the ones in chapter 14: “it can be called like a function”. It's needed because a closure, with what it captures, is no longer a simple function.
@@ -141,7 +141,7 @@ filter(&grades, |n| n % 2 == 0)
 ### 4 · Don't touch the mark
 
 :::{tip} Predict
-The rule says “up to the mark”. On line 4, someone repaints the mark higher up. What will happen?
+The rule says “at least up to the mark”. On line 4, someone repaints the mark higher up. What will happen?
 :::
 
 ```rust
@@ -164,7 +164,7 @@ If you really want another mark, write another rule after changing it.
 
 ### 5 · Visiting, building or moving
 
-A closure takes what's around it in three ways. They're the usual ones: looking, changing and keeping. The compiler chooses the gentlest one that will do.
+A closure takes what's around it in three ways. They're the usual ones: looking, changing and taking. The compiler chooses the gentlest one that will do.
 
 To **change** something, you have to declare the closure with `mut`:
 
@@ -205,11 +205,11 @@ Depending on what it does with what it has captured, a closure has one license o
 |---|---|---|
 | `Fn` | Looks at it | As many as you like |
 | `FnMut` | Changes it | As many as you like, if nobody else is looking at it |
-| `FnOnce` | Uses it up: hands it to someone else | One |
+| `FnOnce` | Uses it up: hands it to someone else | Once |
 
 ### 6 · The queue
 
-The other half of the chapter is the people who are waiting. An **iterator** is a queue, and there is only one thing you can do with a queue: call out “**next!**”.
+The other half of the chapter is the people who are waiting. An **iterator** is a queue, a line of people waiting, and there is only one thing you can do with a queue: call out “**next!**”.
 
 ```rust
 fn main() {
@@ -228,7 +228,7 @@ fn main() {
 
 `next` returns an `Option`, the package from chapter 12: `Some` with the next one, or `None` if there is nobody left.
 
-And now we can say what a `for` is: **calling `next` until `None` comes out**. Anything that has the `Iterator` license, that is, anything that knows how to call out `next`, can be gone through with a `for`.
+And now we can say what a `for` is: **calling `next` until you get `None`**. With a `for` you can go through anything that has the `Iterator` license, that is, anything that knows how to call out `next`.
 
 The three loops in chapter 13 are three different queues:
 
@@ -299,7 +299,7 @@ If you forget the end, the compiler warns you that you haven't done anything: `u
 | `grades.iter().sum::<i32>()` | Adds | `13` |
 | `grades.iter().count()` | Counts | `3` |
 | `grades.iter().max()` | The largest; an `Option`, in case there's nobody | `Some(7)` |
-| `grades.iter().any(\|n\| *n < 5)` | Does any of them meet it? | `true` |
+| `grades.iter().any(\|n\| *n < 5)` | Do any of them meet the condition? | `true` |
 | `grades.iter().all(\|n\| *n < 5)` | Do all of them? | `false` |
 | `grades.iter().position(\|n\| *n == 4)` | Where is it? | `Some(2)` |
 
@@ -394,7 +394,7 @@ fn main() {
 {"archivo":"datos/trazas/15-closures-10.json","config":{"etiqueta":"impl Iterator","idea":"A queue with nobody stored in it: each piece of data is calculated when it's asked for.","titulo":"The countdown"}}
 ```
 
-`type Item` says what the queue hands over. And in return for writing `next` you get everything else for free: `Countdown { n: 5 }.map(…)`, `.filter(…)`, `.sum()`. They are the methods that come as standard with the trait.
+`type Item` says what the queue hands over. And in return for writing `next` you get everything else for free: `Countdown { n: 5 }.map(…)`, `.filter(…)`, `.sum()`. These are the methods that come ready-made with the trait.
 
 Since the data isn't stored anywhere, the queue can be **infinite**. `(1..)` is all the numbers from 1 on, and `(1..).take(3)` is perfectly reasonable.
 
@@ -415,7 +415,7 @@ And the price of all this, compared with a `for` written by hand, is **nothing**
 | | Rust | C | Python |
 |---|---|---|---|
 | A function without a name | `\|n\| n >= cutoff` | There isn't one | `lambda n: n >= cutoff` |
-| Handing over a function | `impl Fn(i32) -> bool` | A function pointer, with nothing captured | Any of them |
+| Handing over a function | `impl Fn(i32) -> bool` | A function pointer, with nothing captured | Any function |
 | Changing `cutoff` after capturing it | Doesn't compile | — | The rule changes without telling you |
 | Filtering and transforming | `.map(…).filter(…).collect()` | A `for` with an `if` | `[n + 1 for n in grades if n + 1 >= 5]` |
 | “Next!”, and there are none left | `None` | Whatever you decide | The `StopIteration` exception |
@@ -425,7 +425,7 @@ Checked with Rust 1.100, GCC 13 and Python 3.13.
 
 ## Connections
 
-- **Math.** $\{\,n + 1 \mid n \in A\,\}$ is a `map`, and $\{\,n \in A \mid n \ge 5\,\}$, a `filter`. The sum $\sum_{n \in A} n^2$ is `.map(|n| n * n).sum()`: the letter that goes under the $\Sigma$ is the one that goes between the bars.
+- **Math.** $\{\,n + 1 \mid n \in A\,\}$ is a `map`, and $\{\,n \in A \mid n \ge 5\,\}$ is a `filter`. The sum $\sum_{n \in A} n^2$ is `.map(|n| n * n).sum()`: the letter that goes under the $\Sigma$ is the one that goes between the bars.
 - **Functions of functions.** The derivative receives a function and returns another, just as `adder` receives a number and returns a function. In math, that's called an operator.
 
 ```{anywidget} ../widgets/hilo.mjs
@@ -447,9 +447,9 @@ let rules = vec![|n: i32| n >= 5, |n: i32| n % 2 == 0];
 let things = vec![|n: i32| n >= cutoff, |n: i32| n % step == 0];
 ```
 
-The first line compiles: since they don't capture anything, they can be treated as simple functions. The second one doesn't (E0308). Each closure that captures is of **a different type**, even if they do the same thing, and each one can have its own size. In a `Vec`, all the slots measure the same.
+The first line compiles: since they don't capture anything, they can be treated as simple functions. The second one doesn't (E0308). Each closure that captures is of **a different type**, even if they do the same thing, and each one can have its own size. In a `Vec`, all the slots are the same size.
 
-It's the same wall as in chapter 11, when the list contained itself and there was no way of knowing how much it took up. Where do you store **something when you don't know how big it is**?
+We've hit the same wall as in chapter 11, when the list contained itself and there was no way of knowing how much it took up. Where do you store **something when you don't know how big it is**?
 
 ## Exercises
 
@@ -487,7 +487,7 @@ It's the same wall as in chapter 11, when the list contained itself and there wa
 :class: afondo
 7. **Fibonacci.** Write an infinite iterator, `struct Fib { a: u64, b: u64 }`, that hands over 1, 1, 2, 3, 5, 8… Then, in one line, add up the even ones that don't go over four million. Hint: `take_while`.
 
-8. **Composing.** Write `compose(f, g)`, which receives two functions from `f64` to `f64` and returns $g \circ f$. What is `compose(f, g)(3.0)` if $f(x) = x + 1$ and $g(x) = x^2$? And `compose(g, f)(3.0)`?
+8. **Composing.** Write `compose(f, g)`, which receives two functions from `f64` to `f64` and returns $g \circ f$. What is `compose(f, g)(3.0)` if $f(x) = x + 1$ and $g(x) = x^2$? What about `compose(g, f)(3.0)`?
 ::::
 
 ## Answers
@@ -497,8 +497,8 @@ It's the same wall as in chapter 11, when the list contained itself and there wa
 3. (a) `prices.iter().sum::<i32>()`, 75. (b) `prices.iter().filter(|p| **p > 10).count()`, 3. (c) `prices.iter().filter(|p| **p > 10).sum::<i32>()`, 67. (d) `prices.iter().map(|p| p * 2).collect::<Vec<i32>>()`, `[24, 60, 16, 50]`.
 
    There are two asterisks here because `iter` already hands over borrows, and `filter` lends them again.
-4. (a) Yes: it prints `4 3`. The closure only looks at `x`. (b) No (E0308): even though it isn't written, `n` has **one** type, that of the first call. (c) No (E0382): the closure has taken `s`. (d) No (E0596): the closure changes `c`, so it has to be declared with `let mut f`.
-5. The `map` one, 3 times, and the `filter` one, 3. The 5 (which gives 6) and the 8 (which gives 9) get through; between the two, the 1, which doesn't. Two is already enough, and nobody calls the 2 or the 9.
+4. (a) Yes: it prints `4 3`. The closure only looks at `x`. (b) No (E0308): even though it isn't written, `n` has **one** type, the one used in the first call. (c) No (E0382): the closure has taken `s`. (d) No (E0596): the closure changes `c`, so it has to be declared with `let mut f`.
+5. The `map` closure is called 3 times, and the `filter` one is called 3 times too. The 5 (which gives 6) and the 8 (which gives 9) get through; between the two comes the 1, which doesn't. Two is already enough, and nobody calls the 2 or the 9.
 6. The zipper:
 
    ```text

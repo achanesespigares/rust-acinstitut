@@ -17,7 +17,7 @@ That's why a good cook **doesn't cook with the book**. The night before, they re
 
 ## The question
 
-The previous chapter ended with a suspicion. This book encourages you to use small functions, generics, closures, iterators… How much does it cost to write nicely? Is this
+The previous chapter ended with a suspicion. This book encourages you to use small functions, generics, closures, iterators… How much does it cost to write pretty code? Is this
 
 ```text
 v.iter().copied().take_while(|n| *n >= 0).sum()
@@ -31,7 +31,7 @@ No. The compiler is that cook. Your program is the book, and at night, **on the 
 
 The processor never sees your functions, or your closures, or your iterators. It only sees the sheet.
 
-> **The book is for you. The sheet, for the processor.**
+> **The book is for you. The sheet is for the processor.**
 
 ## Building it
 
@@ -49,16 +49,16 @@ fn main() {
 ```
 
 ```{anywidget} ../widgets/traza-rust.mjs
-{"archivo":"datos/trazas/18-abstraer-1.json","config":{"etiqueta":"not optimized","idea":"Each call, a trip to another page: opening a notepad, doing a calculation and coming back.","titulo":"Two trips to multiply by four"}}
+{"archivo":"datos/trazas/18-abstraer-1.json","config":{"etiqueta":"not optimized","idea":"Each call is a trip to another page: opening a notepad, doing a calculation and coming back.","titulo":"Two trips to multiply by four"}}
 ```
 
-That's how Rust has been working all through the book: each call opens its frame. That's because we were asking for it in a hurry. Plain `rustc` doesn't prepare any sheet: it translates and runs off, which is what suits you while you're trying things out.
+That's how Rust has been working all through the book: each call opens its frame. That's because we were always in a hurry when we asked. Plain `rustc` doesn't prepare any sheet: it translates and runs off, which is what suits you while you're trying things out.
 
 For it to take the whole night you have to tell it to: `rustc -O` or, with Cargo, `cargo build --release`.
 
 ### 2 · The night before
 
-From here on, the viewers are different. They don't go through the program: they show **the sheet**, the instructions that the processor really runs. You don't need to understand them. The point is to **count them and compare them**, and in gray you have what each one does.
+From here on, the viewers are different. They don't go through the program: they show **the sheet**, the instructions that the processor really runs. You don't need to understand them. The point is to **count them and compare them**, and the gray text says what each one does.
 
 Just one new word: the short names, like `eax` or `rdi`, are **registers**, the few slots that the processor has at hand. A function's data arrives in them, and the result comes out in one.
 
@@ -119,12 +119,12 @@ pub fn pretty(v: &[i32]) -> i32 {
 ```
 
 ```{anywidget} ../widgets/ensamblador.mjs
-{"archivo":"datos/ensamblador/18-abstraer-3.json","config":{"etiqueta":"iterators","titulo":"The fight","idea":"The list arrives in two registers: rdi, where it starts, and rsi, how many numbers it has.","antes":"Which one will have more instructions? And how many more?","fichas":[{"fn":"by_hand","rotulo":"By hand, as in C"},{"fn":"pretty","rotulo":"Pretty"}],"despues":"The gold bar is the loop: eight instructions per pass by hand, seven in the pretty one. <b>The pretty one wins</b>","notas":[["Checks whether the list is empty","If it is, jumps to the end: number 14","The total (<code>edx</code>) starts at 0","The index (<code>rcx</code>) starts at 0. It's the <code>i</code>","<b>The pass starts here.</b> Reads <code>v[i]</code>. Each number takes up 4 houses, and that's why it multiplies by 4","Checks what the number is like","If it's negative, that's the end: off to 16","Adds the total to it","<code>i += 1</code>","Stores the total in its place","Compares the index with the number of elements","If there are some left, another pass: off to 5","Returns, with the total in <code>eax</code>","The list was empty: the total is 0","Returns","It left because of a negative number: puts the total where it has to come out","Returns"],["Checks whether the list is empty","If it is, jumps to the end: number 14","Multiplies <code>rsi</code> by 4. It no longer counts numbers, but houses","The total (<code>eax</code>) starts at 0","The position (<code>rcx</code>) starts at 0","<b>The pass starts here.</b> Reads a number from the list","Checks what it's like: this is the closure, <code>|n| *n &gt;= 0</code>, or what's left of it","If it's negative, that's the end: this is the <code>take_while</code>","Adds it to the total: this is the <code>sum</code>","Moves forward 4 houses, to the next number: this is the <code>iter</code>","Compares the position with the end","If there are numbers left, another pass: off to 6","Returns, with the total in <code>eax</code>","The list was empty: the total is 0","Returns"]]}}
+{"archivo":"datos/ensamblador/18-abstraer-3.json","config":{"etiqueta":"iterators","titulo":"The fight","idea":"The list arrives in two registers: rdi, where it starts, and rsi, how many numbers it has.","antes":"Which one will have more instructions? And how many more?","fichas":[{"fn":"by_hand","rotulo":"By hand, as in C"},{"fn":"pretty","rotulo":"Pretty"}],"despues":"The gold bar is the loop: eight instructions per pass by hand, seven in the pretty one. <b>The pretty one wins</b>","notas":[["Checks whether the list is empty","If it is, jumps to the end: number 14","The total (<code>edx</code>) starts at 0","The index (<code>rcx</code>) starts at 0. It's the <code>i</code>","<b>The pass starts here.</b> Reads <code>v[i]</code>. Each number takes up 4 bytes, and that's why it multiplies by 4","Checks what the number is like","If it's negative, that's the end: off to 16","Adds the total to it","<code>i += 1</code>","Stores the total in its place","Compares the index with the number of elements","If there are some left, another pass: off to 5","Returns, with the total in <code>eax</code>","The list was empty: the total is 0","Returns","It left because of a negative number: puts the total where it has to come out","Returns"],["Checks whether the list is empty","If it is, jumps to the end: number 14","Multiplies <code>rsi</code> by 4. It no longer counts numbers, but bytes","The total (<code>eax</code>) starts at 0","The position (<code>rcx</code>) starts at 0","<b>The pass starts here.</b> Reads a number from the list","Checks what it's like: this is the closure, <code>|n| *n &gt;= 0</code>, or what's left of it","If it's negative, that's the end: this is the <code>take_while</code>","Adds it to the total: this is the <code>sum</code>","Moves forward 4 bytes, to the next number: this is the <code>iter</code>","Compares the position with the end","If there are numbers left, another pass: off to 6","Returns, with the total in <code>eax</code>","The list was empty: the total is 0","Returns"]]}}
 ```
 
-No extra ones: it has **one fewer**. Look for the closure, the `take_while` or the iterator. They aren't there. It was a call inside another, inside another, and they have all been copied in place until they formed a loop, the same one you would write with a `for`.
+None: it has **one fewer**. Try to find the closure, the `take_while` or the iterator. They aren't there. It was a call inside another, inside another, and they have all been copied in place until they formed a loop, the same one you would write with a `for`.
 
-And why did it win? Because the pretty one **says what it wants**, to go through the list, and the cook chooses how. The one written by hand hands over the steps already done, with an index that has to be carried along.
+And why did it win? Because the pretty one **says what it wants**, to go through the list, and the cook chooses how. The one written by hand spells out every step, with an index that has to be carried along.
 
 One thing, though: winning by an instruction doesn't mean getting there first. In chapter 25 we'll time them, and you'll see.
 
@@ -152,13 +152,13 @@ pub fn up_to(n: u32) -> u32 {
 {"archivo":"datos/ensamblador/18-abstraer-4.json","config":{"etiqueta":"constants","titulo":"A sum without adding","idea":"The one on the left has everything it needs to be done today. The one on the right is missing a piece of data, n, which won't arrive until tomorrow.","antes":"Where will there be a loop?","fichas":[{"fn":"hundred","rotulo":"From 1 to 100"},{"fn":"up_to","rotulo":"The ones smaller than n"}],"despues":"Neither of them has a gold bar: <b>there is no loop</b>","notas":[["The result, already written on the sheet. The sum was done on the ground","Returns"],["Checks whether <code>n</code> is 0","If it is, there is nothing to add: off to 10","<code>eax = n − 1</code>","<code>ecx = n − 2</code>","<code>rcx = (n − 1) · (n − 2)</code>","Divides it by 2, shifting the bits one place","Adds <code>n</code> to it","Subtracts 1 from it. In all, <code>(n − 1)(n − 2)/2 + n − 1</code>, which is the same as <code>n(n − 1)/2</code>","Returns","It only gets here if <code>n</code> was 0: the result is 0","Returns"]]}}
 ```
 
-Nowhere. The one in `hundred` is already done: 5050. And the one in `up_to` can't be, because `n` is missing; but it doesn't go around either. Follow it instruction by instruction: it multiplies two numbers, divides by two and adds. **It's a formula.**
+None. The sum in `hundred` is already done: 5050. And the one in `up_to` can't be, because `n` is missing; but it doesn't loop either. Follow it instruction by instruction: it multiplies two numbers, divides by two and adds. **It's a formula.**
 
 The story goes that, as a boy, Gauss amazed his teacher by adding from 1 to 100 at a glance: instead of going one by one, he paired up the numbers and multiplied. Your compiler does the same, and without your asking.
 
 ### 5 · One sheet per dish
 
-And a generic? In the book there is just one recipe, “*whatever you like* pie”. But the sheet can't say “whatever you like”.
+What about a generic? In the book there is just one recipe, “*whatever you like* pie”. But the sheet can't say “whatever you like”.
 
 ```rust
 fn larger<T: PartialOrd>(a: T, b: T) -> T {
@@ -207,7 +207,7 @@ pub fn whichever(f: &dyn Shape) -> f64 {
 ```
 
 ```{anywidget} ../widgets/ensamblador.mjs
-{"archivo":"datos/ensamblador/18-abstraer-6.json","config":{"etiqueta":"dyn","titulo":"Whatever sauce the customer asks for","idea":"One knows that it's a square. The other only knows that it's a shape.","antes":"Careful with this one: which will have fewer instructions?","fichas":[{"fn":"known","rotulo":"A square"},{"fn":"whichever","rotulo":"Whatever shape it is"}],"despues":"The <code>dyn</code> one has fewer, yes. But it doesn't do the math: <b>it goes off to another page</b>","notas":[["Reads the side of the square. It's the body of <code>area</code>, copied here","Multiplies it by itself","Returns, with the area in <code>xmm0</code>"],["Looks up the address of <code>area</code> in the trait's table (chapter 14) and goes there. Who knows to which function"]]}}
+{"archivo":"datos/ensamblador/18-abstraer-6.json","config":{"etiqueta":"dyn","titulo":"Whatever sauce the customer asks for","idea":"One knows that it's a square. The other only knows that it's a shape.","antes":"Careful with this one: which will have fewer instructions?","fichas":[{"fn":"known","rotulo":"A square"},{"fn":"whichever","rotulo":"Whatever shape it is"}],"despues":"The <code>dyn</code> one has fewer, yes. But it doesn't do the math: <b>it goes off to another page</b>","notas":[["Reads the side of the square. It's the body of <code>area</code>, copied here","Multiplies it by itself","Returns, with the area in <code>xmm0</code>"],["Looks up the address of <code>area</code> in the trait's table (chapter 14) and goes there. Who knows which function that is"]]}}
 ```
 
 Three against one, and even so the one with one loses: that `jmp` is “go and look at the page”. Here you do pay. It's very little, a jump. But what matters comes after it: what can't be copied **can't be simplified either**.
@@ -230,7 +230,7 @@ pub fn with_get(v: &[i32], i: usize) -> Option<&i32> {
 {"archivo":"datos/ensamblador/18-abstraer-7.json","config":{"etiqueta":"indices","titulo":"Does it fit or not?","idea":"rdi, where the list starts; rsi, how many numbers it has; rdx, the index.","antes":"How much will it cost to check the index?","fichas":[{"fn":"brackets","rotulo":"With square brackets"},{"fn":"with_get","rotulo":"With get"}],"despues":"Checking the index takes two instructions: comparing and jumping. The rest of <code>brackets</code>, from 5 on, is the panic, and it only runs if you go past the end","notas":[["Compares the index with the number of elements","If it doesn't fit, off to the panic: number 5","It fits: reads the number","Returns","It only gets here if it doesn't fit. Prepares the message","Finds which line of the program it happened on","Passes the panic the index…","…and the line. The number of elements was already in <code>rsi</code>","And the panic"],["To start with, a 0: the <code>None</code>","Compares the index with the number of elements","Calculates the address of the element, without reading it: the <code>Some</code>","If the index fits, swaps the 0 for the address. It doesn't even need to jump","Returns"]]}}
 ```
 
-It's the price of never reading a house that isn't yours. And often you don't even pay it. In the fight in section 3 there was a `v[i]` and not a trace of the check is left: with `while i < v.len()` above it, the cook saw that it always fits.
+It's the price of never reading memory that isn't yours. And often you don't even pay it. In the fight in section 3 there was a `v[i]` and not a trace of the check is left: with `while i < v.len()` above it, the cook saw that it always fits.
 
 Look at `with_get` too. Where is the `Option`? Its `None` is **address 0**, which no reference can have. An `Option<&i32>` weighs and costs the same as a plain address.
 
@@ -243,7 +243,7 @@ Look at `with_get` too. Where is the `Option`? Its `None` is **address 0**, whic
 | Generics, `impl Trait` | Nothing |
 | Chains of iterators | Nothing, and sometimes you win |
 | `Option<&T>`, `Option<Box<T>>` | Nothing |
-| `v[i]` | A comparison, if the index isn't clear |
+| `v[i]` | A comparison, if it isn't clear that the index fits |
 | `&dyn Trait` | A jump, and not being able to copy it |
 | `Rc`, `RefCell` | Keeping a counter |
 | `Box`, `Vec`, `String`, `clone`, `collect` | **A trip to the storage units** |
@@ -253,7 +253,7 @@ Only the last row is expensive. If one day a program is slow, don't suspect the 
 And who pays for what comes for free? **The night.** With `-O` it takes longer to compile, and each sheet takes up room: if you use `larger` with five types, there are five in the program. You compile once and run many times, so it usually pays off.
 
 :::{note} Before making it ugly
-Write the program nicely. Compile it with `--release`. If it's still slow, **measure** before touching anything: we'll do that in chapter 25. None of this is a promise of the language, but the work of a very good cook.
+Write the pretty program. Compile it with `--release`. If it's still slow, **measure** before touching anything: we'll do that in chapter 25. None of this is promised by the language: it's the work of a very good cook.
 :::
 
 ::::{div}
@@ -284,13 +284,13 @@ pub fn sum(v: &[i32]) -> i32 {
 }
 ```
 
-Its sheet doesn't have a loop that adds one by one. Processors have wide registers, in which four numbers fit, and an instruction, `paddd`, that adds all four at once. The cook uses two of them, so each pass deals with **eight numbers**.
+Its sheet doesn't have a loop that adds them one by one. Processors have wide registers, in which four numbers fit, and an instruction, `paddd`, that adds all four at once. The cook uses two of them, so each pass deals with **eight numbers**.
 
-With a loop written by hand it does the same. With one that may stop halfway, like the one in section 3, it doesn't dare.
+With a loop written by hand they do the same. With one that may stop halfway, like the one in section 3, they don't dare.
 
 ### 11 · The motto
 
-The idea is Bjarne Stroustrup's, the creator of C++, who sums it up in two commandments. The first: you don't pay for what you don't use. The second: what you do use, you couldn't have done any better by hand. The [official Rust book](https://doc.rust-lang.org/book/ch13-04-performance.html) adopts them.
+The idea comes from Bjarne Stroustrup, the creator of C++, who sums it up in two commandments. The first: you don't pay for what you don't use. The second: what you do use, you couldn't have done any better by hand. The [official Rust book](https://doc.rust-lang.org/book/ch13-04-performance.html) adopts them.
 
 That's why Rust has no garbage collector, no interpreter, nothing that is running while your program flies. It isn't that they're bad: it's that those who don't need them would be paying for them too.
 ::::
@@ -403,7 +403,7 @@ Can eight people cook at once without anyone getting burned?
 
    The result is left in `program.s`. What has changed? Hint: to find `pretty`, put `#[unsafe(no_mangle)]` above it.
 
-8. **The loop that comes back.** The function `up_to` has no loop. But if you compile it with `-O -C overflow-checks=on`, **it has one again**. Why isn't the formula good enough anymore? Hint: section 8 of chapter 3.
+8. **The loop that comes back.** The function `up_to` has no loop. But if you compile it with `-O -C overflow-checks=on`, **it has one again**. Why isn't the formula good enough anymore? Hint: section 9 of chapter 3.
 ::::
 
 ## Answers

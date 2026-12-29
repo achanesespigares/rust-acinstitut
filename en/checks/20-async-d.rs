@@ -2,7 +2,7 @@
 enum Coffee {
     NotStarted,
     Heating,
-    ComingUp,
+    Brewing,
     Finished,
 }
 
@@ -16,10 +16,10 @@ impl Coffee {
             }
             Coffee::Heating => {
                 println!("adding the coffee");
-                *self = Coffee::ComingUp;
+                *self = Coffee::Brewing;
                 None
             }
-            Coffee::ComingUp => {
+            Coffee::Brewing => {
                 *self = Coffee::Finished;
                 Some(1)
             }

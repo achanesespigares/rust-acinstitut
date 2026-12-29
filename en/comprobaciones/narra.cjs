@@ -10,7 +10,7 @@ const EN = path.resolve(__dirname, ".."), OBRA = path.join(EN, "_obra");
 const [salida, ...solo] = process.argv.slice(2);
 const RAROS = /[áéíóúñÁÉÍÓÚÑ¿¡«»]/, PALABRAS = /\b(el|la|los|las|del|una|unos|que|para|con|por|está|esta|este|sin|más|como|cuando|línea|fila|paso|pasos|siguiente|bloque|vacío|hilo|dueño|pasa|valer|nace|muere)\b/;
 // lo que está en español a propósito: las palabras del Quijote de los capítulos 26 y 27, y algún nombre propio
-const DEJADO = [/En un lugar de la Mancha, de cuyo nombre no quiero acordarme|¡?Él, SEÑOR!?|sí y sí|"?sí"?|'[¡í]'/g, /ñ|Ñ|É|é/g, /"(y|de|que|la|el|a|en|los|no|se)"|\b(que|de|y|la|el|los|las|del|con|por|como|en|a|no|se): \d+|\d+ (que|de|y|la|el|los|las|del|con|por|como)\b/g];
+const DEJADO = [/Sí y SÍ/g, /En un lugar de la Mancha, de cuyo nombre no quiero acordarme|¡?Él, SEÑOR!?|sí y sí|"?sí"?|'[¡í]'/g, /ñ|Ñ|É|é/g, /"(y|de|que|la|el|a|en|los|no|se)"|\b(que|de|y|la|el|los|las|del|con|por|como|en|a|no|se): \d+|\d+ (que|de|y|la|el|los|las|del|con|por|como)\b/g];
 (async () => {
   const srv = http.createServer((q, r) => { const f = path.join(OBRA, decodeURIComponent(q.url.split("?")[0])); fs.readFile(f, (e, b) => { r.writeHead(e ? 404 : 200, { "Content-Type": f.endsWith("mjs") ? "text/javascript" : f.endsWith("json") ? "application/json" : "text/html" }); r.end(e ? "" : b); }); }).listen(0);
   const base = "http://127.0.0.1:" + srv.address().port;

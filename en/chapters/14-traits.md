@@ -11,7 +11,7 @@ subtitle: One function for many types
 
 A delivery company posts an ad: “Driver wanted. **Driver's license required**”.
 
-It doesn't say whether they have to be tall or short, local or from somewhere else. The company doesn't care who it is; it only cares about **what they know how to do**. And it doesn't have to test anyone: if you bring the license, someone has already checked that you can.
+It doesn't say whether they have to be tall or short, local or from somewhere else. The company doesn't care who it is; it only cares about **what they know how to do**. And it doesn't have to test anyone: if you bring the license, it means someone has already checked that you can drive.
 
 ## The question
 
@@ -23,7 +23,7 @@ fn larger_decimal(a: f64, b: f64) -> f64 { if a > b { a } else { b } }
 fn larger_string<'a>(a: &'a str, b: &'a str) -> &'a str { if a > b { a } else { b } }
 ```
 
-They are three copies of the same idea. Can you write it **just once**?
+These are three copies of the same idea. Can you write it **just once**?
 
 ## The idea
 
@@ -61,7 +61,7 @@ fn main() {
 {"archivo":"datos/trazas/14-traits-1.json","config":{"etiqueta":"E0369","idea":"If T can be anything, it can also be something that doesn't know how to compare itself.","titulo":"Anyone wanted","traduce":{"T":"all that's known about this is that it's of some type `T`, whatever it is","binary operation `>` cannot be applied to type `T`":"there is no known way to do `>` with a type `T`"}}}
 ```
 
-No. The `<T>` after the name is what declares the generic: “in this function there is a type `T`”. But the ad doesn't ask for anything, and anyone could turn up. Which is larger, a student or a traffic light?
+No. The `<T>` after the name is what declares the generic: “in this function there is a type `T`”. But the ad doesn't ask for anything, and anyone could apply. Which is larger, a student or a traffic light?
 
 ### 2 · Asking for the license
 
@@ -87,7 +87,7 @@ fn main() {
 {"archivo":"datos/trazas/14-traits-2.json","config":{"etiqueta":"T: PartialOrd","idea":"The same function, with integers and with strings. Look at the name it has in each call.","titulo":"Must know how to compare"}}
 ```
 
-Integers come with the license and so do strings: they are compared as in a dictionary. And look at the frames: the first time it's called `larger<i32>` and the second, `larger<&str>`. **They are two different functions.** The compiler has written the copies for you.
+Integers come with the license and so do strings: they are compared as in a dictionary. And look at the frames: the first time it's called `larger<i32>`, and the second time it's called `larger<&str>`. **They are two different functions.** The compiler has written the copies for you.
 
 ### 3 · Inventing a license
 
@@ -139,7 +139,7 @@ fn main() {
 2. **`impl Shape for Square`** is passing it: this is how a square calculates it.
 3. **`T: Shape`** is asking for it.
 
-`cans` is written for any shape. If you invent the triangle tomorrow, you get it its license and it works, without touching a single line of `cans`.
+`cans` is written for any shape. If you invent the triangle tomorrow, you give it the license and it works, without touching a single line of `cans`.
 
 For simple cases there is a shorter way of asking for it: `fn cans(f: &impl Shape) -> f64`. It means the same thing.
 
@@ -171,7 +171,7 @@ fn main() {
 
 Error E0277 has already come up several times in this book. Now you know how to read it: **this type is missing a license**.
 
-### 5 · What comes as standard
+### 5 · What comes standard
 
 A trait can come with some methods ready-made. Whoever gets the license has them for free, and can change them if they want:
 
@@ -211,7 +211,7 @@ fn main() {
 ```
 
 ```{anywidget} ../widgets/traza-rust.mjs
-{"archivo":"datos/trazas/14-traits-5.json","config":{"etiqueta":"as standard","idea":"The person uses the greeting that comes with the license. The robot has written its own.","titulo":"Two ways to say hello"}}
+{"archivo":"datos/trazas/14-traits-5.json","config":{"etiqueta":"comes standard","idea":"The person uses the greeting that comes with the license. The robot has written its own.","titulo":"Two ways to say hello"}}
 ```
 
 `name` is mandatory: nothing comes written for it. `greet` isn't. (And yes, a `struct` can have no fields at all: it takes up zero bytes.)
@@ -258,7 +258,7 @@ fn main() {
 
 The first line of the method is always the same; you copy it and that's it. `write!` is like `println!`, but instead of printing to the terminal it writes to `f`, which is where it has been told to.
 
-### 7 · Even additions
+### 7 · Even addition
 
 What is `a + b`? For Rust, a method. The `+` sign calls `add`, from the trait **`Add`**, and whoever has that license can be added:
 
@@ -310,7 +310,7 @@ fn main() {
 
 The culprit is a very strange value, `NaN` (“not a number”), which is what you get, for example, from `0.0 / 0.0`. `NaN` **isn't equal to anything, not even to itself**, and it isn't larger or smaller than anything either. Where would it go in a sorted list?
 
-That's why there are two licenses. **`PartialOrd`** is “I know how to compare, almost always”, and **`Ord`**, “always”. The same goes for `PartialEq` and `Eq`. `f64` only gets the first of each pair.
+That's why there are two licenses. **`PartialOrd`** is “I know how to compare, almost always”, and **`Ord`** is “always”. The same goes for `PartialEq` and `Eq`. `f64` only gets the first of each pair.
 
 If you know there isn't any `NaN`, you sort like this: `grades.sort_by(f64::total_cmp)`.
 
@@ -318,13 +318,13 @@ If you know there isn't any `NaN`, you sort like this: `grades.sort_by(f64::tota
 :class: afondo
 ### 9 · What a generic costs
 
-Nothing. In section 2, the compiler wrote two functions, `larger<i32>` and `larger<&str>`, each made to measure for its type. When the program runs, there isn't a trace of the `T` left: it's as fast as if you had written them yourself.
+Nothing. In section 2, the compiler wrote two functions, `larger<i32>` and `larger<&str>`, each one tailored to its type. When the program runs, there isn't a trace of the `T` left: it's as fast as if you had written them yourself.
 
 It's called **monomorphization**, “giving it a single form”. The price is paid on the ground: more work for the compiler and a slightly longer program. We'll measure it in chapter 18.
 
 ### 10 · A list of different things
 
-With a generic, each call has **one** type. But what about a list with a square **and** a circle? An array has to be all of the same type, and they have different sizes.
+With a generic, each call has **one** type. But what about a list with a square **and** a circle? An array has to be all of the same type, and a square and a circle are two different types.
 
 The solution is to store borrows of “something that has the license”, **`&dyn Shape`**:
 
@@ -367,7 +367,7 @@ fn main() {
 {"archivo":"datos/trazas/14-traits-9.json","config":{"etiqueta":"dyn","idea":"A borrow with two addresses: where the shape is and where its methods are.","titulo":"A square and a circle in the same list"}}
 ```
 
-`dyn` is short for “dynamic”. A `&dyn Shape` takes up 16 bytes: besides the address of the data it carries that of a table with the methods of its type. On each pass, the program looks in the table to see which `area` to call. It costs a little more, because it's decided **in the air**.
+`dyn` is short for “dynamic”. A `&dyn Shape` takes up 16 bytes: besides the address of the data, it carries the address of a table with the methods of its type. On each pass, the program looks in the table to see which `area` to call. It costs a little more, because it's decided **in the air**.
 
 The rule: generics by default, and `dyn` when you really have to mix.
 
@@ -384,7 +384,7 @@ There is always the solution from chapter 9: a `struct` of your own with the `Ve
 :class: seealso
 | | Rust | C | Python |
 |---|---|---|---|
-| One function for several types | `fn larger<T: PartialOrd>` | With `void *` and a function pointer, like `qsort` | Any of them: types aren't stated |
+| One function for several types | `fn larger<T: PartialOrd>` | With `void *` and a function pointer, like `qsort` | Any function: types aren't stated |
 | Where does it say what it has to know how to do? | In the signature | Nowhere | In the documentation, if someone wrote it |
 | Giving it something that doesn't know how | Doesn't compile | Compiles, and anything can happen | `TypeError` when it runs |
 | Teaching it to print itself | `impl Display` | A separate function | `__str__` |
@@ -436,7 +436,7 @@ The types are the same. Everything is the same, except **one condition**. Can yo
    (d)  larger(Point { x: 1, y: 2 }, Point { x: 3, y: 4 })
    ```
 
-5. **Animals.** Write a `trait Animal` with one mandatory method, `sound`, which returns a `&str`, and another that comes as standard, `speak`, which prints it twice. Give it to a `Dog` and to a `Cat`.
+5. **Animals.** Write a `trait Animal` with one mandatory method, `sound`, which returns a `&str`, and another that comes ready-made, `speak`, which prints it twice. Give it to a `Dog` and to a `Cat`.
 
 6. **The driving school.** This program doesn't compile. Fix it by adding **one line**.
 

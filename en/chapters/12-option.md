@@ -11,7 +11,7 @@ subtitle: Errors without surprises
 
 You ask for a book in a huge library. The librarian goes down to the storeroom and comes back with **a closed package**. Your book may be inside, or there may be nothing.
 
-In the best libraries, what's more, an empty package comes with **a note giving the reason**: “on loan until Thursday”, “lost”, “that book doesn't exist”.
+In the best libraries, an empty package also comes with **a note giving the reason**: “on loan until Thursday”, “lost”, “that book doesn't exist”.
 
 What you can't do is sit down and read the package. You have to open it first.
 
@@ -32,7 +32,7 @@ enum Option<T> {
 }
 ```
 
-The `T` is “whatever type it is”: an `Option<i32>` carries an integer and an `Option<String>`, a string. It's the closed package. And since to open an `enum` you have to ask about its label, **nobody can forget**.
+The `T` is “whatever type it is”: an `Option<i32>` carries an integer and an `Option<String>` carries a string. It's the closed package. And since to open an `enum` you have to ask about its label, **nobody can forget**.
 
 When the reason matters too, the package is called `Result`:
 
@@ -70,7 +70,7 @@ fn main() {
 ```
 
 ```{anywidget} ../widgets/traza-rust.mjs
-{"archivo":"datos/trazas/12-option-1.json","config":{"etiqueta":"Option<i32>","idea":"The function always returns a package. Sometimes it's full; sometimes, empty.","titulo":"Dividing, if possible"}}
+{"archivo":"datos/trazas/12-option-1.json","config":{"etiqueta":"Option<i32>","idea":"The function always returns a package. Sometimes it's full; sometimes it's empty.","titulo":"Dividing, if possible"}}
 ```
 
 `None`. Without that `if`, dividing by zero would make the program panic. Now it's just another answer.
@@ -119,7 +119,7 @@ fn main() {
 ```
 
 ```{anywidget} ../widgets/traza-rust.mjs
-{"archivo":"datos/trazas/12-option-3.json","config":{"etiqueta":"get","idea":"The same question twice. The first time there is an answer; the second time there isn't, and the program carries on.","titulo":"Asking without falling over"}}
+{"archivo":"datos/trazas/12-option-3.json","config":{"etiqueta":"get","idea":"The same question twice. The first time there is an answer; the second time there isn't, and the program keeps going.","titulo":"Asking without falling over"}}
 ```
 
 And if you only care about the case where there is something, the `if let` from chapter 11 will do: `if let Some(n) = grades.get(i) { … }`.
@@ -255,7 +255,7 @@ fn main() {
 {"archivo":"datos/trazas/12-option-8.json","config":{"etiqueta":"?","idea":"With 3 and 4 it makes it to the end. With “hello”, the function ends on line 5 and line 6 doesn't run.","titulo":"An emergency exit"}}
 ```
 
-Each `?` is a signposted **emergency exit**. When you read the function you see the idea without any noise, and at the same time you see all the places where it can end early.
+Each `?` is a clearly marked **emergency exit**. When you read the function you see the idea without any noise, and at the same time you see all the places where it can end early.
 
 Since it leaves with an `Err`, the function has to return a `Result`. If it returns an `Option`, that works too, but then there has to be an `Option` in front of each `?`.
 
@@ -373,7 +373,7 @@ It is, byte for byte, the same as C's `NULL`. The difference isn't in the air, b
 | Using it without looking | Doesn't compile | Compiles, and usually brings the program down | `TypeError` when it runs |
 | “It failed, and this is the reason” | `Result` | A special number, such as −1 | An exception |
 | Can you tell from the signature that it might fail? | Yes | No | No |
-| Passing it on to whoever called | `?` | An `if` and a `return`, by hand | It goes on its own, without being seen |
+| Passing it on to whoever called | `?` | An `if` and a `return`, by hand | It happens on its own, and you don't see it |
 | Ignoring the failure | The compiler warns you | Nothing happens, for now | The program stops |
 
 Checked with Rust 1.100, GCC 13 and Python 3.13.
@@ -382,7 +382,7 @@ Checked with Rust 1.100, GCC 13 and Python 3.13.
 ## Connections
 
 - **History.** The idea that any reference could point to “nothing” was Tony Hoare's, in 1965, when he was designing a language called ALGOL W. He did it, in his own words, simply because it was so easy to implement. In 2009 he gave a talk to own up to it, and the title he gave it was [“The Billion Dollar Mistake”](https://www.infoq.com/presentations/Null-References-The-Billion-Dollar-Mistake-Tony-Hoare/).
-- **Math.** Dividing is a **partial function**: at some points it isn't defined. There are two ways to fix that. One is to trim the domain and remove zero. The other is to enlarge the codomain with one more value, “there is no result”, and then it's always defined. `Option` is the second one.
+- **Math.** Division is a **partial function**: at some points it isn't defined. There are two ways to fix that. One is to trim the domain and remove zero. The other is to enlarge the codomain with one more value, “there is no result”, and then it's always defined. `Option` is the second one.
 
 ```{anywidget} ../widgets/hilo.mjs
 {"hilos":[
@@ -395,7 +395,7 @@ Checked with Rust 1.100, GCC 13 and Python 3.13.
 
 ## What is still missing
 
-With `Option` you can now write a proper address book: you give it a name and, if it's there, it gives you the phone number. But the one in this book is an array, and it has two problems. The first is that it **doesn't grow**: if there are three contacts, the fourth one doesn't fit. The second is that to find someone you have to look at them **one by one**. With three, it makes no difference. And with a million?
+With `Option` you can now write a proper address book: you give it a name and, if it's there, it gives you the phone number. But the one in this book is an array, and it has two problems. The first is that it **doesn't grow**: if there are three contacts, the fourth one doesn't fit. The second is that to find someone you have to look at them **one by one**. With three, it makes no difference. What about with a million?
 
 ## Exercises
 
@@ -431,7 +431,7 @@ With `Option` you can now write a proper address book: you give it a name and, i
 :class: afondo
 7. **Adding them all.** Write a function `total(texts: &[&str]) -> Result<i32, ParseIntError>` that adds up a list of numbers written as strings. Try it with `["3", "4", "5"]` and with `["3", "x", "5"]`.
 
-8. **Counting packages.** How many different values can an `Option<bool>` have? And an `Option<Option<bool>>`? How many bytes does each one take up? Check it with `size_of` and explain how that's possible.
+8. **Counting packages.** How many different values can an `Option<bool>` have? What about an `Option<Option<bool>>`? How many bytes does each one take up? Check it with `size_of` and explain how that's possible.
 ::::
 
 ## Answers
@@ -506,5 +506,5 @@ With `Option` you can now write a proper address book: you give it a name and, i
    }
    ```
 
-8. A `bool` has 2 values; `Option` adds one, so 3; and another `Option`, one more: 4. Both take up **just one byte**. In a byte there is room for 256 numbers and a `bool` only uses 0 and 1, so there are 254 impossible values left for hiding labels.
+8. A `bool` has 2 values; `Option` adds one, which makes 3; and another `Option` adds one more, which makes 4. Both take up **just one byte**. In a byte there is room for 256 numbers and a `bool` only uses 0 and 1, so there are 254 impossible values left for hiding labels.
 ::::

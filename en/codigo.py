@@ -103,7 +103,19 @@ def traduce(t, capitulo=None, avisa=None, py=False):
             if avisa is not None and s not in CONOCIDOS and s.removeprefix("_") not in CONOCIDOS and (g != "car" or re.search(r"[^\x00-\x7f]", s)):
                 avisa.append((g, s))
         return s
-    return alinea(t, (TROZO_PY if py else TROZO).sub(cambia, t))
+    return alinea(t, ordena(t, (TROZO_PY if py else TROZO).sub(cambia, t)))
+
+
+USE = re.compile(r"^(\s*(?:pub )?use [\w:]+::\{)([\w, ]+)(\};.*)$")
+
+
+def ordena(es, en):
+    """use cocina::{minutos, pregunta}; está en orden alfabético, como lo deja rustfmt: con otros nombres, el orden es otro."""
+    a, b = es.split("\n"), en.split("\n")
+    for i, x in enumerate(a if len(a) == len(b) else []):
+        if (m := USE.match(x)) and (n := USE.match(b[i])) and (l := m.group(2).split(", ")) == sorted(l):
+            b[i] = n.group(1) + ", ".join(sorted(n.group(2).split(", "))) + n.group(3)
+    return "\n".join(b)
 
 
 def alinea(es, en):

@@ -1,6 +1,6 @@
 ---
 title: "Project: counting words, from C to Rust"
-subtitle: All of Don Quixote, without omitting or adding anything
+subtitle: All of Don Quixote, translated without omitting or adding anything
 ---
 
 ```{anywidget} ../widgets/rutas.mjs
@@ -9,7 +9,7 @@ subtitle: All of Don Quixote, without omitting or adding anything
 
 ## Starting point
 
-In chapter IX of the first part of *Don Quixote*, Cervantes tells how he found the rest of the story. It was in the Alcaná of Toledo, a market, and a boy was selling some old notebooks written in Arabic. In a margin someone read him the words “Dulcinea del Toboso”, he bought the lot for half a real, and he hired a Morisco to translate them for him.
+In chapter IX of the first part of *Don Quixote*, Cervantes tells how he found the rest of the story. It was in the Alcaná of Toledo, a market, and a boy was selling some old notebooks written in Arabic. A Morisco read him the words “Dulcinea del Toboso” in a margin, he bought the lot for half a real, and he hired the same man to translate them for him.
 
 He asked for them in Spanish, “without omitting or adding anything to them”. The translator was paid two arrobas of raisins, which is about fifty pounds, and two bushels of wheat, and in little more than a month and a half he had translated it all.
 
@@ -21,7 +21,7 @@ A good translator doesn't swap each word for another. They read what each senten
 
 Near the end of the C book in this collection there is a project: a program that reads the whole of *Don Quixote*, in the original Spanish, and says which words Cervantes uses most. It has 173 lines, with its hash table made by hand, its `malloc`s and its `free`s.
 
-How do you translate that program into Rust? Not line by line, but the way someone who thinks in Rust would write it. What disappears? What comes out new? And what happens if, instead of one translator, we use two?
+How do you translate that program into Rust? Not line by line, but the way someone who thinks in Rust would write it. What disappears? What new things appear? And what happens if, instead of one translator, we use two?
 
 ## The idea
 
@@ -93,7 +93,7 @@ fn main() {
 {"archivo":"datos/trazas/26-palabras-2.json","config":{"etiqueta":"UTF-8","titulo":"A byte that doesn't fit","idea":"The file can be read without any trouble, but the byte 0xF1, on its own, isn't UTF-8. And a String can't hold it."}}
 ```
 
-It can't be done: *stream did not contain valid UTF-8*. The C program would have carried on: for its `letter`, the byte `0xF1` isn't a letter, and it would have split “España” into “espa” and “a” without a word of warning.
+It can't be done: *stream did not contain valid UTF-8*. The C program would have kept going: for its `letter`, the byte `0xF1` isn't a letter, and it would have split “España” into “espa” and “a” without a word of warning.
 
 Rust checks it **once**, when it reads. From then on, the whole program can rely on it: every `&str` that comes out of this text will be valid UTF-8, and nobody will have to look at it again. If you really want the bytes unchecked, there's `fs::read`, which returns a `Vec<u8>`.
 
@@ -210,10 +210,10 @@ fn main() {
 ```
 
 ```{anywidget} ../widgets/traza-rust.mjs
-{"archivo":"datos/trazas/26-palabras-6.json","config":{"etiqueta":"E0505","titulo":"Emptying the filing cabinet with the list in your hand","idea":"all is made of borrows of count. As long as someone is going to use it, count can't be let go.","vidas":[{"nombre":"count","de":4,"a":9},{"nombre":"all","de":8,"a":12,"presta":"count"}]}}
+{"archivo":"datos/trazas/26-palabras-6.json","config":{"etiqueta":"E0505","titulo":"Emptying the filing cabinet with the list in your hand","idea":"all is made of borrows of count. As long as someone is going to use it, you can't let go of count.","vidas":[{"nombre":"count","de":4,"a":9},{"nombre":"all","de":8,"a":12,"presta":"count"}]}}
 ```
 
-It doesn't compile: E0505, `count` can't be let go while it's borrowed. In C, the same mistake compiles without a complaint: `all` is left full of pointers to entries that have been freed, and the program prints whatever is in that memory. With luck, garbage. Without it, the right answer, until the day it no longer is. That's exactly what ASan and Valgrind were watching for in the C book. Here the compiler watches for it, before anything runs.
+It doesn't compile: E0505, you can't let go of `count` while it's borrowed. In C, the same mistake compiles without a complaint: `all` is left full of pointers to entries that have been freed, and the program prints whatever is in that memory. With luck, garbage. Without it, the right answer, until the day it no longer is. That's exactly what ASan and Valgrind were watching for in the C book. Here the compiler watches for it, before anything runs.
 
 ### 5 · The whole book
 
@@ -258,7 +258,7 @@ Eighteen lines. And this is what it prints:
    4752 se
 ```
 
-It's the same, byte by byte, as the C program and the Python one in the box below: I've checked it with `diff`. The word that Cervantes uses most is `que` (“that”, “which”), followed by `de` (“of”) and `y` (“and”): the ones that join the others together.
+It's the same, byte for byte, as the C program and the Python one in the box below: I've checked it with `diff`. The word that Cervantes uses most is `que` (“that”, “which”), followed by `de` (“of”) and `y` (“and”): the ones that join the others together.
 
 There's just one difference from the C one, and you can't see it in the output. Valgrind (chapter 23 of the C book) counts how many blocks each one asks for:
 
@@ -274,7 +274,7 @@ Neither of them loses anything. Rust is left with two blocks that aren't freed, 
 It's a good sign that the whole book gives the same as the one in C, but that doesn't test the rules one by one. Here are the same nine tests as in the C book, now with `#[test]` (chapter 23):
 
 :::{tip} Predict
-The second version uses `is_alphanumeric`, which accepts letters **and numbers**. The third, `split_whitespace`, which cuts only at the spaces. Which tests will fail with each one?
+The second version uses `is_alphanumeric`, which accepts letters **and numbers**. The third uses `split_whitespace`, which cuts only at the spaces. Which tests will fail with each one?
 :::
 
 ```rust
@@ -343,7 +343,7 @@ Each test is a rule with a name. If someone changes the way of splitting one day
 The program in section 5 asks for a block for every word it reads, just to write it in lowercase. The idea for avoiding it is a simple one: turn **the whole book** into lowercase, **just once**, and then count pieces of that text, without copying any of them. The keys of the `HashMap` are no longer `String`s, but `&str`s: borrows of the text.
 
 :::{tip} Predict
-`count` returns a `HashMap<&str, u32>`. Who do its keys point to?
+`count` returns a `HashMap<&str, u32>`. What do its keys point to?
 :::
 
 ```rust
@@ -405,7 +405,7 @@ fn main() {
 {"archivo":"datos/trazas/26-palabras-8.json","config":{"etiqueta":"E0597","titulo":"A filing cabinet of other people's papers","idea":"The keys of times are pieces of lowercase. When lowercase is freed on line 19, times would be left with keys that don't point to anything.","vidas":[{"nombre":"lowercase","de":17,"a":19},{"nombre":"times","de":18,"a":20,"presta":"lowercase"}]}}
 ```
 
-E0597: `lowercase` doesn't live long enough. In C, nobody guards this trap: if the table stored pointers to the text instead of copies made with `strdup`, and someone freed the text first, the table would fill up with dangling pointers. That's why the C program copied each new word: so as not to have to trust anyone. In Rust, the compiler watches the deadlines, and you can lend without fear.
+E0597: `lowercase` doesn't live long enough. In C, nobody guards this trap: if the table stored pointers to the text instead of copies made with `strdup`, and someone freed the text first, the table would fill up with dangling pointers. That's why the C program copied each new word: so as not to have to trust anyone. In Rust, the compiler checks the dates on every loan, and you can lend without fear.
 
 With the whole book:
 
@@ -458,7 +458,7 @@ fn main() {
 
 `cut_point` starts in the middle of the text and moves forward to a place where it can be cut. It has to meet two conditions. The first is `is_char_boundary`: not being halfway through a letter, between the two bytes of an `ñ` (In depth, section 9). The second is not being halfway through a word: if what comes next is a letter, it keeps moving.
 
-After that, the same thing twice: `thread::scope` (chapter 19) starts **another** thread with the half `a` and, meanwhile, the main thread does `b`. That way both of them work at once. The threads borrow `a` and `b`, and `scope` guarantees that they finish before those are let go. That's why there's no need for `move` or for `Arc`.
+After that, the same thing twice: `thread::scope` (chapter 19) starts **another** thread with the half `a` and, meanwhile, the main thread does `b`. That way both of them work at once. The threads borrow `a` and `b`, and `scope` guarantees that the threads finish before `a` and `b` are freed. That's why there's no need for `move` or for `Arc`.
 
 And here's what the clock says, as in chapter 25: 101 times each, counting the book from the moment it has been read until the table is full.
 
@@ -467,10 +467,10 @@ Which will be faster, the C program or the first one in Rust? And how much will 
 :::
 
 ```{anywidget} ../widgets/medidas.mjs
-{"archivo":"datos/medidas/26-palabras-1.json","config":{"etiqueta":"the clock","titulo":"Counting Don Quixote","idea":"The four ways count the same thing. Each bar, how many of the 101 times took that long.","rayas":["mediana"],"notas":{"In C (gcc -O2)":"The program from the C book, with its handmade table, compiled with <code>gcc -O2</code>. It copies each new word with <code>strdup</code>, and looks at the UTF-8 bytes one by one.","One copy per word":"The direct translation, the one in section 5. It asks for a block per word, and even so it's as fast as the one in C: asking for a small block is very quick.","No copies":"Turning the whole book into lowercase and counting borrowed pieces. Somewhat faster, and with 28 allocations instead of 383,660.","No copies, two threads":"Two cores, each one with half the book. It doesn't take half as long: joining the two filing cabinets, at the end, is done by a single thread."}}}
+{"archivo":"datos/medidas/26-palabras-1.json","config":{"etiqueta":"the clock","titulo":"Counting Don Quixote","idea":"The four ways count the same thing. Each bar shows how many of the 101 runs took that long.","rayas":["mediana"],"notas":{"In C (gcc -O2)":"The program from the C book, with its handmade table, compiled with <code>gcc -O2</code>. It copies each new word with <code>strdup</code>, and looks at the UTF-8 bytes one by one.","One copy per word":"The direct translation, the one in section 5. It asks for a block per word, and even so it's as fast as the one in C: asking for a small block is very quick.","No copies":"Turning the whole book into lowercase and counting borrowed pieces. Somewhat faster, and with 28 allocations instead of 383,660.","No copies, two threads":"Two cores, each one with half the book. It doesn't take half as long: joining the two filing cabinets, at the end, is done by a single thread."}}}
 ```
 
-The C program and the direct translation into Rust are **equally fast**: about 27 to 29 milliseconds. Rust doesn't win just for being Rust. Without copies it gains a little more. And with two threads, about 16 milliseconds: it isn't half, because there's one part that isn't shared out. A single thread joins the two filing cabinets, while the other one waits. It's Amdahl's law, from chapter 19.
+The C program and the direct translation into Rust are **equally fast**: about 27 to 29 milliseconds. Rust doesn't win just for being Rust. Without copies it gains a little more. And with two threads, about 16 milliseconds: it isn't half, because there's one part that isn't split up. A single thread joins the two filing cabinets, while the other one waits. It's Amdahl's law, from chapter 19.
 
 What does change is what it took to write it. Doing this same thing in C, with two threads, is possible. But each thread would need its own handmade table, you'd have to join them by hand, and no compiler would warn you if both threads touched the same table at once. In Rust, if you try it, it doesn't compile.
 
@@ -528,7 +528,7 @@ impl Hasher for Djb2 {
 type FastDjb2 = BuildHasherDefault<Djb2>;
 ```
 
-It's the same `h = h * 33 + c` as in the C book. It's missing the 5381 at the start: `Default` leaves it at 0. With `HashMap<&str, u32, FastDjb2>`, the filing cabinet uses this hash instead of SipHash. In the version without copies, counting goes from about 19 milliseconds to about 17. You save 10%, in exchange for the protection. When you're counting the words in *Don Quixote*, nobody is going to attack you. For a server that counts whatever it's sent, you'd better stay with SipHash.
+It's the same `h = h * 33 + c` as in the C book. It's missing the 5381 at the start: `Default` leaves it at 0. With `HashMap<&str, u32, FastDjb2>`, the filing cabinet uses this hash instead of SipHash. In the version without copies, counting goes from about 19 milliseconds to about 17. You save 10%, but you give up the protection. When you're counting the words in *Don Quixote*, nobody is going to attack you. For a server that counts whatever it's sent, you'd better stay with SipHash.
 ::::
 
 :::{admonition} The same idea in three languages
@@ -560,7 +560,7 @@ In regular Python, a global lock, the GIL, lets only one thread compute at a tim
 ## Connections
 
 - **Zipf's law.** Multiply the rank of each word by the number of times it appears. The tenth, `se` (“himself”, “herself”): 10 × 4752 = 47,520. The twentieth, `como` (“as”, “like”): 20 × 2270 = 45,400. The hundredth, `mis` (“my”): 100 × 388 = 38,800. The thousandth, `obligado` (“obliged”): 1000 × 36 = 36,000. Except for the first one, which goes its own way, from rank 2 to rank 1000 the product always stays between 35,640 and 57,855. The number of times a word appears is, more or less, **inversely proportional** to its rank. The linguist George Zipf noticed it in the 1930s, and it happens in almost any book, in almost any language. That's why there are so many words that appear only once: in *Don Quixote*, 11,151, almost half of the different ones.
-- **MapReduce.** What the two threads did, sharing out the work, counting each piece separately and joining them at the end, has a name. In 2004, two engineers at Google, Jeffrey Dean and Sanjay Ghemawat, turned it into a system for sharing out a calculation among thousands of computers. And the example they explained it with in their [paper](https://www.usenix.org/legacy/events/osdi04/tech/full_papers/dean/dean_html/index.html) was this very one: counting how many times each word appears in a pile of documents.
+- **MapReduce.** What the two threads did, splitting up the work, counting each piece separately and joining them at the end, has a name. In 2004, two engineers at Google, Jeffrey Dean and Sanjay Ghemawat, turned it into a system for splitting up a calculation among thousands of computers. And the example they explained it with in their [paper](https://www.usenix.org/legacy/events/osdi04/tech/full_papers/dean/dean_html/index.html) was this very one: counting how many times each word appears in a pile of documents.
 
 ```{anywidget} ../widgets/hilo.mjs
 {"hilos":[
@@ -574,9 +574,9 @@ In regular Python, a global lock, the GIL, lets only one thread compute at a tim
 
 ## What is still missing
 
-The Python program in the box is the shortest of the three. But on my computer it takes about 0.3 seconds to count the book, and the Rust one, less than 30 thousandths. Ten times as long.
+The Python program in the box is the shortest of the three. But on my computer it takes about 0.3 seconds to count the book, and the Rust one takes less than 30 milliseconds. Python takes ten times as long.
 
-In chapter 24, Python called Rust functions. What if this counter, the fast one, could be used from Python as if it were Python, with an `import` and nothing else? A real module, which receives a Python text and returns a Python dictionary. It's the last project: *A fast module for Python*.
+In chapter 24, Python called Rust functions. What if this counter, the fast one, could be used from Python as if it were Python, with an `import` and nothing else? A real module, which receives a Python string and returns a Python dictionary. It's the last project: *A fast module for Python*.
 
 ## Exercises
 
@@ -590,7 +590,7 @@ In chapter 24, Python called Rust functions. What if this counter, the fast one,
 
 5. **Without the filter.** Take the `.filter(|p| !p.is_empty())` out of section 5. How many “words” does it count now? Which one comes first, and how many times?
 
-6. **Three and four threads.** Share the book out in three pieces, or in four. On a computer with two cores, do you think it will be faster than with two? Measure it with the median.
+6. **Three and four threads.** Split the book into three pieces, or into four. On a computer with two cores, do you think that will be faster than two pieces? Measure it with the median.
 
 ::::{div}
 :class: afondo

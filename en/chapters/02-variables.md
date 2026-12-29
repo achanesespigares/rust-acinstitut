@@ -78,7 +78,7 @@ fn main() {
 
 The compiler points to two places: line 2, where `points` gets its first value, and line 4, where you try to give it another one. And at the end it suggests the fix: `consider making this binding mutable`, with a `mut` added on line 2.
 
-Why so strict? Because most variables in a program never change. If they are all plates except the ones you say, then when you read someone else's program, or your own a month from now, you know which ones to keep an eye on: the ones with `mut`.
+Why so strict? Because most variables in a program never change. If they are all plates except the ones you mark, then when you read someone else's program, or your own a month from now, you know which ones to keep an eye on: the ones with `mut`.
 
 ### 3 · The whiteboard: `let mut`
 
@@ -101,7 +101,7 @@ The address of `points` doesn't move. Its bytes change: `0a` is 10, `0c` is 12 a
 
 Look at line 6. The `=` sign isn't the equals sign from math: it's an order. “Calculate what's on the right and store it in the variable on the left.” It reads 12, adds 5 and stores 17 in the same place.
 
-There is one thing that `mut` does **not** allow: changing type. Another integer fits in `points`, but not a string or a number with decimals. Its place in memory has a shape, and it's for good.
+There is one thing that `mut` does **not** allow: changing type. Another integer fits in `points`, but not a string or a number with decimals. Its place in memory has a shape, and that shape never changes.
 
 ### 4 · Covering one variable with another
 
@@ -191,9 +191,9 @@ fn main() {
 
 The plane doesn't take off. The note in the terminal explains it: `the literal 300 does not fit into the type u8 whose range is 0..=255`. A *literal* is a value written directly in the program, and `0..=255` means “from 0 to 255”.
 
-In C, the same program compiles. The compiler warns you, but it stores a 44, and the program carries on as if nothing had happened.
+In C, the same program compiles. The compiler warns you, but it stores a 44, and the program keeps going as if nothing had happened.
 
-### 7 · Other types: decimals, truths and letters
+### 7 · Other types: decimals, truth values and letters
 
 ```rust
 fn main() {
@@ -205,12 +205,12 @@ fn main() {
 ```
 
 ```{anywidget} ../widgets/traza-rust.mjs
-{"archivo":"datos/trazas/02-variables-7.json","config":{"etiqueta":"f64 · bool · char","idea":"Decimals, true or false and letters: in the end, they are all bytes.","titulo":"Decimals, truths and letters"}}
+{"archivo":"datos/trazas/02-variables-7.json","config":{"etiqueta":"f64 · bool · char","idea":"Decimals, true or false and letters: in the end, they are all bytes.","titulo":"Decimals, truth values and letters"}}
 ```
 
 - **`f64`**, a number with decimals, in 8 bytes. There is a smaller one, `f32`, with 4 bytes and fewer digits. Both almost always store an approximate value, and that has consequences you'll see in chapter 3.
 - **`bool`**, true or false: `true` or `false`. It takes up one byte, `01` or `00`.
-- **`char`**, a single letter, between single quotes. It takes up **4 bytes**, because any letter from any language fits there, and emojis too. The `ñ`, a letter from Spanish, is number 241 on the worldwide list, which is called Unicode: 241 in hexadecimal is `f1`.
+- **`char`**, a single letter, between single quotes. It takes up **4 bytes**, because any letter from any language fits there, and most emojis too. The `ñ`, a letter from Spanish, is number 241 on the worldwide list, which is called Unicode: 241 in hexadecimal is `f1`.
 
 ::::{div}
 :class: afondo
@@ -272,7 +272,7 @@ Checked with Rust 1.100, GCC 13 and Python 3.13.
 {"hilos":[
 {"libro":"c","ruta":"/chapters/variables","texto":"The same bytes, seen from below. There, a variable without a value contains leftovers of whatever was there before."},
 {"libro":"haskell","ruta":"/capitulos/nombres","texto":"The plate, taken to the extreme: there is no `mut`. No variable ever changes, and even so you can program anything."},
-{"libro":"cpp","ruta":"/chapters/variables","texto":"The other way around from Rust: everything can change, and for something not to change you write `const`."},
+{"libro":"cpp","ruta":"/chapters/variables","texto":"The opposite of Rust: everything can change, and to keep something from changing you write `const`."},
 {"libro":"go","ruta":"/capitulos/variables","texto":"`x := 5` infers the type too. And if you don't give a variable a value, Go gives it a zero."}
 ]}
 ```

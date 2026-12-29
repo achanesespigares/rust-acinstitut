@@ -1,7 +1,7 @@
 // exercise 8: two recipes at once, by hand
 mod kitchen;
 
-use kitchen::{Recipe, minutes, ask};
+use kitchen::{Recipe, ask, minutes};
 use std::task::Poll;
 
 async fn together(a: Recipe, b: Recipe) {
@@ -31,6 +31,6 @@ async fn breakfast() {
 }
 
 fn main() {
-    let mut d = Box::pin(breakfast());
-    while ask(&mut d).is_pending() {}
+    let mut b = Box::pin(breakfast());
+    while ask(&mut b).is_pending() {}
 }

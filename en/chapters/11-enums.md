@@ -67,7 +67,7 @@ fn main() {
 {"archivo":"datos/trazas/11-enum-1.json","config":{"etiqueta":"enum","idea":"On each pass, the light is one of the three. match looks at which one, and goes straight to its line.","titulo":"The three colors"}}
 ```
 
-One. Internally, the label is indeed a number: `00`, `01` or `02`. But that stays between the compiler and memory. You write `TrafficLight::Red`, with `::`, which is read “the red of traffic lights”.
+One. Internally, the label is indeed a number: `00`, `01` or `02`. But that stays between the compiler and memory. You write `TrafficLight::Red`, with `::`, which you can read as “the traffic light's red”.
 
 ### 2 · The missing chute
 
@@ -160,7 +160,7 @@ No. A `Payment` could be in cash, and then there is no bank. The only way to get
 ### 5 · How much it takes up
 
 :::{tip} Predict
-An `f64` takes up 8 bytes. How much will a circle take up, which has one? And a rectangle, which has two?
+An `f64` takes up 8 bytes. How much will a circle take up, which has one? What about a rectangle, which has two?
 :::
 
 ```rust
@@ -193,7 +193,7 @@ fn main() {
 
 Both take up 24: eight for the label and sixteen for the data. All shapes have to be the same size, because the compiler sets the room aside **before** knowing which one it will be. So it sets aside enough for the largest, and the circle has eight bytes left over.
 
-Along the way you've seen that an `enum` has methods too, and that `match` is an expression: the result of `area` is that of the chosen chute.
+Along the way you've seen that an `enum` has methods too, and that `match` is an expression: the result of `area` is the result of the chosen chute.
 
 ### 6 · I only care about one
 
@@ -220,10 +220,10 @@ fn main() {
 ```
 
 ```{anywidget} ../widgets/traza-rust.mjs
-{"archivo":"datos/trazas/11-enum-6.json","config":{"etiqueta":"if let","idea":"If there is a letter, take it out and call it text. The letter changes owner.","titulo":"Emptying the mailbox"}}
+{"archivo":"datos/trazas/11-enum-6.json","config":{"etiqueta":"if let","idea":"If there is a letter, take it out and call it text. The letter changes owners.","titulo":"Emptying the mailbox"}}
 ```
 
-Did you see step 3? The letter **moves**. Taking something out of a package is like taking a field out of a `struct`: if what's inside isn't copied, it changes owner. The mailbox is left half empty, and until it gets another value, on line 12, it can't be used.
+Did you see step 3? The letter **moves**. Taking something out of a package is like taking a field out of a `struct`: if what's inside isn't copied, it changes owners. The mailbox is left half empty, and until it gets another value, on line 12, it can't be used.
 
 If you only want to look, the solution is the one from chapter 7, a visitor: `if let Mailbox::Letter(text) = &mailbox`. That's what the `for p in &payments` in section 3 was doing.
 
@@ -262,7 +262,7 @@ fn main() {
 {"archivo":"datos/trazas/11-enum-7.json","config":{"etiqueta":"states","idea":"One color goes in and the one that comes next comes out. All the rules fit in three lines.","titulo":"A traffic light that works"}}
 ```
 
-The `self` without `&` is no accident. The method keeps the old color and returns the new one, so nobody can go on using the one that has already passed by mistake.
+The `self` without `&` is no accident. The method takes the old color and returns the new one, so nobody can keep using the old one by mistake.
 
 ::::{div}
 :class: afondo
@@ -280,7 +280,7 @@ match shape {
 }
 ```
 
-The `_` says “there is a piece of data here, but I don't want it”, and `..`, “I don't want any of them”. Guards don't count toward covering all the cases: the compiler doesn't know whether they will ever be met, so the second `Rectangle` is mandatory.
+The `_` says “there is a piece of data here, but I don't want it”, and `..` says “I don't want any of them”. Guards don't count toward covering all the cases: the compiler doesn't know whether they will ever be met, so the second `Rectangle` is mandatory.
 
 Variants can also have fields with names, like a `struct`, and the pattern gets them by name:
 
@@ -309,11 +309,11 @@ println!("Paid with {bank}");
 
 ### 9 · The hidden label
 
-Go back to section 6. A `Mailbox` measures 24 bytes, the same as the `String` it has inside. When it's empty it shows a label, `ff ff ff…`; but with a letter it says “tucked in among the data”. Where is it?
+Go back to section 6. A `Mailbox` takes up 24 bytes, the same as the `String` it has inside. When it's empty it shows a label, `ff ff ff…`; but with a letter it says “tucked in among the data”. Where is it?
 
 In the capacity. The capacity of a `String` is an 8-byte number that never goes over half of what fits in them. So the compiler takes advantage of the **impossible values**: if there is an absurd number there, it isn't a letter, it's an empty mailbox. The label comes for free.
 
-It doesn't always do it. In `Shape` it couldn't: in an `f64`, any combination of bytes is allowed.
+The compiler can't always do this. It couldn't in `Shape`: in an `f64`, any combination of bytes is allowed.
 
 ### 10 · The Russian doll
 
@@ -334,7 +334,7 @@ fn main() {
 {"archivo":"datos/trazas/11-enum-8.json","config":{"etiqueta":"E0072","idea":"To know how big a List is, you have to know how big a List is.","titulo":"A box inside a box"}}
 ```
 
-The compiler sets aside room for the largest option, which contains another `List`, which contains another… It never ends. The solution isn't to store the next list inside, but **its address**, which always measures 8 bytes. You do that with `Box`, in chapter 16.
+The compiler sets aside room for the largest option, which contains another `List`, which contains another… It never ends. The solution is to store not the next list itself but **its address**, which always takes up 8 bytes. You do that with `Box`, in chapter 16.
 ::::
 
 :::{admonition} The same idea in three languages
@@ -354,7 +354,7 @@ Checked with Rust 1.100, GCC 13 and Python 3.13.
 ## Connections
 
 - **Telephones.** On January 15, 1990, AT&T's long-distance network, which carried more than 70% of those calls in the United States, collapsed. The cause was [a misplaced `break` inside a `switch`](https://users.csc.calpoly.edu/~jdalbey/SWE/Papers/att_collapse), in a program written in C: it skipped a few lines that had to run. A `match` doesn't need any `break`: each case ends where it ends.
-- **Math.** A `struct` **multiplies** and an `enum` **adds**. With a `bool` (2 values) and a `TrafficLight` (3), a `struct` that has both has $2 \times 3 = 6$ possible values; an `enum` that has one or the other, $2 + 3 = 5$. It's the Cartesian product versus the disjoint union, and that's why they are called **product types** and **sum types**.
+- **Math.** A `struct` **multiplies** and an `enum` **adds**. With a `bool` (2 values) and a `TrafficLight` (3), a `struct` that has both has $2 \times 3 = 6$ possible values; an `enum` that has one or the other has $2 + 3 = 5$. It's the Cartesian product versus the disjoint union, and that's why they are called **product types** and **sum types**.
 
 ```{anywidget} ../widgets/hilo.mjs
 {"hilos":[
@@ -420,7 +420,7 @@ In many languages, this is solved by returning a special value, “nothing”, a
 
 ::::{div}
 :class: afondo
-7. **A calculator.** Write an `enum Operation` with four variants, `Add`, `Subtract`, `Half` and `Double`. The first two carry two `f64`s, and the others, one. Give it a method `calculate(&self) -> f64` and use it to go through an array of four operations.
+7. **A calculator.** Write an `enum Operation` with four variants, `Add`, `Subtract`, `Half` and `Double`. The first two carry two `f64`s, and the others carry one. Give it a method `calculate(&self) -> f64` and call it in a loop over an array of four operations.
 
 8. **Measuring.** With `size_of` you can ask how much a type takes up. What does each one give? In which one is the label hidden?
 

@@ -1,7 +1,7 @@
 // exercise 3, and what two recipes take up: the second one has to store a list of a thousand numbers
 mod kitchen;
 
-use kitchen::{minutes, ask};
+use kitchen::{ask, minutes};
 
 async fn paella() {
     let rice = 400;

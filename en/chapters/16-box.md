@@ -17,7 +17,7 @@ If one of them leaves the band, they give theirs back and the counter goes down.
 
 Until now, each piece of data has had **exactly one owner** and **a known size**. And that leaves out two fairly normal things:
 
-- Something **when you don't know how big it is**. The list in chapter 11, which contained itself, or the rules in chapter 15, each of a different size.
+- Something **whose size you don't know**. The list in chapter 11, which contained itself, or the rules in chapter 15, each of a different size.
 - Something that **belongs to several**, like the drums.
 
 Do you have to break the rules?
@@ -45,12 +45,12 @@ fn main() {
 ```
 
 ```{anywidget} ../widgets/traza-rust.mjs
-{"archivo":"datos/trazas/16-box-1.json","config":{"etiqueta":"Box","idea":"The 7 is on the heap. On the stack there is only the card, which measures 8 bytes.","titulo":"A 7 in a storage unit"}}
+{"archivo":"datos/trazas/16-box-1.json","config":{"etiqueta":"Box","idea":"The 7 is on the heap. All that's left of it on the stack is the card, which takes up 8 bytes.","titulo":"A 7 in a storage unit"}}
 ```
 
 To get to the data you write `*n`, as with borrows. And as with borrows, often you don't need to: `println!` does it on its own, and so do methods.
 
-For a simple 7 it's no use at all. The interesting part is what stays on the stack: whatever it's holding, the card **always measures the same**.
+For a simple 7 it's no use at all. The interesting part is what stays on the stack: whatever it's holding, the card **is always the same size**.
 
 ### 2 · The list, at last
 
@@ -85,11 +85,11 @@ fn main() {
 
 It's like a treasure hunt: each clue says where the next one is, and the last one says there aren't any more.
 
-And look at how it ends. When `main` finishes, `list` disappears, which was the owner of the first block, which was the owner of the second… **They all get emptied, one after another**, and you haven't written a single line to free them.
+And look at how it ends. When `main` finishes, `list` disappears. It was the owner of the first block, which was the owner of the second… **They all get emptied, one after another**, and you haven't written a single line to free them.
 
 ### 3 · Each one a different size
 
-We can now answer what was missing in chapter 15. The rules don't fit in the same `Vec` because each one is a different size. But **their cards** are all the same size:
+We can now answer what was missing in chapter 15. The rules don't fit in the same `Vec` because each one is a type of its own, and each type can be a different size. But **their cards** are all the same size:
 
 ```rust
 fn main() {
@@ -108,7 +108,7 @@ fn main() {
 {"archivo":"datos/trazas/16-box-3.json","config":{"etiqueta":"Box<dyn …>","idea":"The list doesn't hold the rules, but their cards. Each rule is in its own block, with what it took with it.","titulo":"A list of rules"}}
 ```
 
-The type is scary, but it can be read piece by piece: a `Vec` of `Box`es of **something that** (`dyn`) can be called with an `i32` and answers a `bool`. It's the `dyn` from chapter 14: the card also carries where the methods are, and that's why it measures 16 bytes here.
+The type is scary, but it can be read piece by piece: a `Vec` of `Box`es of **something that** (`dyn`) can be called with an `i32` and answers with a `bool`. It's the `dyn` from chapter 14: the card also carries where the methods are, and that's why it takes up 16 bytes here.
 
 ### 4 · Several owners
 
@@ -137,7 +137,7 @@ fn main() {
 
 No. **`Rc`** stands for *reference counted*: it keeps count of the cards.
 
-`Rc::clone` **doesn't copy the data**. It makes another card and adds one to the counter; however big what's inside is, it costs the same. `drop` gives one back and subtracts one. And when it gets to zero, the block is freed.
+`Rc::clone` **doesn't copy the data**. It makes another card and adds one to the counter; no matter how big the contents are, it costs the same. `drop` gives one back and subtracts one. And when it gets to zero, the block is freed.
 
 ### 5 · For looking only
 
@@ -207,7 +207,7 @@ fn main() {
 
 **Panic.** The rules haven't been relaxed: they're the same ones, but they are checked later. What used to be an error on the ground is an accident in the air here.
 
-And the doorkeeper is stricter than the compiler. They don't look at whether you're going to use the visit again: they have you written down until you **go out**, when the `{ }` close or with a `drop(ana)`.
+And the doorkeeper is stricter than the compiler. They don't look at whether you're going to use the visit again: they have you written down until you **leave**, when the `{ }` close or with a `drop(ana)`.
 
 ### 8 · All together
 
@@ -288,7 +288,7 @@ Compare it with C: there the arrows are the same, but nobody stops you from losi
 
 ### 11 · The circle that can't be broken
 
-The counter has a weak point. Ana and Eva are partners. Ana keeps a card to Eva's storage unit, and Eva, one to Ana's:
+The counter has a weak point. Ana and Eva are partners. Ana keeps a card to Eva's storage unit, and Eva keeps one to Ana's:
 
 ```rust
 use std::cell::RefCell;
@@ -427,7 +427,7 @@ How exactly does it reason? And what do you do when it tells you no, and you're 
    }
    ```
 
-4. (a) Error (E0382): just one card, and it has moved. (b) **The same** (E0382): without `Rc::clone`, the card moves; no other one appears. (c) Nothing: `5 5`. Two visitors can be there together. (d) Panic: there is building work going on.
+4. (a) Error (E0382): just one card, and it has moved. (b) **The same** (E0382): without `Rc::clone`, the card moves; you don't get a second one. (c) Nothing: `5 5`. Two visitors can be there together. (d) Panic: there is building work going on.
 5. `ana` stays written down in the doorkeeper's notebook until the `{ }` close, even if it isn't used again. All you need is to add `drop(ana);` after the first `println!`. It prints `100` and `70`.
 6. The last one is the one that has an `End` after it:
 
@@ -443,7 +443,7 @@ How exactly does it reason? And what do you do when it tells you no, and you're 
    }
    ```
 
-   The first asterisk goes through the borrow and the second, through the `Box`.
+   The first asterisk goes through the borrow, and the second goes through the `Box`.
 
 ::::{div}
 :class: afondo
@@ -455,7 +455,7 @@ How exactly does it reason? And what do you do when it tells you no, and you're 
        Branch(Box<Tree>, i32, Box<Tree>),
    }
 
-   use Tree::{Empty, Branch};
+   use Tree::{Branch, Empty};
 
    fn insert(a: Tree, x: i32) -> Tree {
        match a {

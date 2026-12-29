@@ -50,7 +50,7 @@ fn main() {
 {"archivo":"datos/trazas/08-trozos-1.json","config":{"etiqueta":"&book[3..10]","idea":"slice has no letters: it has an address and a length. The letters are still where they were.","titulo":"Seven borrowed letters"}}
 ```
 
-Just one block. On the heap you can see, marked, the bytes that `slice` lets you see: they are the same ones, not different ones.
+Just one block. On the heap, the bytes that `slice` lets you see are highlighted: they are the same ones, not a copy.
 
 Positions are counted **from 0**, so the “F” is at position 3. And as with the ranges in chapter 4, the last one isn't included: `3..10` means positions 3 to 9. If one end is missing, the slice goes all the way on that side:
 
@@ -76,11 +76,11 @@ fn main() {
 {"archivo":"datos/trazas/08-trozos-2.json","config":{"etiqueta":"&str","idea":"The heap is empty. Those letters were already written inside the program.","titulo":"A string that belongs to nobody"}}
 ```
 
-There is no heap. At compile time, the letters of strings between quotes are stored **inside the program's own file**, and `greeting` is a borrow of that place. Nobody can change them, and they last as long as the program.
+The heap isn't used here. At compile time, the letters of strings between quotes are stored **inside the program's own file**, and `greeting` is a borrow of that place. Nobody can change them, and they last as long as the program.
 
 Notice too that `greeting` doesn't appear crossed out. A borrow for looking is **copied**: if someone has let you see something, you can tell another person where it is.
 
-Now it's clear what `String::from("Ana")` does: it takes some letters that are in the program and carries them off to the heap, where they are yours.
+Now it's clear what `String::from("Ana")` does: it takes some letters that are in the program and copies them to the heap, where they are yours.
 
 ### 3 · Ask for `&str`
 
@@ -105,14 +105,14 @@ fn main() {
 
 `&str`. With `&String`, as in chapter 7, it would only accept strings from the heap, and only whole ones. With `&str` it accepts everything: a string between quotes, a complete `String` or a slice. Where a `&str` is expected, Rust converts `&book` without your asking.
 
-It's a custom that every Rust program follows: **for reading, `&str`; for keeping, `String`**.
+It's a convention that every Rust program follows: **for reading, `&str`; for keeping, `String`**.
 
 ### 4 · The relocation
 
 Before the error, the relocation. What happens when a string grows so much that it doesn't fit in its block?
 
 :::{tip} Predict
-Look at the address of block 1 before and after line 4.
+Look at which block `list` points to before and after line 4.
 :::
 
 ```rust
@@ -132,7 +132,7 @@ A new block is asked for, the letters are copied and **the old one is freed**. `
 
 ### 5 · Why it can't happen
 
-In chapter 7 we were left with a question: what's wrong with looking while someone else is changing? Here is the answer.
+In chapter 7 we were left with a question: what's wrong with looking while someone else is changing things? Here is the answer.
 
 ```rust
 fn main() {
@@ -151,7 +151,7 @@ fn main() {
 
 In Rust you don't have to find it. The rule “many visitors or one builder” makes it impossible.
 
-### 6 · One letter that takes up two
+### 6 · One letter that takes up two bytes
 
 ```rust
 fn main() {
@@ -166,7 +166,7 @@ fn main() {
 {"archivo":"datos/trazas/08-trozos-6.json","config":{"etiqueta":"UTF-8","idea":"Look at the bytes on the heap: 6e is the n, 65 is the e… and the é is two of them, c3 and a9.","titulo":"The “é” takes up twice as much"}}
 ```
 
-In Rust, strings are always stored in **UTF-8**, the way of writing text that almost the whole web uses. English letters take up one byte; those with an accent, “ñ” or “ç”, two; the euro sign, three; and emojis, four or more.
+In Rust, strings are always stored in **UTF-8**, the way of writing text that almost the whole web uses. English letters take up one byte; accented letters, “ñ” and “ç” take up two; the euro sign takes up three; and most emojis take up four or more.
 
 That's why there are two different questions. `len()` says **how many bytes** it takes up, and it's instant, because that's written down on the stack. `chars().count()` counts **the letters**, and to do that it has to go through them.
 
@@ -215,7 +215,7 @@ fn main() {
 {"archivo":"datos/trazas/08-trozos-8.json","config":{"etiqueta":"&[i32]","idea":"The function receives an address and a length. It doesn't know whether there are more numbers before or after.","titulo":"The two in the middle"}}
 ```
 
-The type of `grades` is `[i32; 4]`: four integers. It lives entirely on the stack, and that's why its size is fixed and is part of the type. If `sum` asked for an `[i32; 4]`, it would only work for rows of four. By asking for `&[i32]`, it works for any: `sum(&grades)` adds up all four.
+The type of `grades` is `[i32; 4]`: four integers. It lives entirely on the stack, and that's why its size is fixed and is part of the type. If `sum` asked for an `[i32; 4]`, it would only work for rows of four. By asking for `&[i32]`, it works for any length: `sum(&grades)` adds up all four.
 
 And in `for n in grades`, `n` is a borrow of each number, one per pass.
 
@@ -278,8 +278,8 @@ The family is three people joined by two invisible characters. That's why Rust d
 :class: seealso
 | | Rust | C | Python |
 |---|---|---|---|
-| A slice of a string | `&s[3..10]`, without copying | There isn't one: you copy, or keep count by hand | `s[3:10]`, and it copies it |
-| How does it know how long it is? | It has it written down | By going through it until it finds a 0 | It has it written down |
+| A slice of a string | `&s[3..10]`, without copying | There isn't one: you copy, or keep count by hand | `s[3:10]`, which makes a copy |
+| How does it know how long it is? | It's written down | By going through it until it finds a 0 | It's written down |
 | “née” has a length of… | 4, in bytes | 4, in bytes | 3, in letters |
 | A position that doesn't exist | Panic | Reads whatever is there | `IndexError` |
 | A slice that goes past the end | Panic | Reads whatever is there | Trims it, without telling you |
@@ -289,7 +289,7 @@ Checked with Rust 1.100, GCC 13 and Python 3.13.
 
 ## Connections
 
-- **Heartbleed.** In 2014 it was discovered that a C program used by a large part of the secure web didn't check a length. All you had to do was ask it for more bytes than there were, and it returned up to 64 KB of whatever was next to them in memory: [passwords and secret keys included](https://wiki.openssl.org/index.php/SECADV_20140407). It was section 9, without the panic.
+- **Heartbleed.** In 2014 it was discovered that a C program used by a large part of the secure web didn't check a length. All you had to do was ask it for more bytes than there were, and it returned up to 64 KB of whatever was next to them in memory: [passwords and secret keys included](https://wiki.openssl.org/index.php/SECADV_20140407). It's what you saw in section 9, without the panic.
 - **Math.** `3..10` is a half-open interval, $[3, 10)$. It has two advantages: its length is a subtraction, $10 - 3 = 7$, and two in a row, such as $[0, 3)$ and $[3, 10)$, fit together without overlapping or leaving a gap.
 
 ```{anywidget} ../widgets/hilo.mjs
@@ -297,7 +297,7 @@ Checked with Rust 1.100, GCC 13 and Python 3.13.
 {"libro":"c","ruta":"/chapters/strings","texto":"There a string doesn't know how long it is: you have to go through it until you find a zero byte. And if someone forgets to put it there…"},
 {"libro":"julia","ruta":"/chapters/strings","texto":"It also counts in bytes and it also complains if you cut a letter in half."},
 {"libro":"cpp","ruta":"/chapters/references","texto":"The same two-number note exists there, but nobody watches out for the relocation."},
-{"libro":"go","ruta":"/capitulos/slices","texto":"Slices are their daily bread. They can grow, and sometimes they relocate without telling the others."}
+{"libro":"go","ruta":"/capitulos/slices","texto":"Slices are bread and butter there. They can grow, and sometimes they relocate without telling the others."}
 ]}
 ```
 
@@ -384,7 +384,7 @@ What goes together should travel together. Can you **invent a new type**?
 
    This function returns a borrow. How does the compiler know that it doesn't dangle? You'll see in chapter 10.
 
-8. The backward letters aren't anywhere in memory, so they can't be lent: you have to create a new string.
+8. The letters in reverse order aren't anywhere in memory, so they can't be lent: you have to create a new string.
 
    ```text
    fn reverse(text: &str) -> String {

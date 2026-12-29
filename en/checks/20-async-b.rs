@@ -1,7 +1,7 @@
 // exercises 1, 2 and 4
 mod kitchen;
 
-use kitchen::{Recipe, minutes, ask};
+use kitchen::{Recipe, ask, minutes};
 
 async fn greet(n: i32) {
     println!("hello {n}");

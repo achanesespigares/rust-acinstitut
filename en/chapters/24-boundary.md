@@ -11,7 +11,7 @@ subtitle: The language of the control tower
 
 A Japanese plane is landing in Lima. The pilot doesn't speak Spanish, and the controller in the tower doesn't speak Japanese. And yet they understand each other perfectly.
 
-They speak **aviation English**, which is hardly anyone's mother tongue. Since 2008, [the ICAO has required](https://www.icao.int/operational-safety/language-proficency) a minimum level of it from pilots and controllers on international flights. And it's a very poor kind of English. It's no use for telling a joke or for talking about poetry. It has numbers, runway names and a handful of set phrases. And when the pilot gets an instruction, they **read it back** word for word, so that the tower can check that they've understood it.
+They speak **aviation English**, which is hardly anyone's mother tongue. Since 2008, [the ICAO has required](https://www.icao.int/operational-safety/language-proficency) a minimum level of it from pilots and controllers on international flights. And it's a very limited kind of English. It's no use for telling a joke or for talking about poetry. It has numbers, runway names and a handful of set phrases. And when the pilot gets an instruction, they **read it back** word for word, so that the tower can check that they've understood it.
 
 It isn't much, but it's what **everyone** can speak.
 
@@ -25,7 +25,7 @@ How do two programs written in different languages talk to each other? Can Pytho
 
 Programs have their own control-tower English too: **the language of C**. Python can speak it, because it's written in C. So can Rust.
 
-And it's just as poor. Only **numbers** and **addresses** cross the border. No `String`, `Vec` or `Option`; no owners and no loans.
+And it's just as limited. Only **numbers** and **addresses** cross the border. No `String`, `Vec` or `Option`; no owners and no loans.
 
 To speak it, Rust needs three things:
 
@@ -86,10 +86,10 @@ Before you step through each call, guess what Python will print.
 :::
 
 ```{anywidget} ../widgets/frontera.mjs
-{"config":{"titulo":"What crosses the border","etiqueta":"ctypes","idea":"Python calls a Rust function. Choose a call and step through it: you'll see which bytes go out, what Rust understands and what comes back.","rust":["#[unsafe(no_mangle)]","pub extern \"C\" fn twice(n: i32) -> i32 {","    n * 2","}"],"llamadas":[{"boton":"twice(21)","python":["import ctypes","r = ctypes.CDLL(\"./libborder.so\")","print(r.twice(21))"],"pasos":[{"narr":"Python knows nothing about `twice`: neither what it receives nor what it returns. So it **assumes** the simplest thing: a C integer, which is 4 bytes long."},{"ida":[["15","00","00","00"]],"idaTxt":"the 21, in 4 bytes","narr":"It puts the 21 into 4 bytes and leaves it at the border. Watch out, they go backwards: the small byte comes first (chapter 2)."},{"entiende":"n = 21","narr":"Rust picks up those 4 bytes and reads them as an `i32`: 21. So far everything fits, because what Python assumed is exactly what it was."},{"vuelta":["2a","00","00","00"],"vueltaTxt":"the 42","sale":"42","narr":"Rust leaves the result at the border, and Python turns it into one of its own numbers. It prints `42`."}]},{"boton":"twice(4294967301)","python":["import ctypes","r = ctypes.CDLL(\"./libborder.so\")","print(r.twice(4294967301))"],"pasos":[{"narr":"Now, a very big number. Python assumes once again that `twice` receives 4 bytes."},{"ida":[["05","00","00","00"]],"idaTxt":"only the 4 lowest bytes fit","narr":"But 4,294,967,301 doesn't fit in 4 bytes. Python keeps the four lowest ones, which are a 5, and **it doesn't tell you**."},{"entiende":"n = 5","narr":"Rust receives a 5. It has no way of knowing that it was meant to be something else."},{"vuelta":["0a","00","00","00"],"vueltaTxt":"the 10","sale":"10","mal":true,"narr":"And Python prints `10`, without batting an eye. It's the most dangerous kind of error: the one that gives no error at all."}]},{"boton":"twice(2.5)","python":["import ctypes","r = ctypes.CDLL(\"./libborder.so\")","print(r.twice(2.5))"],"pasos":[{"narr":"Now, a number with decimals."},{"ida":[],"sale":"ArgumentError: argument 1: TypeError: Don't know how to convert parameter 1","mal":true,"narr":"Python doesn't know how to turn a decimal into a C integer, and it refuses: `ArgumentError`. This time, at least, it tells you. Nothing has crossed."}]},{"boton":"average(7.0, 8.0)","rust":["#[unsafe(no_mangle)]","pub extern \"C\" fn average(a: f64, b: f64) -> f64 {","    (a + b) / 2.0","}"],"python":["import ctypes","r = ctypes.CDLL(\"./libborder.so\")","r.average.argtypes = [ctypes.c_double, ctypes.c_double]","print(r.average(7.0, 8.0))"],"pasos":[{"narr":"So that it doesn't happen again, we tell Python what `average` receives: two `c_double`s, 8-byte decimals. We've forgotten to say what it returns."},{"ida":[["00","00","00","00","00","00","1c","40"],["00","00","00","00","00","00","20","40"]],"idaTxt":"the 7.0 and the 8.0","narr":"That's better: two decimals cross, 8 bytes each."},{"entiende":"a = 7.0, b = 8.0","narr":"Rust reads them correctly, and works out 7.5."},{"vuelta":["00","00","00","00","00","00","1e","40"],"vueltaTxt":"the 7.5, in the drawer for decimals","narr":"And it leaves the 7.5 where decimals are left: in a **drawer** of the processor. Integers are left in a different one."},{"sale":"2","mal":true,"narr":"Python, which doesn't know that the answer is a decimal, looks in the drawer **for integers**, and prints whatever is there. On my computer, a `2`. It's fixed with one more line: `r.average.restype = ctypes.c_double`."}]},{"boton":"divide(7, 0)","rust":["#[unsafe(no_mangle)]","pub extern \"C\" fn divide(a: i32, b: i32) -> i32 {","    a / b","}"],"python":["import ctypes","r = ctypes.CDLL(\"./libborder.so\")","print(r.divide(7, 0))","print(\"still here\")"],"pasos":[{"narr":"Last of all, a division by zero. Python has no idea that this can't be done."},{"ida":[["07","00","00","00"],["00","00","00","00"]],"idaTxt":"the 7 and the 0","narr":"A 7 and a 0 cross."},{"entiende":"a = 7, b = 0: panic!","narr":"Rust tries to divide and **panics**. Normally, a panic undoes the functions one by one until it gets to `main`. But there's no Rust `main` here: what lies further down is Python."},{"vuelta":[],"sale":"Aborted: all of Python has crashed","mal":true,"narr":"A panic **can't cross** the border. So Rust stops the whole process, right there and then. And the process was Python: with its windows, its charts and whatever you hadn't saved. It never gets to print `still here`."}]}]}}
+{"config":{"titulo":"What crosses the border","etiqueta":"ctypes","idea":"Python calls a Rust function. Choose a call and step through it: you'll see which bytes go out, what Rust understands and what comes back.","rust":["#[unsafe(no_mangle)]","pub extern \"C\" fn twice(n: i32) -> i32 {","    n * 2","}"],"llamadas":[{"boton":"twice(21)","python":["import ctypes","r = ctypes.CDLL(\"./libborder.so\")","print(r.twice(21))"],"pasos":[{"narr":"Python knows nothing about `twice`: neither what it receives nor what it returns. So it **assumes** the simplest thing: a C integer, which is 4 bytes long."},{"ida":[["15","00","00","00"]],"idaTxt":"the 21, in 4 bytes","narr":"It puts the 21 into 4 bytes and leaves it at the border. Watch out, they go backwards: the small byte comes first (chapter 2)."},{"entiende":"n = 21","narr":"Rust picks up those 4 bytes and reads them as an `i32`: 21. So far everything fits, because what Python assumed is exactly what it was."},{"vuelta":["2a","00","00","00"],"vueltaTxt":"the 42","sale":"42","narr":"Rust leaves the result at the border, and Python turns it into one of its own numbers. It prints `42`."}]},{"boton":"twice(4294967301)","python":["import ctypes","r = ctypes.CDLL(\"./libborder.so\")","print(r.twice(4294967301))"],"pasos":[{"narr":"Now, a very big number. Python assumes once again that `twice` receives 4 bytes."},{"ida":[["05","00","00","00"]],"idaTxt":"only the 4 lowest bytes fit","narr":"But 4,294,967,301 doesn't fit in 4 bytes. Python keeps the four lowest ones, which are a 5, and **it doesn't tell you**."},{"entiende":"n = 5","narr":"Rust receives a 5. It has no way of knowing that it was meant to be something else."},{"vuelta":["0a","00","00","00"],"vueltaTxt":"the 10","sale":"10","mal":true,"narr":"And Python prints `10`, without batting an eye. It's the most dangerous kind of error: the one that gives no error at all."}]},{"boton":"twice(2.5)","python":["import ctypes","r = ctypes.CDLL(\"./libborder.so\")","print(r.twice(2.5))"],"pasos":[{"narr":"Now, a number with decimals."},{"ida":[],"sale":"ArgumentError: argument 1: TypeError: Don't know how to convert parameter 1","mal":true,"narr":"Python doesn't know how to turn a decimal into a C integer, and it refuses: `ArgumentError`. This time, at least, it tells you. Nothing has crossed."}]},{"boton":"average(7.0, 8.0)","rust":["#[unsafe(no_mangle)]","pub extern \"C\" fn average(a: f64, b: f64) -> f64 {","    (a + b) / 2.0","}"],"python":["import ctypes","r = ctypes.CDLL(\"./libborder.so\")","r.average.argtypes = [ctypes.c_double, ctypes.c_double]","print(r.average(7.0, 8.0))"],"pasos":[{"narr":"So that it doesn't happen again, we tell Python what `average` receives: two `c_double`s, 8-byte decimals. We've forgotten to say what it returns."},{"ida":[["00","00","00","00","00","00","1c","40"],["00","00","00","00","00","00","20","40"]],"idaTxt":"the 7.0 and the 8.0","narr":"That's better: two decimal numbers cross, 8 bytes each."},{"entiende":"a = 7.0, b = 8.0","narr":"Rust reads them correctly, and works out 7.5."},{"vuelta":["00","00","00","00","00","00","1e","40"],"vueltaTxt":"the 7.5, in the drawer for decimals","narr":"And it leaves the 7.5 where decimals are left: in a **drawer** of the processor. Integers are left in a different one."},{"sale":"2","mal":true,"narr":"Python, which doesn't know that the answer is a decimal, looks in the drawer **for integers**, and prints whatever is there. On my computer, a `2`. It's fixed with one more line: `r.average.restype = ctypes.c_double`."}]},{"boton":"divide(7, 0)","rust":["#[unsafe(no_mangle)]","pub extern \"C\" fn divide(a: i32, b: i32) -> i32 {","    a / b","}"],"python":["import ctypes","r = ctypes.CDLL(\"./libborder.so\")","print(r.divide(7, 0))","print(\"still here\")"],"pasos":[{"narr":"Last of all, a division by zero. Python has no idea that this can't be done."},{"ida":[["07","00","00","00"],["00","00","00","00"]],"idaTxt":"the 7 and the 0","narr":"A 7 and a 0 cross."},{"entiende":"a = 7, b = 0: panic!","narr":"Rust tries to divide and **panics**. Normally, a panic unwinds the functions one by one until it gets to `main`. But there's no Rust `main` here: what lies further down is Python."},{"vuelta":[],"sale":"Aborted: all of Python has crashed","mal":true,"narr":"A panic **can't cross** the border. So Rust stops the whole process, right there and then. And the process was Python: with its windows, its charts and whatever you hadn't saved. It never gets to print `still here`."}]}]}}
 ```
 
-The four surprises have the same cause: **Python hasn't been able to read the function's signature**. What travels across the border is loose bytes, with no label. So Python assumes, and what it assumes isn't always true.
+Behind the first three surprises there's the same cause: **Python hasn't been able to read the function's signature**. What travels across the border is loose bytes, with no label. So Python assumes, and what it assumes isn't always true.
 
 That's why it's a good habit to do what the pilot does: **read the instruction back**. Before calling, you tell Python what the function receives and what it returns:
 
@@ -140,11 +140,11 @@ fn main() {
 
 It's the light switch from chapter 21: the signature is **in just one place**, and whoever uses it doesn't have to worry.
 
-### 4 · A text is an address
+### 4 · A string is an address
 
-What if you want to give a text to C? A text doesn't cross. What crosses is **where it starts**.
+What if you want to give a string to C? A string doesn't cross. What crosses is **where it starts**.
 
-And where does it end? In C, a text ends wherever there's a byte that is zero, the `\0`. That's why, to know how long it is, you have to go through the whole thing. That's what `strlen` does:
+And where does it end? In C, a string ends wherever there's a byte that is zero, the `\0`. That's why, to know how long it is, you have to go through the whole thing. That's what `strlen` does:
 
 ```rust
 use std::ffi::c_char;
@@ -167,7 +167,7 @@ fn main() {
 
 Five. It stops at the first zero, and it doesn't see what comes after it. What if there were no zero at all? It would go on reading, storage unit after storage unit, until it happened to come across one. That's why `strlen` is an `unsafe fn`: it's your signature that promises that the zero is there.
 
-In Rust, a text keeps a note of how long it is (chapter 8), and it has no zero at the end. To give it to C you have to make one in C's style, with `CString`, or write it like this from the start: `c"hello"`.
+In Rust, a string keeps a note of how long it is (chapter 8), and it has no zero at the end. To give it to C you have to make one in C's style, with `CString`, or write it like this from the start: `c"hello"`.
 
 ### 5 · A list is two slips of paper
 
@@ -298,11 +298,11 @@ And from Python you call it like anything else: `calc.sum([7, 8, 9])`. Look at w
 | A panic in Rust | All of Python crashes | `PanicException`, which can be caught |
 | Who gives the list back | You, by hand | It takes care of that |
 
-Behind it, numbers and addresses are still crossing, but you no longer see them. We'll use it in a big way in the last chapter, 27.
+Behind the scenes, numbers and addresses are still crossing, but you no longer see them. We'll use PyO3 in a big way in the last chapter, 27.
 
 ### 9 · Is it worth it?
 
-I've measured it on my computer, with PyO3. This calculation goes around ten million times:
+I've measured it on my computer, with PyO3. This calculation makes ten million passes:
 
 ```text
 sum(n * n % 7 for n in range(10_000_000))
@@ -377,8 +377,8 @@ It prints 7. Rust has called a Python closure twice, and each time the border ha
 :class: seealso
 | | Rust | C | Python |
 |---|---|---|---|
-| The common language | Speaks it with `extern "C"` | It's its own | Speaks it with `ctypes` |
-| A text | An address, and a zero at the end | An address, and a zero at the end | `ctypes.c_char_p` |
+| The common language | Speaks it with `extern "C"` | It's its mother tongue | Speaks it with `ctypes` |
+| A string | An address, and a zero at the end | An address, and a zero at the end | `ctypes.c_char_p` |
 | If something goes wrong | A number, and not a panic | A number | An exception, if someone translates it |
 | Who gives the storage units back | Whoever asked for them | Whoever asked for them | Whoever asked for them |
 
@@ -388,7 +388,7 @@ Python has spoken C since it was born: it's written in C, and that's why it can 
 ## Connections
 
 - **Mathematics.** If you have to raise a matrix to the power of 100, you don't multiply it a hundred times. You switch to the basis in which it's **diagonal**, raise each number on the diagonal, and come back: $A^{100} = P\,D^{100}\,P^{-1}$. Changing basis is expensive, so you do it once on the way there and once on the way back, and you do all the work over there. It's section 9.
-- **Los Rodeos, 1977.** At what is now Tenerife North Airport, a co-pilot said over the radio, *we are now at takeoff*, and the tower understood that they were lined up at the end of the runway, waiting. They weren't: the plane was already racing down the runway, and it ran into another one. 583 people died, and it's [the worst accident in the history of aviation](https://en.wikipedia.org/wiki/Tenerife_airport_disaster). Ever since, the word *takeoff* is only used for clearing a plane to take off. A common language isn't enough. **Each word has to mean just one thing**.
+- **Los Rodeos, 1977.** At what is now Tenerife North Airport, a co-pilot said over the radio, *we are now at takeoff*, and the tower took it to mean that they were lined up at the end of the runway, waiting. They weren't: the plane was already racing down the runway, and it ran into another one. 583 people died, and it's [the worst accident in the history of aviation](https://en.wikipedia.org/wiki/Tenerife_airport_disaster). Ever since, the word *takeoff* has only been used to clear a plane to take off. A common language isn't enough. **Each word has to mean just one thing**.
 
 ```{anywidget} ../widgets/hilo.mjs
 {"hilos":[
@@ -415,7 +415,7 @@ We've given figures **without measuring them properly**. How do you really measu
 
 3. **Two endings.** Python calls `twice(1500000000)`. With the library compiled without `-O`, all of Python crashes. With `-O`, it prints `-1294967296`. What happened in each case?
 
-4. **A dish that no longer exists.** What's wrong with this function?
+4. **A plate that no longer exists.** What's wrong with this function?
 
    ```text
    #[unsafe(no_mangle)]
@@ -431,7 +431,7 @@ We've given figures **without measuring them properly**. How do you really measu
 
 ::::{div}
 :class: afondo
-7. **Counting vowels.** Write `vowels(p: *const c_char) -> usize`, which receives a C text and counts its vowels. Hint: `std::ffi::CStr::from_ptr(p)` builds a `&CStr`, which knows where it ends, and `to_bytes()` gives you its bytes.
+7. **Counting vowels.** Write `vowels(p: *const c_char) -> usize`, which receives a C string and counts its vowels. Hint: `std::ffi::CStr::from_ptr(p)` builds a `&CStr`, which knows where it ends, and `to_bytes()` gives you its bytes.
 
 8. **A piggy bank that clears itself away.** In Python, `with` is for getting something cleared away when you leave a block, whatever happens. Write a class `PiggyBank` in Python that calls `new` when it's created and `discard` when it leaves the `with`. What advantage does it have over calling `discard` by hand?
 ::::
@@ -452,7 +452,7 @@ We've given figures **without measuring them properly**. How do you really measu
    ```text
    #[unsafe(no_mangle)]
    pub unsafe extern "C" fn vowels(p: *const c_char) -> usize {
-       // SAFETY: the caller promises that p is a text that ends in zero.
+       // SAFETY: the caller promises that p is a string that ends in zero.
        let text = unsafe { CStr::from_ptr(p) };
        text.to_bytes().iter().filter(|b| b"aeiou".contains(*b)).count()
    }

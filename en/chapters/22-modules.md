@@ -13,7 +13,7 @@ You walk into a bakery. There's a **counter**: you ask for three loaves, you pay
 
 Behind it there's a door with a sign: **staff only**. That's the **back room**, where the oven, the flour and the recipe are. You don't go in there.
 
-Don't they trust you? That isn't it. It's that, as long as you don't go in, the baker is **free**. They can change the oven tonight, or the flour, or hire their cousin. Tomorrow you'll ask for three loaves, you'll get three loaves and **you won't have noticed a thing**.
+Don't they trust you? That isn't it. The thing is, as long as you don't go in, the baker is **free**. They can change the oven tonight, or the flour, or hire their cousin. Tomorrow you'll ask for three loaves, you'll get three loaves and **you won't have noticed a thing**.
 
 If every customer went in to scoop out flour with their own spoon, the baker couldn't even move the sack.
 
@@ -110,7 +110,7 @@ And why wasn't it locked before? Because **the key belongs to the module**, not 
 ### 3 · A rule that becomes a law
 
 :::{tip} Predict
-A piggy bank that you can put coins into and count them. After this program, how would you take a coin out?
+A piggy bank that lets you put coins in and count them. After this program, how would you take a coin out?
 :::
 
 ```rust
@@ -253,7 +253,7 @@ die v0.1.0
     │   └── rand_core v0.10.1
     ├── getrandom v0.4.4
     │   ├── cfg-if v1.0.5
-    │   ├── libc v0.2.191
+    │   ├── libc v0.2.192
     │   └── rand_core v0.10.1
     └── rand_core v0.10.1
 ```
@@ -270,7 +270,7 @@ A version number isn't decoration. It's **a message** from whoever wrote the lib
 | second | 1.5.0 | There are new things, but what was there before stays the same |
 | **first** | **2.0.0** | **I've changed the counter.** Your program may stop working |
 
-And that's why, when you write `"1.4.0"` on the order form, Cargo doesn't read “1.4.0”. It reads “1.4.0 **or a newer one that doesn't break anything of mine**”.
+And that's why, when you write `"1.4.0"` on the order form, Cargo doesn't read “1.4.0”. It reads “1.4.0 **or a newer one that won't break my program**”.
 
 ```{anywidget} ../widgets/pedido.mjs
 {"config":{"titulo":"Which one will Cargo bring?","etiqueta":"versions","idea":"Choose what you're ordering at the top, and point below at the version you think will arrive.","hay":["1.4.0","1.4.7","1.9.2","2.0.1"],"pedidos":[{"pide":"1.4.0","valen":["1.4.0","1.4.7","1.9.2"],"nota":"All the ones that start with <code>1.</code> and aren't older than the one you ordered will do, and Cargo takes the newest. <code>2.0.1</code> won't do: the first number has changed, and that means something may stop working."},{"pide":"=1.4.0","valen":["1.4.0"],"nota":"With an <code>=</code> in front, only that one will do, and no other. You won't get the bug fixes either."},{"pide":"2","valen":["2.0.1"],"nota":"Ordering <code>2</code> means “a two, whichever it is”."},{"pide":"0.3.1","hay":["0.3.1","0.3.8","0.4.0"],"valen":["0.3.1","0.3.8"],"nota":"A zero in front means “we're still under construction”. There, the number that warns you that something breaks is the <b>second</b> one, and that's why <code>0.4.0</code> won't do."}]}}
@@ -292,7 +292,7 @@ It was found and taken down in **86 minutes**. Anyone who had kept their packing
 So:
 
 - **Order little.** If it's ten lines, write them yourself.
-- **Read the name letter by letter**, because the imitations look very much alike.
+- **Read the name letter by letter**, because imitations look a lot like the real thing.
 - **Keep `Cargo.lock`** with your code.
 
 ::::{div}
@@ -362,8 +362,8 @@ In C, the counter is a separate file, the `.h`, and you have to write it by hand
 
 ## Connections
 
-- **Mathematics.** You use the Pythagorean theorem without repeating its proof. The **statement** is `pub`, and the **proof** is private. If someone finds a shorter one tomorrow, your exercises are still right. They even have versions: fixing a typo is going to 1.0.1; adding a corollary, to 1.1.0. And changing the hypotheses is a 2.0.0, because everything that relied on it has to be checked.
-- **Eleven lines.** In March 2016, an angry programmer [withdrew his libraries](https://en.wikipedia.org/wiki/Npm_left-pad_incident) from the JavaScript registry. One of them was called `left-pad`, it had **eleven lines** and it was for padding a text with spaces. That day, thousands of projects all over the world could no longer be installed. Most of them didn't even know that they were using it: it was the supplier of a supplier of a supplier.
+- **Math.** You use the Pythagorean theorem without repeating its proof. The **statement** is `pub`, and the **proof** is private. If someone finds a shorter one tomorrow, your exercises are still right. Theorems even have versions: fixing a typo takes you to 1.0.1, and adding a corollary takes you to 1.1.0. And changing the hypotheses is a 2.0.0, because everything that relied on the theorem has to be checked.
+- **Eleven lines.** In March 2016, an angry programmer [withdrew his libraries](https://en.wikipedia.org/wiki/Npm_left-pad_incident) from the JavaScript registry. One of them was called `left-pad`, it had **eleven lines** and it was for padding a string with spaces. That day, thousands of projects all over the world could no longer be installed. Most of them didn't even know that they were using it: it was the supplier of a supplier of a supplier.
 
 ```{anywidget} ../widgets/hilo.mjs
 {"hilos":[
@@ -408,7 +408,7 @@ You change the recipe one Tuesday night. It compiles. You try it with three loav
    }
    ```
 
-6. **It works on my machine.** You give Luis your project: the `.rs` files and the `Cargo.toml`. It works fine for you. For him, with the same code, something else comes out. What did you forget to give him?
+6. **It works on my machine.** You give Luis your project: the `.rs` files and the `Cargo.toml`. It works fine for you. He runs the same code and gets something else. What did you forget to give him?
 
 ::::{div}
 :class: afondo
@@ -428,7 +428,7 @@ You change the recipe one Tuesday night. It compiles. You try it with three loav
 
 ::::{div}
 :class: afondo
-7. Have `smash` keep the piggy bank: `self`, without the `&`.
+7. Have `smash` take the piggy bank: `self`, without the `&`.
 
    ```text
    pub fn smash(self) -> u32 {

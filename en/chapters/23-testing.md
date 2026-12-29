@@ -1,6 +1,6 @@
 ---
 title: Tests and Clippy
-subtitle: Someone who can always be bothered
+subtitle: Someone who never gets lazy
 ---
 
 ```{anywidget} ../widgets/rutas.mjs
@@ -13,15 +13,15 @@ At school, when you finished a division, the teacher would say: **now check it**
 
 If 47 divided by 5 gave you 9, with a remainder of 2, you multiplied $9 \times 5$, added 2 and it had to come to 47.
 
-Did you do it? Hardly ever, right? You **couldn't be bothered**. You already had your answer, and what you wanted was to go out and play.
+Did you do it? Hardly ever, right? You **felt too lazy**. You already had your answer, and what you wanted was to go out and play.
 
 And yet, how clever that teacher was. She didn't ask you to repeat the division, because you'd have gone wrong again in the same place. She asked you to get to a number **that you already knew**, by another route.
 
-Now imagine a classmate who **can always be bothered**. You leave them a list of checks, and they do them all, in less than a second, every time you touch something. At three in the morning, if need be.
+Now imagine a classmate who **never gets lazy**. You leave them a list of checks, and they do them all, in less than a second, every time you touch something. At three in the morning, if need be.
 
 ## The question
 
-Chapter 22 ended in tears. On Tuesday you changed the recipe, tried it with three loaves and went to bed. On Thursday, a customer ordered zero, and the program crashed.
+Chapter 22 ended with a nasty surprise. On Tuesday you changed the recipe, tried it with three loaves and went to bed. On Thursday, a customer ordered zero, and the program crashed.
 
 How do you change a program **without being afraid** of breaking what already worked?
 
@@ -32,13 +32,13 @@ A **test** is a question **whose answer you already know**. You write it once, a
 In Rust you have two classmates, and neither of them ever gets tired:
 
 - **`cargo test`** runs all your tests. It tells you whether the program **still does what it used to do**.
-- **`cargo clippy`** reads what you've written. It tells you **what could be said better** and, every now and then, it saves you from a nasty one.
+- **`cargo clippy`** reads what you've written. It tells you **what could be said better** and, every now and then, it saves you from a nasty bug.
 
 ## Building it
 
 ### 1 · A question with an answer
 
-A test is a function with a sign above it: `#[test]`. Inside, `assert_eq!` compares what came out with what should have come out.
+A test is a function with a sign above it: `#[test]`. Inside, `assert_eq!` compares what you got with what you should have gotten.
 
 :::{tip} Predict
 There are three versions of `price`, and two are wrong. Which ones will pass the test?
@@ -56,14 +56,14 @@ fn three_loaves() {
 ```
 
 ```{anywidget} ../widgets/pruebas.mjs
-{"archivo":"datos/pruebas/23-pruebas-1.json","config":{"etiqueta":"one test","idea":"The price of a few loaves of bread, at 2 euros each. There are three versions of the function.","titulo":"The first test","versiones":[{"rotulo":"loaves * 2","nota":"Three loaves, six euros. Just what we expected."},{"rotulo":"loaves * 3","cambia":{"loaves * 2":"loaves * 3"},"nota":"And look at what it tells you: what came out, what should have come out and which line caught it."},{"rotulo":"loaves + 3","cambia":{"loaves * 2":"loaves + 3"},"nota":"And yet <b>the function is wrong</b>. With three loaves it gives 6 by sheer coincidence. With ten, it would give 13."}]}}
+{"archivo":"datos/pruebas/23-pruebas-1.json","config":{"etiqueta":"one test","idea":"The price of a few loaves of bread, at 2 euros each. There are three versions of the function.","titulo":"The first test","versiones":[{"rotulo":"loaves * 2","nota":"Three loaves, six euros. Just what we expected."},{"rotulo":"loaves * 3","cambia":{"loaves * 2":"loaves * 3"},"nota":"And look at what it tells you: what you got, what you should have gotten and which line caught it."},{"rotulo":"loaves + 3","cambia":{"loaves * 2":"loaves + 3"},"nota":"And yet <b>the function is wrong</b>. With three loaves it gives 6 by sheer coincidence. With ten, it would give 13."}]}}
 ```
 
 There's nothing else to learn. If the two values are equal, `assert_eq!` does nothing; if they aren't, it **panics**. And a test passes if it gets to the end **without panicking**.
 
-But keep that third version in mind. It was wrong, and the test came out green.
+But keep that third version in mind. It was wrong, and the test was green.
 
-A green test doesn't say “the program is right”. It says “**in this case**, what came out is what you expected”.
+A green test doesn't say “the program is right”. It says “**in this case**, you got what you expected”.
 
 ### 2 · With which numbers?
 
@@ -109,8 +109,8 @@ There it was. And what matters is **when** you found out: on Tuesday night, and 
 
 This is where the best habit in the whole chapter comes from. When someone finds a bug:
 
-1. **Before you fix it**, write the test that catches it, and see it in red.
-2. Fix it, and see it in green.
+1. **Before you fix it**, write the test that catches it, and watch it turn red.
+2. Fix it, and watch it turn green.
 
 That bug is never coming back. If one day someone brings it back to life by accident, the test will scream.
 
@@ -145,7 +145,7 @@ mod tests {
 
 `#[cfg(test)]` means “this, only when the tests are run”. In the program you deliver there's **not a trace** of them: you can write a thousand, and it won't weigh an ounce more.
 
-And `use super::*` brings in everything from the shop outside. Since the tests live **inside** the shop, they have a key: they can even test `unit`, which is private.
+And `use super::*` saves the number of everything in the shop outside. Since the tests live **inside** the shop, they have a key: they can even test `unit`, which is private.
 
 ```text
 $ cargo test
@@ -216,7 +216,7 @@ pub fn price(loaves: u32) -> u32 {
 
 Raise the price of bread to 3 euros, forget about the example, and it will turn red.
 
-This book does the same. Every time a comma changes, a computer compiles and runs **all the programs in all the chapters** again. If any of them no longer prints what it says here, the alarm goes off.
+This book does the same. Every time a comma changes in the original Spanish edition, a computer compiles and runs **all the programs in all the chapters** again. If any of them no longer prints what it says here, the alarm goes off.
 
 ### 6 · Clippy: the red pen
 
@@ -257,7 +257,7 @@ fn count_passing(grades: &[i32]) -> usize {
 }
 ```
 
-It does the same thing and you can read it in one breath. And Clippy can fix almost all of it for you, with `cargo clippy --fix`. There's another one that only takes care of margins and spaces: `cargo fmt`.
+It does the same thing and you can read it in one breath. And Clippy can fix some of it for you, with `cargo clippy --fix`. There's another tool that only takes care of margins and spaces: `cargo fmt`.
 
 So far, it's a matter of style. But sometimes what Clippy sees is **a bug**:
 
@@ -288,7 +288,7 @@ It should have been `b.num * a.den`. As far as the compiler is concerned, everyt
 
 Edsger Dijkstra, one of the fathers of computer science, said that tests can show that there **are** bugs, but never that there **aren't any**.
 
-So don't look for a number. Look for ways to **make life hard for it**:
+So don't look for a number. Look for ways to **make life hard for your program**:
 
 - the normal case, to begin with;
 - the corners: nothing, one, the first, the last, the one that doesn't fit;
@@ -301,7 +301,7 @@ So don't look for a number. Look for ways to **make life hard for it**:
 
 Let's go back to the teacher. There was something special about her check: it worked **for any division**. You didn't need to know the answer beforehand.
 
-That's called a **property**: something that always has to be true. And if it always holds, let the computer make up the sums. There's a library that does it, `proptest`.
+That's called a **property**: something that always has to be true. And if it always holds, let the computer make up the problems. There's a library that does it, `proptest`.
 
 This function finds the number that is halfway between two others:
 
@@ -345,7 +345,7 @@ fn takes_out_all() {
 }
 ```
 
-It's what you've been doing all chapter, every time you chose another version. And, of course, there's someone who can always be bothered to do that too: `cargo mutants`.
+It's what you've been doing all chapter, every time you chose another version. And, of course, there's someone who never gets lazy about that either: `cargo mutants`.
 ::::
 
 :::{admonition} The same idea in three languages
@@ -362,8 +362,8 @@ Nowhere are tests needed more than in Python: there, even a typo in a name is on
 
 ## Connections
 
-- **Mathematics.** Try working out $n^2 + n + 41$. With 0 you get 41, which is prime. With 1, 43, prime. With 2, 47, prime. You can keep going: with **the first forty numbers**, from 0 to 39, [you always get a prime](https://oeis.org/A005846). Forty green tests. Is it proved? With 40 you get 1681, which is $41 \times 41$. That's why a mathematician doesn't trust examples: a thousand in favor **don't prove** anything, and just one against **brings it all down**.
-- **The pilot.** Do you remember the checklist from chapter 1? A captain with twenty years of flights reads today the same one they read yesterday, out loud, item by item. They know it by heart. But they also know that the day they skip it will be **that very day**.
+- **Math.** Try working out $n^2 + n + 41$. With 0 you get 41, which is prime. With 1, 43, prime. With 2, 47, prime. You can keep going: with **the first forty numbers**, from 0 to 39, [you always get a prime](https://oeis.org/A005846). Forty green tests. Is it proved? With 40 you get 1681, which is $41 \times 41$. That's why a mathematician doesn't trust examples: a thousand in favor **don't prove** anything, and just one against **brings it all down**.
+- **The pilot.** Do you remember the checklist from chapter 1? A captain with twenty years of flying reads the same one today that they read yesterday, out loud, item by item. They know it by heart. But they also know that the day they skip it will be **the very day they needed it**.
 
 ```{anywidget} ../widgets/hilo.mjs
 {"hilos":[
@@ -380,7 +380,7 @@ You now have a module that is locked, tested in all the corners and approved by 
 
 On Monday you take it to work, very pleased with yourself. And it turns out that **nobody there knows Rust**. The program that everyone uses, with its charts and its ten years of history, is written **in Python**.
 
-They aren't going to let you throw it away and start from scratch. Is there a way for Python to knock at your door?
+They aren't going to let you throw it away and start from scratch. Is there a way for Python to knock on your door?
 
 ## Exercises
 
@@ -433,7 +433,7 @@ They aren't going to let you throw it away and start from scratch. Is there a wa
    }
    ```
 
-6. **The usual corner.** Which test is `average` missing? What comes out? How would you fix it?
+6. **The usual corner.** Which test is `average` missing? What do you get? How would you fix it?
 
    ```text
    fn average(grades: &[f64]) -> f64 {
@@ -452,18 +452,18 @@ They aren't going to let you throw it away and start from scratch. Is there a wa
 
 ::::{div}
 :class: afondo
-7. **A lame property.** Someone has written a function that sorts lists, and tests it with a thousand random lists. The property is: “the result is sorted from smallest to largest”. Write a function that always satisfies it and is **completely useless**. What other property do you have to ask for?
+7. **A wobbly property.** Someone has written a function that sorts lists, and tests it with a thousand random lists. The property is: “the result is sorted from smallest to largest”. Write a function that always satisfies it and is **completely useless**. What other property do you have to ask for?
 
-8. **The forty primes.** Write `is_prime(n: u32) -> bool` and a test that checks that $n^2 + n + 41$ is prime for every `n` from 0 to 39. Change the 39 to a 40 and see it in red. And now, without a computer: why did it have to fail with 40? And with 41?
+8. **The forty primes.** Write `is_prime(n: u32) -> bool` and a test that checks that $n^2 + n + 41$ is prime for every `n` from 0 to 39. Change the 39 to a 40 and watch it turn red. And now, without a computer: why did it have to fail with 40? And with 41?
 ::::
 
 ## Answers
 
-1. (a) Green: between integers, $7/2$ is 3 (chapter 1). (b) **Red**: you get 0.30000000000000004 (chapter 3). Decimals aren't compared with `assert_eq!`; you check that the difference is very small. (c) Green: texts are sorted as in a dictionary.
+1. (a) Green: between integers, $7/2$ is 3 (chapter 1). (b) **Red**: you get 0.30000000000000004 (chapter 3). Decimals aren't compared with `assert_eq!`; you check that the difference is very small. (c) Green: strings are sorted as in a dictionary.
 2. The empty one, which is the corner of all corners. One with a single number. One with the largest at the beginning and another with the largest at the end, in case the loop skips one. And one **with all negatives**: if someone started with `let mut m = 0`, it will say that the largest is 0, which isn't even in the list.
 3. Because it doesn't ask anything: it works out the price and throws it away. It would only fail if `price` panicked. It's missing the `assert_eq!`.
 4. (a) `list.is_empty()`, which says what you mean. (b) `total += grade`. (c) Here's the bug: any grade is greater than or equal to itself. One of the two was surely meant to be something else.
-5. 1900, or 2100. The ones that end in two zeros aren't leap years, unless they can be divided by 400, like 2000:
+5. 1900, or 2100. Years that end in two zeros aren't leap years, unless they can be divided by 400, like 2000:
 
    ```text
    year % 4 == 0 && (year % 100 != 0 || year % 400 == 0)
@@ -491,5 +491,5 @@ They aren't going to let you throw it away and start from scratch. Is there a wa
    }
    ```
 
-   The text at the end comes out if the test fails, so that you know which number it was. With 40, $40^2 + 40 = 40 \times 41$; when you add 41 you have 41 times 41. With 41 it's even clearer: all three terms, $41^2$, 41 and 41, can be divided by 41.
+   The text at the end is printed if the test fails, so that you know which number it was. With 40, $40^2 + 40 = 40 \times 41$; when you add 41 you have 41 times 41. With 41 it's even clearer: all three terms, $41^2$, 41 and 41, can be divided by 41.
 ::::

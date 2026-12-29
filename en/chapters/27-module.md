@@ -15,7 +15,7 @@ Many of the Python libraries that people use every day are made like that. On th
 
 ## The question
 
-In chapter 26, counting the words in *Don Quixote* took Python about 0.3 seconds, and Rust, less than 30 thousandths. In chapter 24, Python was already calling Rust functions, but by hand, with ctypes, and only numbers and addresses could cross.
+In chapter 26, counting the words in *Don Quixote* took Python about 0.3 seconds, and Rust less than 30 milliseconds. In chapter 24, Python was already calling Rust functions, but by hand, with ctypes, and only numbers and addresses could cross.
 
 How do you turn the Rust counter into a real module, one that Python uses with an `import` like any other? One that receives a Python `str` and returns a Python `dict`? What happens at the border with a 2 MB text, with errors, with threads? And how much do you gain in the end?
 
@@ -58,7 +58,7 @@ And in its `Cargo.toml`, you make the library one of those that are loaded from 
 crate-type = ["cdylib"]
 ```
 
-The code is the counter from chapter 26, with three labels. `#[pymodule]` says that the `mod` is a Python module. `#[pyfunction]`, which functions can be seen from Python. And the comments with three slashes, `///`, become the help in Python: what `help(words.count)` prints.
+The code is the counter from chapter 26, with three labels. `#[pymodule]` says that the `mod` is a Python module. `#[pyfunction]` says which functions can be seen from Python. And the comments with three slashes, `///`, become the help in Python: what `help(words.count)` prints.
 
 ```text
 use pyo3::prelude::*;
@@ -93,9 +93,9 @@ mod words {
 }
 ```
 
-`pieces` has no label: it belongs in the back room, not on the counter (chapter 22). Python doesn't see it.
+`pieces` has no label: it belongs in the back room, not on the bakery counter (chapter 22). Python doesn't see it.
 
-To compile it and install it, maturin, inside a Python virtual environment:
+To compile it and install it, you use maturin, inside a Python virtual environment:
 
 ```text
 $ python3 -m venv .venv
@@ -122,21 +122,21 @@ In chapter 26, Rust counted the book in about 27 milliseconds, and Python, in ab
 :::
 
 ```{anywidget} ../widgets/medidas.mjs
-{"archivo":"datos/medidas/27-modulo-1.json","config":{"etiqueta":"the engine","titulo":"The same car, another engine","idea":"Both ways count the whole of Don Quixote and give the same result. Each bar, how many of the 31 times took that long.","rayas":["mediana"],"notas":{"Python, with Counter":"The version from chapter 26: Python looks at the letters one by one, and Counter counts.","Rust, from Python":"One line of Python, words.count(text), and Rust does the work. The time includes going through customs both ways."}}}
+{"archivo":"datos/medidas/27-modulo-1.json","config":{"etiqueta":"the engine","titulo":"The same car, another engine","idea":"Both ways count the whole of Don Quixote and give the same result. Each bar shows how many of the 31 runs took that long.","rayas":["mediana"],"notas":{"Python, with Counter":"The version from chapter 26: Python looks at the letters one by one, and Counter counts.","Rust, from Python":"One line of Python, words.count(text), and Rust does the work. The time includes going through customs both ways."}}}
 ```
 
 About **275 milliseconds** against about **35**: almost eight times less. It isn't the ten times of chapter 26, because now you have to pay customs. That's what section 3 looks at.
 
 ### 2 · Customs, up close
 
-The module has more functions. `most_common(text, n)` returns the `n` words that appear most, and `first_word(text)`, the first word in the text. That last one has a bug in it on purpose.
+The module has more functions. `most_common(text, n)` returns the `n` words that appear most, and `first_word(text)` returns the first word in the text. That last one has a bug in it on purpose.
 
 :::{tip} Predict
 In chapter 24, with ctypes, `twice(4294967301)` returned a 10 without any warning. What do you think will happen now if you give `count` something that isn't a `str`?
 :::
 
 ```{anywidget} ../widgets/frontera.mjs
-{"config":{"titulo":"PyO3's customs","etiqueta":"PyO3","idea":"Python calls the Rust module. Choose a call and step through it: you'll see what crosses, what Rust understands and what comes back.","pyrotulo":"with import","rsrotulo":"the module","rust":["#[pyfunction]","fn count(text: &str) -> HashMap<String, u32> {","    let lowercase = text.to_lowercase();","    pieces(&lowercase)","        .into_iter()","        .map(|(p, n)| (p.to_string(), n))","        .collect()","}"],"llamadas":[{"boton":"count(\"¡Él, SEÑOR! Él\")","python":["import words","print(words.count(\"¡Él, SEÑOR! Él\"))"],"pasos":[{"narr":"Python calls `count` with a `str` (“Him, SIR! Him”). This time Python doesn't have to assume anything, as it did with ctypes: PyO3 has put in writing what each function expects."},{"ida":[["str"]],"idaTxt":"borrowed, in UTF-8: it isn't copied","narr":"PyO3 checks that it's a `str` and asks Python for its text in UTF-8. Rust receives it as a `&str`: a **borrow** of the Python object itself. The text isn't copied, not even if it were the whole of Don Quixote."},{"entiende":"text = \"¡Él, SEÑOR! Él\"","narr":"Rust counts as in chapter 26: it turns the text into lowercase and counts the pieces."},{"vuelta":["dict","str","int","str","int"],"vueltaTxt":"a new dict, with its keys and its numbers","sale":"{'él': 2, 'señor': 1}","narr":"Rust returns a `HashMap<String, u32>`, and PyO3 converts it into a Python `dict`. To do that it creates each key as a Python `str` and each number as an `int`. Here there are just a few. With Don Quixote, one for each of its 22,943 different words, and its number. And the order of the keys can change from one time to the next: a `HashMap` doesn't keep any."}]},{"boton":"count(b\"hello\")","python":["import words","print(words.count(b\"hello\"))"],"pasos":[{"narr":"Now, `b\"hello\"`: some bytes, which aren't a `str`."},{"ida":[],"sale":"TypeError: 'bytes' object is not an instance of 'str'","mal":true,"narr":"PyO3 checks it **before** calling Rust, and refuses with a Python exception. Nothing crosses. Compare it with the `twice(4294967301)` from chapter 24, which got through without a warning."}]},{"boton":"count(\"\\ud800\")","python":["import words","print(words.count(\"\\ud800 hello\"))"],"pasos":[{"narr":"A strange `str`: it starts with `\\ud800`, half a character of the kind that Python lets you store and UTF-8 doesn't."},{"ida":[],"sale":"UnicodeEncodeError: 'utf-8' codec can't encode character '\\ud800' in position 0: surrogates not allowed","mal":true,"narr":"It's a `str`, but it can't be written in UTF-8. And a Rust `&str` is always UTF-8: that's the promise from chapter 26. PyO3 keeps it at the border, and Python gets one of its own errors."}]},{"boton":"most_common(\"yes\", 0)","rust":["#[pyfunction]","fn most_common(text: &str, n: usize) -> PyResult<Vec<(String, u32)>> {","    if n == 0 {","        return Err(PyValueError::new_err(\"n has to be at least 1\"));","    }","    // … counts, sorts and returns the first n","}"],"python":["import words","print(words.most_common(\"yes\", 0))"],"pasos":[{"narr":"`most_common` receives a text and how many words you want. What if you ask for 0?"},{"ida":[["str"],["int"]],"idaTxt":"the text, borrowed, and the 0, which fits in a usize","entiende":"text = \"yes\", n = 0","narr":"0 is a valid number for a `usize`, so it crosses. But it makes no sense to ask for zero words."},{"vuelta":["ValueError"],"vueltaTxt":"the Err is converted into an exception","sale":"ValueError: n has to be at least 1","mal":true,"narr":"The function returns an `Err` (chapter 12) with a `PyValueError`, and PyO3 converts it into a Python `ValueError`, with your message. For whoever calls it from Python, it's an error like any other."}]},{"boton":"most_common(\"yes\", -1)","rust":["#[pyfunction]","fn most_common(text: &str, n: usize) -> PyResult<Vec<(String, u32)>> {","    if n == 0 {","        return Err(PyValueError::new_err(\"n has to be at least 1\"));","    }","    // … counts, sorts and returns the first n","}"],"python":["import words","print(words.most_common(\"yes\", -1))"],"pasos":[{"narr":"Now, −1."},{"ida":[],"sale":"OverflowError: can't convert negative int to unsigned","mal":true,"narr":"A `usize` has no negatives. PyO3 does the conversion carefully, like the `try_from` in chapter 3, and refuses before calling Rust. Your `if n == 0` never even gets looked at."}]},{"boton":"first_word(\"1605\")","rust":["#[pyfunction]","fn first_word(text: &str) -> String {","    let lowercase = text.to_lowercase();","    let p = lowercase","        .split(|c: char| !c.is_alphabetic())","        .find(|p| !p.is_empty());","    p.unwrap().to_string()","}"],"python":["import words","print(words.first_word(\"1605\"))"],"pasos":[{"narr":"`first_word` has a bug in it on purpose: it hasn't thought of a text without words."},{"ida":[["str"]],"idaTxt":"borrowed","entiende":"text = \"1605\"","narr":"`find` doesn't find any word and returns `None`. And `unwrap` panics."},{"vuelta":["PanicException"],"vueltaTxt":"PyO3 catches the panic before it crosses","sale":"PanicException: called `Option::unwrap()` on a `None` value","mal":true,"narr":"A panic can't cross into Python: it would mean undoing one language's stack from another (chapter 24). PyO3 catches it at the border and converts it into an exception, `PanicException`. But watch out: it isn't an `Exception`, and an `except Exception` **doesn't catch it**. A panic is a bug in the program, not a mistake by whoever uses it."}]}]}}
+{"config":{"titulo":"PyO3's customs","etiqueta":"PyO3","idea":"Python calls the Rust module. Choose a call and step through it: you'll see what crosses, what Rust understands and what comes back.","pyrotulo":"with import","rsrotulo":"the module","rust":["#[pyfunction]","fn count(text: &str) -> HashMap<String, u32> {","    let lowercase = text.to_lowercase();","    pieces(&lowercase)","        .into_iter()","        .map(|(p, n)| (p.to_string(), n))","        .collect()","}"],"llamadas":[{"boton":"count(\"¡Él, SEÑOR! Él\")","python":["import words","print(words.count(\"¡Él, SEÑOR! Él\"))"],"pasos":[{"narr":"Python calls `count` with a `str` (“Him, SIR! Him”). This time Python doesn't have to assume anything, as it did with ctypes: PyO3 has put in writing what each function expects."},{"ida":[["str"]],"idaTxt":"borrowed, in UTF-8: it isn't copied","narr":"PyO3 checks that it's a `str` and asks Python for its text in UTF-8. Rust receives it as a `&str`: a **borrow** of the Python object itself. The text isn't copied, not even if it were the whole of Don Quixote."},{"entiende":"text = \"¡Él, SEÑOR! Él\"","narr":"Rust counts as in chapter 26: it turns the text into lowercase and counts the pieces."},{"vuelta":["dict","str","int","str","int"],"vueltaTxt":"a new dict, with its keys and its numbers","sale":"{'él': 2, 'señor': 1}","narr":"Rust returns a `HashMap<String, u32>`, and PyO3 converts it into a Python `dict`. To do that it creates each key as a Python `str` and each number as an `int`. Here there are just a few. With Don Quixote, one for each of its 22,943 different words, and its number. And the order of the keys can change from one time to the next: a `HashMap` doesn't keep any."}]},{"boton":"count(b\"hello\")","python":["import words","print(words.count(b\"hello\"))"],"pasos":[{"narr":"Now, `b\"hello\"`: some bytes, which aren't a `str`."},{"ida":[],"sale":"TypeError: 'bytes' object is not an instance of 'str'","mal":true,"narr":"PyO3 checks it **before** calling Rust, and refuses with a Python exception. Nothing crosses. Compare it with the `twice(4294967301)` from chapter 24, which got through without a warning."}]},{"boton":"count(\"\\ud800\")","python":["import words","print(words.count(\"\\ud800 hello\"))"],"pasos":[{"narr":"A strange `str`: it starts with `\\ud800`, half a character of the kind that Python lets you store and UTF-8 doesn't."},{"ida":[],"sale":"UnicodeEncodeError: 'utf-8' codec can't encode character '\\ud800' in position 0: surrogates not allowed","mal":true,"narr":"It's a `str`, but it can't be written in UTF-8. And a Rust `&str` is always UTF-8: that's the promise from chapter 26. PyO3 keeps it at the border, and Python gets one of its own errors."}]},{"boton":"most_common(\"yes\", 0)","rust":["#[pyfunction]","fn most_common(text: &str, n: usize) -> PyResult<Vec<(String, u32)>> {","    if n == 0 {","        return Err(PyValueError::new_err(\"n has to be at least 1\"));","    }","    // … counts, sorts and returns the first n","}"],"python":["import words","print(words.most_common(\"yes\", 0))"],"pasos":[{"narr":"`most_common` receives a string and how many words you want. What if you ask for 0?"},{"ida":[["str"],["int"]],"idaTxt":"the text, borrowed, and the 0, which fits in a usize","entiende":"text = \"yes\", n = 0","narr":"0 is a valid number for a `usize`, so it crosses. But it makes no sense to ask for zero words."},{"vuelta":["ValueError"],"vueltaTxt":"the Err is converted into an exception","sale":"ValueError: n has to be at least 1","mal":true,"narr":"The function returns an `Err` (chapter 12) with a `PyValueError`, and PyO3 converts it into a Python `ValueError`, with your message. For whoever calls it from Python, it's an error like any other."}]},{"boton":"most_common(\"yes\", -1)","rust":["#[pyfunction]","fn most_common(text: &str, n: usize) -> PyResult<Vec<(String, u32)>> {","    if n == 0 {","        return Err(PyValueError::new_err(\"n has to be at least 1\"));","    }","    // … counts, sorts and returns the first n","}"],"python":["import words","print(words.most_common(\"yes\", -1))"],"pasos":[{"narr":"Now, −1."},{"ida":[],"sale":"OverflowError: can't convert negative int to unsigned","mal":true,"narr":"A `usize` has no negatives. PyO3 does the conversion carefully, like the `try_from` in chapter 3, and refuses before calling Rust. Your `if n == 0` never even gets looked at."}]},{"boton":"first_word(\"1605\")","rust":["#[pyfunction]","fn first_word(text: &str) -> String {","    let lowercase = text.to_lowercase();","    let p = lowercase","        .split(|c: char| !c.is_alphabetic())","        .find(|p| !p.is_empty());","    p.unwrap().to_string()","}"],"python":["import words","print(words.first_word(\"1605\"))"],"pasos":[{"narr":"`first_word` has a bug in it on purpose: it doesn't allow for a string without words."},{"ida":[["str"]],"idaTxt":"borrowed","entiende":"text = \"1605\"","narr":"`find` doesn't find any word and returns `None`. And `unwrap` panics."},{"vuelta":["PanicException"],"vueltaTxt":"PyO3 catches the panic before it crosses","sale":"PanicException: called `Option::unwrap()` on a `None` value","mal":true,"narr":"A panic can't cross into Python: it would mean unwinding one language's stack from another (chapter 24). PyO3 catches it at the border and converts it into an exception, `PanicException`. But watch out: it isn't an `Exception`, and an `except Exception` **doesn't catch it**. A panic is a bug in the program, not a mistake by whoever uses it."}]}]}}
 ```
 
 Not one bad call gets to do any harm. PyO3's customs checks everything that comes in, just as the compiler checks everything you write. What was your responsibility in chapter 24, reading the instruction back with `argtypes`, is now done by the function's signature. `fn count(text: &str)` is the instruction, and PyO3 carries it out.
@@ -148,14 +148,14 @@ Errors have two routes, and it pays to choose well:
 
 ### 3 · What customs costs
 
-What comes in costs almost nothing: the text is borrowed. What goes out does: each word in the `dict` is a new Python object, with its `str` and its `int`.
+What comes in costs almost nothing: the text is borrowed. What goes out does cost something: each word in the `dict` is a new Python object, with its `str` and its `int`.
 
 :::{tip} Predict
-There are three functions that count the whole book, and only what they return changes: a number, the top ten or the whole `dict`. Which one will take the longest? And how much longer?
+There are three functions that count the whole book, and the only thing that changes is what they return: a number, the top ten or the whole `dict`. Which one will take the longest? And how much longer?
 :::
 
 ```{anywidget} ../widgets/medidas.mjs
-{"archivo":"datos/medidas/27-modulo-2.json","config":{"etiqueta":"customs","titulo":"What you pay at the border","idea":"All five count the whole of Don Quixote. What changes is what they return and how they share out the work. Each one, 101 times.","rayas":["mediana"],"notas":{"Returns a number":"different(text): it counts and returns how many different words there are. Only one int goes through customs.","Returns the top ten":"most_common(text, 10): it counts, sorts the 22,943 words and returns ten tuples. Sorting costs something; ten tuples crossing, almost nothing.","Returns the whole dict":"count(text): the same, but 22,943 keys and their numbers come back. About 7 milliseconds more than the number alone: that's what it costs to create all those Python objects.","Two threads, with the GIL":"Two Python threads, each one with half the book, calling count. Slower than just one: the GIL lets only one work at a time, and on top of that the two dicts have to be joined.","Two threads, without the GIL":"The same, with count_unlocked, which lets go of the GIL while it counts (section 4). Now they do both work at once."}}}
+{"archivo":"datos/medidas/27-modulo-2.json","config":{"etiqueta":"customs","titulo":"What you pay at the border","idea":"All five count the whole of Don Quixote. What changes is what they return and how they split up the work. Each one, 101 times.","rayas":["mediana"],"notas":{"Returns a number":"different(text): it counts and returns how many different words there are. Only one int goes through customs.","Returns the top ten":"most_common(text, 10): it counts, sorts the 22,943 words and returns ten tuples. Sorting costs something; sending ten tuples across costs almost nothing.","Returns the whole dict":"count(text): the same, but 22,943 keys and their numbers come back. About 7 milliseconds more than the number alone: that's what it costs to create all those Python objects.","Two threads, with the GIL":"Two Python threads, each one with half the book, calling count. Slower than just one: the GIL lets only one work at a time, and on top of that the two dicts have to be joined.","Two threads, without the GIL":"The same, with count_unlocked, which lets go of the GIL while it counts (section 4). Now they do both work at once."}}}
 ```
 
 Look at the medians of the first three. Just counting, about 26 milliseconds. The top ten, about 29: sorting 22,943 words costs something. And the whole `dict`, about 33. The 7 milliseconds' difference from the first one is customs: creating 22,943 Python keys and 22,943 Python numbers, and putting them in a `dict`.
@@ -215,7 +215,7 @@ $ maturin build --release
 
 The name says it all: `words`, version `0.1.0`, for **CPython 3.13** (`cp313`), and for Linux on an `x86_64` processor. It's no good with any other version of Python: the module has been compiled against the insides of 3.13.
 
-There's another option. Part of Python's interface with C promises not to change: the stable ABI, or `abi3`. If the module only uses that part, a single wheel is good for all the versions from a given one onwards. In `Cargo.toml`:
+There's another option. Part of Python's interface with C promises not to change: the stable ABI, or `abi3`. If the module only uses that part, a single wheel is good for all the versions from a given one onward. In `Cargo.toml`:
 
 ```text
 pyo3 = { version = "0.30.1", features = ["abi3-py310"] }
@@ -225,7 +225,7 @@ pyo3 = { version = "0.30.1", features = ["abi3-py310"] }
 📦 Built wheel for abi3 Python ≥ 3.10 to …/target/wheels/words-0.1.0-cp310-abi3-manylinux_2_34_x86_64.whl
 ```
 
-Now it's `cp310-abi3`: one wheel for Python 3.10 and everything after it. Why not from 3.9 on? Because lending a `str` as a `&str` without copying it needs a function that didn't make it into the stable ABI until Python 3.10. With an earlier version, PyO3 won't let you use `&str` as an argument, and you'd have to copy the text.
+Now it's `cp310-abi3`: one wheel for Python 3.10 and everything after it. Why not from 3.9 on? Because lending a `str` as a `&str` without copying it needs a function that didn't make it into the stable ABI until Python 3.10. With an earlier version, PyO3 still accepts `&str` as an argument, but it copies the whole text on every call without telling you.
 
 ### 6 · The GIL, in the types
 
@@ -245,7 +245,7 @@ fn letters(py: Python<'_>, text: Bound<'_, PyString>) -> usize {
 error[E0277]: `*mut pyo3::Python<'static>` cannot be shared between threads safely
 ```
 
-E0277: the `Sync` license from chapter 19. `detach` only accepts closures that could safely be taken to another thread. And a Python object can't be: without the GIL, another thread could be changing it. PyO3 has written that into the types, with a field that doesn't have the license, and the compiler does the rest. It's the same idea as in the whole book: a rule that you have to remember in C, here the compiler watches over it.
+E0277: the `Sync` license from chapter 19. `detach` only accepts closures that could safely be taken to another thread. And a Python object can't be: without the GIL, another thread could be changing it. PyO3 has written that into the types, with a field that doesn't have the license, and the compiler does the rest. It's the same idea as in the whole book: in C you have to remember the rule; here, the compiler enforces it.
 ::::
 
 :::{admonition} The same idea in three languages
@@ -265,7 +265,7 @@ In C, forgetting a single `Py_DECREF` is a leak, and one too many is an object f
 
 ## Connections
 
-- **The two-language problem.** You try out an idea in a comfortable language, like Python, and when it works you rewrite it in a fast one, like C. This chapter does it on a small scale: the steering wheel in Python and the engine in Rust. In 2012, four researchers introduced Julia precisely so as not to have to do that, with an article titled [*Why We Created Julia*](https://julialang.org/blog/2012/02/why-we-created-julia): a language that would be as comfortable as Python and as fast as C at the same time. Two answers to the same question: share the work out between two languages, or make one that is good for both things.
+- **The two-language problem.** You try out an idea in a comfortable language, like Python, and when it works you rewrite it in a fast one, like C. This chapter does it on a small scale: the steering wheel in Python and the engine in Rust. In 2012, four researchers introduced Julia precisely so as not to have to do that, with an article titled [*Why We Created Julia*](https://julialang.org/blog/2012/02/why-we-created-julia): a language that would be as comfortable as Python and as fast as C at the same time. Two answers to the same question: split the work between two languages, or make one that is good for both things.
 - **The libraries you already use.** What you've done here is what libraries like [Pydantic](https://github.com/pydantic/pydantic-core), whose core is written in Rust with PyO3 and maturin, or [Polars](https://github.com/pola-rs/polars) do on a large scale. The list of projects at [PyO3](https://github.com/PyO3/pyo3) has dozens more.
 
 ```{anywidget} ../widgets/hilo.mjs
@@ -279,7 +279,7 @@ In C, forgetting a single `Py_DECREF` is a leak, and one too many is an object f
 
 ## What is still missing
 
-This is where the book ends. You've seen ownership and borrowing, types that don't let you forget a case, threads that don't get in each other's way, what the compiler does on the inside, and two real projects. But Rust has more corners than can fit in one book: the macros that write code, programs for boards with no operating system, Rust in the browser with WebAssembly, or the border of `unsafe` taken all the way.
+This is where the book ends. You've seen ownership and borrowing, types that don't let you forget a case, threads that don't get in each other's way, what the compiler does internally, and two real projects. But Rust has more corners than can fit in one book: the macros that write code, programs for boards with no operating system, Rust in the browser with WebAssembly, or the border of `unsafe` taken all the way.
 
 And the biggest thing of all is still missing: the other languages. The same *Don Quixote*, with the same rules, is also counted in the C, C++, Haskell and Go books of this collection. Haskell does it without a single variable that changes. Go, with two translators who pass each other messages instead of sharing anything. Each language answers the same question differently, and that's where you learn what you gain and what you pay with each one.
 
@@ -287,9 +287,9 @@ And the biggest thing of all is still missing: the other languages. The same *Do
 
 1. **One more function.** Add to the module `times(text: &str, word: &str) -> u32`, which says how many times a word appears. What does `words.times(quijote, "quijote")` return? And with `"Quijote"`, with a capital letter?
 
-2. **An empty text.** What does `words.count("")` return? Is it an error?
+2. **An empty string.** What does `words.count("")` return? Is it an error?
 
-3. **No text.** What happens with `words.count(None)`? Who gives the error, Rust or PyO3?
+3. **No text.** What happens with `words.count(None)`? Which one raises the error, Rust or PyO3?
 
 4. **Why not a `ValueError`?** `most_common("yes", 0)` gives a `ValueError` with your message, but `most_common("yes", -1)` gives an `OverflowError` that you haven't written. Why?
 
@@ -319,11 +319,11 @@ And the biggest thing of all is still missing: the other languages. The same *Do
    }
    ```
 
-2. An empty `dict`, `{}`. It isn't an error: a text without words has zero words.
-3. `TypeError: 'None' is not an instance of 'str'`. PyO3 gives it, at customs, before calling Rust. Rust never sees the `None`: as far as it's concerned, `text` is always a `&str`.
+2. An empty `dict`, `{}`. It isn't an error: a string without words has zero words.
+3. `TypeError: 'None' is not an instance of 'str'`. PyO3 raises it, at customs, before calling Rust. Rust never sees the `None`: as far as it's concerned, `text` is always a `&str`.
 4. Because the `-1` never reaches your function. `n` is a `usize`, which has no negatives, and PyO3 has to convert the Python `int` before calling. It doesn't fit, and that conversion fails with an error of its own, `OverflowError`. If you wanted your `ValueError` for negatives too, `n` would have to be an `i64`, and the check, `if n < 1`.
 5. They give the same thing. But `most_common` takes less time: on my computer, about 29 milliseconds against about 39. The Python version brings the 22,943 words through customs just to keep ten of them.
-6. `except Exception` doesn't catch it: the program stops with the `PanicException`. With `except BaseException`, it does. It's on purpose: a panic is a bug in the program, and it shouldn't be hidden among the normal errors.
+6. `except Exception` doesn't catch it: the program stops with the `PanicException`. `except BaseException` does. It's on purpose: a panic is a bug in the program, and it shouldn't be hidden among the normal errors.
 
 ::::{div}
 :class: afondo

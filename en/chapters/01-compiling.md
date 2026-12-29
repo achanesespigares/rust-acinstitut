@@ -21,7 +21,7 @@ Which errors in a program can be found before running it? And what happens with 
 
 A computer's processor doesn't understand Rust. It understands **machine code**: very simple instructions, written as numbers. Someone has to translate the whole program, and that someone is the Rust **compiler**, which is called `rustc`.
 
-But `rustc` is not just a translator. Before translating, it **goes through the checklist**: that no semicolon is missing, that you aren't mixing things that can't be mixed and, above all, that you aren't misusing memory. If anything fails, there is no program.
+But `rustc` is not just a translator. Before translating, it **goes through the checklist**: no missing semicolons, no mixing things that can't be mixed and, above all, no misusing memory. If anything fails, there is no program.
 
 That is why there are two moments, and it pays not to mix them up.
 
@@ -48,7 +48,7 @@ If `rustc` finds an error, there is no program: not a single line has run, and t
 The smallest program that does something you can see.
 
 - `fn main()` is the **main function**. `fn` is short for *function*. Every Rust program starts at `main`, wherever it is in the file. What it does goes between braces.
-- `println!` prints a line to the terminal. The `!` is part of its name: it says that it's a **macro**, a piece of code that the compiler swaps for another one before translating. For now, just don't forget it.
+- `println!` prints a line to the terminal. The `!` says that it's a **macro**, a piece of code that the compiler swaps for another one before translating. For now, just don't forget it.
 
 Each statement ends with a semicolon.
 
@@ -174,7 +174,7 @@ When any program ends, it leaves a number for whoever started it: the **exit cod
 
 ### 6 · Cargo: the site manager
 
-`rustc` compiles one file. A real program has many, uses code written by other people, gets tested and gets published. All of that is handled by **Cargo**, which is installed along with Rust. `rustc` is the bricklayer; Cargo, the site manager who knows who to call and when.
+`rustc` compiles one file. A real program has many, uses code written by other people, gets tested and gets published. All of that is handled by **Cargo**, which is installed along with Rust. `rustc` is the bricklayer; Cargo is the site manager who knows who to call and when.
 
 This command creates a new project:
 
@@ -186,7 +186,7 @@ And this is what it creates:
 
 ```text
 hello
-├── Cargo.toml        the project's card: its name, its version, its edition
+├── Cargo.toml        the project's details: its name, its version, its edition
 └── src
     └── main.rs       your program
 ```
@@ -241,14 +241,14 @@ Between the text and the program there are several stages, and you can look at t
 
 4. **Linking.** It joins your code to the Rust standard library and creates the executable.
 
-The result is bigger than you'd expect: about 4.5 MB for a greeting. Inside are the part of the standard library it needs and a lot of information for debugging. `cargo build --release` compiles with the result in mind rather than speed of compilation, and gets it down to about 435 kB.
+The result is bigger than you'd expect: about 4.5 MB for a greeting. Inside are the part of the standard library it needs and a lot of information for debugging. `cargo build --release` compiles with the result in mind rather than speed of compilation, and gets it down to about 445 kB.
 ::::
 
 :::{admonition} The same idea in three languages
 :class: seealso
 | | Rust | C | Python |
 |---|---|---|---|
-| Getting it going | `rustc program.rs` and then `./program` | `gcc program.c -o program` and then `./program` | `python3 program.py` |
+| Running it | `rustc program.rs` and then `./program` | `gcc program.c -o program` and then `./program` | `python3 program.py` |
 | When it's translated | Beforehand, all of it | Beforehand, all of it | While it runs |
 | Printing a line | `println!("Hello, world");` | `printf("Hello, world\n");` | `print("Hello, world")` |
 | `7 / 2` | 3 | 3 | 3.5 |
@@ -259,12 +259,12 @@ Checked with Rust 1.100, GCC 15.2 and Python 3.13. C turns the 7 into 7.0 withou
 
 ## Connections
 
-- Translating beforehand or translating on the go is the difference between a compiler and an **interpreter**, like the one in the [Python book](https://python.antonychanes.com/en/).
+- Translating beforehand or translating on the fly is the difference between a compiler and an **interpreter**, like the one in the [Python book](https://python.antonychanes.com/en/).
 - Checking everything before running is also what [Lean 4](https://lean.antonychanes.com) (in Spanish) does, and it takes the idea to the extreme: there, what the compiler checks is that a mathematical proof is correct.
 
 ```{anywidget} ../widgets/hilo.mjs
 {"hilos":[
-{"libro":"c","ruta":"/chapters/compiling","texto":"The same path, with GCC. There the compiler translates and warns; you answer for the memory."},
+{"libro":"c","ruta":"/chapters/compiling","texto":"The same path, with GCC. There the compiler translates and warns; memory is your responsibility."},
 {"libro":"cpp","ruta":"/chapters/compiling","texto":"It starts where C ends: it also compiles beforehand, and it adds ways for memory to free itself."},
 {"libro":"haskell","ruta":"/capitulos/ghci","texto":"Another very demanding compiler. Besides the types, it keeps watch over which functions can print to the terminal and which can't."},
 {"libro":"go","ruta":"/capitulos/compilar","texto":"The opposite bet: a small language that compiles so fast it almost seems like an interpreter."}

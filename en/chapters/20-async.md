@@ -9,9 +9,9 @@ subtitle: Nobody stands there staring at the toaster
 
 ## Starting point
 
-Breakfast for one: coffee and toast. The coffee takes five minutes to come up. The toast, four. How long does it take you in all?
+Breakfast for one: coffee and toast. The coffee takes five minutes to brew. The toast takes four. How long does it take you in all?
 
-If you said nine, I picture you standing in the kitchen, with your arms folded, **staring at the toaster**. Nobody has breakfast like that. You put the coffee on and, while it's coming up, you put the bread in. In five minutes you're sitting down.
+If you said nine, I picture you standing in the kitchen, with your arms folded, **staring at the toaster**. Nobody has breakfast like that. You put the coffee on and, while it's brewing, you put the bread in. In five minutes you're sitting down.
 
 And there's still only **one** of you. You haven't grown another pair of arms. The thing is that a breakfast is mostly a matter of **waiting**. And you can wait for several things at once.
 
@@ -60,7 +60,7 @@ fn main() {
 
 There is no toast. Calling an `async` function **doesn't run it**: it gives you the recipe. That's called a **future**.
 
-The compiler smells something, and says so in the warning: *futures do nothing unless you `.await` or poll them*. In other words, unless someone waits for them or asks them.
+The compiler suspects as much, and says so in the warning: *futures do nothing unless you `.await` or poll them*. In other words, they do nothing unless someone waits for them or asks them.
 
 So let's wait for it:
 
@@ -98,7 +98,7 @@ It gets asked three times. How many times is “putting the bread in” printed?
 ```rust
 mod kitchen;
 
-use kitchen::{minutes, ask};
+use kitchen::{ask, minutes};
 
 async fn toast() -> i32 {
     println!("putting the bread in");
@@ -184,7 +184,7 @@ The coffee takes two minutes and the toast, one. In what order are the four line
 ```rust
 mod kitchen;
 
-use kitchen::{Recipe, minutes, ask};
+use kitchen::{Recipe, ask, minutes};
 
 async fn coffee() {
     println!("putting the water on");
@@ -222,13 +222,13 @@ That `while` is an **executor**. `retain_mut` goes over the list and keeps only 
 Now, the mistake that everyone makes the first time:
 
 :::{tip} Predict
-Does the bread toast while the coffee is coming up?
+Does the bread toast while the coffee is brewing?
 :::
 
 ```rust
 mod kitchen;
 
-use kitchen::{minutes, ask};
+use kitchen::{ask, minutes};
 
 async fn coffee() {
     println!("putting the water on");
@@ -248,8 +248,8 @@ async fn breakfast() {
 }
 
 fn main() {
-    let mut d = Box::pin(breakfast());
-    while ask(&mut d).is_pending() {}
+    let mut b = Box::pin(breakfast());
+    while ask(&mut b).is_pending() {}
 }
 ```
 
@@ -261,7 +261,7 @@ No. First all of the coffee, and then the toast.
 
 `.await` means **“I'm not going any further until it's ready”**. The cook may go off to do something else, but *this recipe* stays stopped there. And since there is no other one, the cook has nowhere to go either.
 
-For them to go at the same time, you have to **give the cook both**. As in section 4, or with `join!`, which you'll see now.
+For them to go at the same time, you have to **give the cook both**. As in section 4, or with `join!`, which you'll see in a moment.
 
 ### 6 · Ten thousand tables
 
@@ -281,8 +281,8 @@ async fn main() {
     for _ in 0..10_000 {
         tables.push(tokio::spawn(table()));
     }
-    for m in tables {
-        m.await.unwrap();
+    for t in tables {
+        t.await.unwrap();
     }
 }
 ```
@@ -294,7 +294,7 @@ Each dish takes one second. One table after another, almost **three hours**. Thi
 | Ten thousand tables | With threads | With Tokio |
 |---|---|---|
 | Cooks | 10,000 | **1** |
-| Time | 1.6 s | **1.0 s** |
+| Time | 1.5 s | **1.0 s** |
 | Memory it uses | 98 MB | **6 MB** |
 | Memory it reserves | 22,000 MB | **7 MB** |
 
@@ -379,7 +379,7 @@ fn cook<F: Future>(recipe: F) -> F::Output {
 
 `park` puts the thread to sleep, and `unpark` wakes it up. Whoever puts something on the stove keeps a copy of the bell, and rings it when it's ready.
 
-I tried it with a sponge cake that takes one second. The one with the bell asked **twice**: once when putting it in and again when taking it out. The one in the back seat, **twenty million** times.
+I tried it with a sponge cake that takes one second. The cook with the bell asked **twice**: once when putting it in and again when taking it out. The one in the back seat asked **twenty million** times.
 
 ### 10 · Please do not move
 
@@ -398,7 +398,7 @@ When it stops, two things have to be stored: `grams` and `rice`. And `rice` is a
 
 If someone moved it (and moving, since chapter 6, means copying the bytes to another place), `rice` would still be pointing **to the old house**.
 
-`Pin` is the promise that there will be no relocation. `Box::pin` pins the recipe to the heap, and `pin!`, to the stack. Unless you pin it, the compiler won't even let you ask it anything.
+`Pin` is the promise that there will be no relocation. `Box::pin` pins the recipe to the heap, and `pin!` pins it to the stack. Unless you pin it, the compiler won't even let you ask it anything.
 ::::
 
 :::{admonition} The same idea in three languages
@@ -408,7 +408,7 @@ If someone moved it (and moving, since chapter 6, means copying the bytes to ano
 | A function with a bookmark | `async fn` | There isn't one: you make the `struct` and the `switch` yourself | `async def` |
 | Calling it | Does nothing | – | Does nothing |
 | If you forget to wait for it | Warns at compile time | – | Warns at runtime: `was never awaited` |
-| The cook | You choose it: Tokio | You write it, with `poll` or `epoll` | It comes as standard: `asyncio` |
+| The cook | You choose it: Tokio | You write it, with `poll` or `epoll` | It's built in: `asyncio` |
 | A stopped recipe is… | An `enum`, exactly the right size | Whatever you make | An object on the heap |
 
 Checked with Rust 1.100 and Python 3.13.
@@ -416,12 +416,12 @@ Checked with Rust 1.100 and Python 3.13.
 
 ## Connections
 
-- **Math.** One thing after another, the times **add up**. At the same time, **the largest** is in charge. And if you mix them? For the coffee you have to boil water (3 minutes) and then filter it (2). And in the meantime, the bread (4): $\max(3 + 2,\ 4) = 5$. Draw a graph of what depends on what, and look for **the longest path**. It's called the *critical path*, and it's used to plan buildings. It makes no difference how fast you go with everything else.
+- **Math.** One thing after another, the times **add up**. When they run at the same time, only **the longest** counts. What if you mix them? For the coffee you have to boil water (3 minutes) and then filter it (2). And in the meantime, the bread (4): $\max(3 + 2,\ 4) = 5$. Draw a graph of what depends on what, and look for **the longest path**. It's called the *critical path*, and it's used to plan construction projects. It makes no difference how fast you go with everything else.
 - **Chess.** In February 2011, in Tehran, grandmaster Ehsan Ghaem Maghami played [604 people at once](https://www.chess.com/news/view/simul-record-back-to-iran). It took him a little over a day. If he had played the games one after another, at two hours each, he would have needed **fifty days**. His secret? Not waiting: move, and on to the next board. The bookmark is the board itself.
 
 ```{anywidget} ../widgets/hilo.mjs
 {"hilos":[
-{"libro":"go","ruta":"/capitulos/planificador","texto":"Here you don't write async or await anywhere. The cook comes inside the language."},
+{"libro":"go","ruta":"/capitulos/planificador","texto":"Here you don't write async or await anywhere. The cook comes built into the language."},
 {"libro":"haskell","ruta":"/capitulos/stm","texto":"Its threads are so light that ten thousand of them don't scare anyone."},
 {"libro":"cpp","ruta":"/chapters/threads#coroutines","texto":"The same bookmark, under another name: co_await. And it doesn't come with a cook either."},
 {"libro":"c","ruta":"/chapters/stack-and-heap","texto":"The stack, where everything is wiped when you leave. It's exactly what wouldn't do here."}
@@ -522,7 +522,7 @@ At the back of the kitchen there is a locked door, with a sign: *“The inspecto
 
 1. `goodbye` and `hello 2`. Nobody asks the first one, so it doesn't do anything.
 2. (a) Four: three “not yet” and one “done”. (b) Four too: $1 + 2$ times no, and one yes. (c) One. Even if it doesn't wait for anything, you have to ask it.
-3. Only `rice`. `salt` has already done its job, and `minutes` has kept `double`. What isn't used again isn't stored.
+3. Only `rice`. `salt` has already done its job, and `minutes` has taken `double`. What isn't used again isn't stored.
 4. `a1`, `b1`, `a2`, `a3`, `b2`. On each pass both are asked. `a` ends on the third, and `b`, which has to wait three minutes, on the fourth.
 5. There is no `.await`: the recipe doesn't let go of the kitchen. `thread::sleep` puts **the cook** to sleep, and with the cook the whole restaurant. Only the recipe should be put to sleep: `tokio::time::sleep(Duration::from_secs(1)).await`.
 6. `async` in (a) and (c), which spend their lives waiting. Threads in (b) and (d), which don't wait for anyone.
@@ -535,7 +535,7 @@ At the back of the kitchen there is a locked door, with a sign: *“The inspecto
    enum Coffee {
        NotStarted,
        Heating,
-       ComingUp,
+       Brewing,
        Finished,
    }
 
@@ -549,10 +549,10 @@ At the back of the kitchen there is a locked door, with a sign: *“The inspecto
                }
                Coffee::Heating => {
                    println!("adding the coffee");
-                   *self = Coffee::ComingUp;
+                   *self = Coffee::Brewing;
                    None
                }
-               Coffee::ComingUp => {
+               Coffee::Brewing => {
                    *self = Coffee::Finished;
                    Some(1)
                }

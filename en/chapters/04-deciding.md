@@ -9,7 +9,7 @@ subtitle: Forks and roundabouts
 
 ## Starting point
 
-Until now, our programs were a straight road: they come in at the top, go out at the bottom and pass through each spot just once.
+Until now, our programs have been a straight road: they come in at the top, go out at the bottom and pass through each spot just once.
 
 Real roads have two more things. At a **fork** you have to choose: left or right, but not both. On a **roundabout** you can go around once, and again, and again, until you see your exit.
 
@@ -33,7 +33,7 @@ Conditions are written with comparisons: `==` (equal), `!=` (different), `<`, `>
 ### 1 · Choosing a path
 
 :::{tip} Predict
-With a 7, which lines run and which ones don't?
+With a 7, which lines run and which ones don't? (In Spain, grades run from zero to ten, and a five is a pass.)
 :::
 
 ```rust
@@ -56,7 +56,7 @@ fn main() {
 
 The arrow jumps from line 4 to line 6, because 7 doesn't make it to 9. There the condition is met: line 7 runs, and that's the end of the fork. Lines 5 and 9 never run with this grade.
 
-The order matters. If you asked about `grade >= 5` first, a 10 would go in there too, and nobody would ever get an excellent.
+The order matters. If you asked about `grade >= 5` first, a 10 would go in there too, and nobody would ever get “Excellent”.
 
 In Rust, the condition has no parentheses, and the braces are mandatory, even if there is only one line inside.
 
@@ -79,11 +79,11 @@ fn main() {
 
 And at the end, the solution: `you might have meant to compare for equality`.
 
-In C, this program compiles, stores a 5 in `grade` and always prints “A pass, just barely”, whatever grade you got. It caused bugs for decades. In Rust it never takes off, and the reason is very simple: **a condition is a `bool`, and nothing else**. `if 1` isn't allowed either.
+In C, this program compiles, stores a 5 in `grade` and always prints “A pass, just barely”, whatever grade you got. That mistake has been causing bugs for decades. In Rust it never takes off, and the reason is very simple: **a condition is a `bool`, and nothing else**. `if 1` isn't allowed either.
 
 ### 3 · An `if` also gives a value
 
-In chapter 3, an expression was a piece of program that gives a value, such as `7 + 8`. In Rust, a whole `if` **is an expression too**. Each block gives the value of its last expression, the one **without a semicolon**.
+In chapter 3, an expression was a piece of code that gives a value, such as `7 + 8`. In Rust, a whole `if` **is an expression too**. Each block gives the value of its last expression, the one **without a semicolon**.
 
 ```rust
 fn main() {
@@ -94,7 +94,7 @@ fn main() {
 ```
 
 ```{anywidget} ../widgets/traza-rust.mjs
-{"archivo":"datos/trazas/04-decidir-3.json","config":{"etiqueta":"let … = if","idea":"The whole fork has a value: that of whichever path is taken.","titulo":"A fork that has a value"}}
+{"archivo":"datos/trazas/04-decidir-3.json","config":{"etiqueta":"let … = if","idea":"The whole fork has a value: the value of whichever path is taken.","titulo":"A fork that has a value"}}
 ```
 
 Said out loud: “`text` is "passed" if the grade is 5 or more, and otherwise, "failed"”. Notice that `text` doesn't need `mut`: it gets a value, one or the other, and never changes again. It's a plate.
@@ -144,7 +144,7 @@ fn main() {
 {"archivo":"datos/trazas/04-decidir-5.json","config":{"etiqueta":"while","idea":"Before each pass the condition is checked. As soon as it's no longer met, you leave.","titulo":"Going around the roundabout"}}
 ```
 
-Four: when `km` is 0, 1, 2 and 3. The first three times it's met and there is another pass; the fourth time it isn't, and you leave.
+Four: when `km` is 0, 1, 2 and 3. The first three times, the condition is met and you go around again; the fourth time it isn't, and you leave.
 
 A roundabout needs something that changes. If you remove line 4, `km` is 0 forever and the program never ends. You stop it with Ctrl + C.
 
@@ -177,7 +177,7 @@ fn main() {
 
 With `for` you can't forget to add 1 or get stuck going around forever. If you know what you're going to repeat over, use `for`; leave `while` for when you don't.
 
-### 7 · Going around with no end in writing: `loop`
+### 7 · Going around with no set end: `loop`
 
 `loop` is a roundabout with no signs: it goes around until someone says `break`. It's useful when the condition for leaving comes up halfway through a pass.
 
@@ -202,7 +202,7 @@ fn main() {
 
 `break n` does two things: it leaves the loop and it takes `n` with it, which becomes the value of the whole `loop`. Like the `if` in section 3, a `loop` is an expression too.
 
-There is another word for roundabouts, **`continue`**: it skips whatever is left of this pass and starts the next one.
+There is another keyword you can use on a roundabout, **`continue`**: it skips whatever is left of this pass and starts the next one.
 
 ::::{div}
 :class: afondo
@@ -227,7 +227,7 @@ fn main() {
 {"archivo":"datos/trazas/04-decidir-8.json","config":{"etiqueta":"match","idea":"match compares a value with each case, in order, and gives the result of the first one that fits.","titulo":"A day of the week"}}
 ```
 
-`1..=5` is a range; `6 | 7`, “6 or 7”; and `_`, “any other”. The best thing about `match` is that it **doesn't let you forget any case**. If you remove the line with the `_`, it doesn't compile:
+`1..=5` is a range; `6 | 7` means “6 or 7”; and `_` means “any other”. The best thing about `match` is that it **doesn't let you forget any case**. If you remove the line with the `_`, the program doesn't compile:
 
 ```text
 error[E0004]: non-exhaustive patterns: `i32::MIN..=0_i32` and `8_i32..=i32::MAX` not covered
@@ -285,7 +285,7 @@ Checked with Rust 1.100, GCC 13 and Python 3.13.
 
 ## What is still missing
 
-Imagine that in three places in the program you have to decide whether a grade is a pass. You copy the same `if` three times. A month later, the passing score goes up to 6, and you change two of them… and the third? You need to write a thing **just once**, give it a name and use it wherever you like. And on the stack, at last, there will be more than one frame.
+Imagine that in three places in the program you have to decide whether a grade is a pass. You copy the same `if` three times. A month later, the passing score goes up to 6, and you change two of them… what about the third? You need to write a thing **just once**, give it a name and use it wherever you like. And on the stack, at last, there will be more than one frame.
 
 ## Exercises
 
@@ -302,7 +302,7 @@ Imagine that in three places in the program you have to decide whether a grade i
    }
    ```
 
-2. **Even or odd.** With a single `let … = if`, store in `parity` the string `"even"` or `"odd"`, depending on a number `n`. Hint: what remainder does an even number give when divided by 2?
+2. **Even or odd.** With a single `let … = if`, store in `parity` the string `"even"` or `"odd"`, depending on which of the two a number `n` is. Hint: what remainder does an even number give when divided by 2?
 
 3. **Count the passes.** How many passes does a `for` make over each range? (a) `0..5`; (b) `0..=5`; (c) `1..5`; (d) `5..1`.
 

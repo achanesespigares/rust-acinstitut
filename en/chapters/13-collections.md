@@ -23,7 +23,7 @@ How do you store a list that **grows**? And how do you find a piece of data **wi
 
 Rust comes with both of the doctor's solutions ready-made.
 
-- **`Vec`** is the row. It stores the data one after another, on the heap, and when it doesn't fit it relocates to a bigger place.
+- **`Vec`** is the row. It stores its data one element after another, on the heap, and when it runs out of room it relocates to a bigger place.
 - **`HashMap`** is the filing cabinet. It stores **pairs**: a key, which is what you search by, and a value, which is what you want to find.
 
 Both follow the usual rules. They are **owners** of what they store: what you put in moves inside, and when they disappear, everything disappears with them.
@@ -78,7 +78,7 @@ fn main() {
 {"archivo":"datos/trazas/13-colecciones-2.json","config":{"etiqueta":"&, &mut, nothing","idea":"The same list three times: as a visitor, as a builder and to take it away.","titulo":"Three loops"}}
 ```
 
-They are the three modes you already know:
+These are the three modes you already know:
 
 | You write | `n` is | Is the list still there afterward? |
 |---|---|---|
@@ -151,7 +151,7 @@ fn main() {
 
 ### 6 · The filing cabinet
 
-Now, the address book. The key is the name, and the value, the phone number. `HashMap` isn't always at hand: you have to bring it in with `use`.
+Now, the address book. The key is the name, and the value is the phone number. `HashMap` isn't always at hand: you have to bring it in with `use`.
 
 :::{tip} Predict
 Ana is added twice. How many pairs will there be at the end?
@@ -216,7 +216,7 @@ for (name, phone) in &contacts {
 }
 ```
 
-But **there is no order whatsoever**. Not the order of arrival, and not alphabetical: if you run the program twice, it may come out differently. (So that you can read it at your own pace, the viewer in this book always hands out the drawers in the same way.)
+But **there is no order whatsoever**. Not the order of arrival, and not alphabetical: if you run the program twice, you may get a different order. (So that you can read it at your own pace, the viewer in this book always hands out the drawers in the same way.)
 
 If you need the keys in order, use a **`BTreeMap`**. You handle it the same way, and it returns them from smallest to largest.
 
@@ -244,7 +244,7 @@ fn main() {
 
 It always leaves some slot free. If two keys get the same one, which is called a **collision**, the second one goes in another slot that is empty; and the fewer there are left, the longer the search. That's why it never fills up completely: when seven out of every eight slots are taken, it relocates to twice as many slots and **does all the calculations over again**.
 
-How to build a table like this from scratch is in the C book, on the card further down.
+The C book explains how to build a table like this from scratch: there's a link further down.
 
 ### 10 · Which one do I choose?
 
@@ -373,7 +373,7 @@ It says that `f64` is missing two **traits**. What is a trait?
    }
    ```
 
-4. (a) No: the loop has kept the list (E0382). You fix it with `for n in &v`. (b) No: `p` is a visitor, and `push` needs a builder (E0502). (c) Yes: an `i32` is copied, and `p` no longer has anything to do with the list.
+4. (a) No: the loop has taken the list (E0382). You fix it with `for n in &v`. (b) No: `p` is a visitor, and `push` needs a builder (E0502). (c) Yes: an `i32` is copied, and `p` no longer has anything to do with the list.
 5. With `[7, 3, 5]` it gives `[7, 5]`:
 
    ```text
@@ -432,7 +432,7 @@ It says that `f64` is missing two **traits**. What is a trait?
    }
    ```
 
-8. Without the `&`, the names are yours and **they move** from one address book to the other, without copying any of them. If two people share a phone number, the second one throws out the first. And since the order when going through it can be any, there's no telling which of the two stays!
+8. Without the `&`, the names are yours and **they move** from one address book to the other, without copying any of them. If two people share a phone number, the second one throws out the first. And since a `HashMap` has no fixed order, there's no telling which of the two stays!
 
    ```text
    use std::collections::HashMap;

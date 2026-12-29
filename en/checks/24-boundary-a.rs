@@ -85,7 +85,7 @@ pub extern "C" fn apply(f: extern "C" fn(i32) -> i32, n: i32) -> i32 {
 /// p is a text that ends in zero.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn vowels(p: *const c_char) -> usize {
-    // SAFETY: the caller promises that p is a text that ends in zero.
+    // SAFETY: the caller promises that p is a string that ends in zero.
     let text = unsafe { CStr::from_ptr(p) };
     text.to_bytes().iter().filter(|b| b"aeiou".contains(*b)).count()
 }

@@ -17,7 +17,7 @@ Imagine a storage company with three rules:
 2. There is only one card. You can give it to someone else, but then **you can't get in anymore**.
 3. When the holder leaves, they empty the unit first and give it back.
 
-With those rules, there are three problems that can't happen. Nobody pays for years for a forgotten unit. Nobody empties someone else's unit. And nobody uses an old card to open a door that now belongs to another person.
+With those rules, there are three problems that can't happen. Nobody spends years paying for a forgotten unit. Nobody empties someone else's unit. And nobody uses an old card to open a door that now belongs to another person.
 
 ## The question
 
@@ -32,7 +32,7 @@ What stays on the stack is the card: the address of the block and little else.
 And in Rust, blocks follow the three rules. They're called the **ownership** rules:
 
 1. Each piece of data has an **owner**: a variable.
-2. It has only **one**. If you give it to another variable, the data **moves**, and the first variable is no longer any use.
+2. It has only **one**. If you give it to another variable, the data **moves**, and the first variable can no longer be used.
 3. When the owner disappears, the data **is freed**.
 
 There are only three of them, but almost everything that makes Rust different comes from them. And there is something even better: they aren't checked in the air, while the program is flying. They are checked **on the ground**. If a program breaks one, it doesn't compile.
@@ -63,15 +63,15 @@ The card is the variable `name` itself. It takes up 24 bytes on the stack, wheth
 
 | What it stores | Here | What it means |
 |---|---|---|
-| An address, the **pointer** | that of block 1 | Which storage unit it is in |
+| An address, the **pointer** | the address of block 1 | Which storage unit it is in |
 | The length | 3 | How many bytes there are inside |
 | The capacity | 3 | How many fit without asking for a bigger one |
 
 And in the last step, without anyone asking, Rust gives the block back.
 
-### 2 · Whoever leaves, cleans up
+### 2 · Whoever leaves cleans up
 
-A variable disappears when the program gets to the `}` that closes the piece of program it lives in. If it owns something, that something is freed at that moment.
+A variable disappears when the program gets to the `}` that closes the part of the program it lives in. If it owns something, that something is freed at that moment.
 
 ```rust
 fn main() {
@@ -107,7 +107,7 @@ fn main() {
 ```
 
 ```{anywidget} ../widgets/traza-rust.mjs
-{"archivo":"datos/trazas/06-propiedad-3.json","config":{"etiqueta":"moving","idea":"The card is handed over, not the boxes. The block stays where it was and only changes owner.","titulo":"A gift"}}
+{"archivo":"datos/trazas/06-propiedad-3.json","config":{"etiqueta":"moving","idea":"The card is handed over, not the boxes. The block stays where it was and only changes owners.","titulo":"A gift"}}
 ```
 
 **One.** Not a single letter is touched on the heap. The only thing that passes from `book` to `gift` is the 24 bytes of the card, and that's why moving is so fast: it costs the same with a title as with the whole play.
@@ -234,7 +234,7 @@ Because a 5 fits entirely on the stack. There is no storage unit, no card, nothi
 | Numbers with decimals: `f64` | `Vec`, which you'll see in chapter 13 |
 | `bool` and `char` | Almost everything that has something on the heap |
 
-That's what the last sentence of error E0382 says: `String`, *which does not implement the `Copy` trait*. In other words, it isn't one of the types that are copied.
+That's what one of the three sentences of error E0382 says: `String`, *which does not implement the `Copy` trait*. In other words, it isn't one of the types that are copied.
 
 ::::{div}
 :class: afondo
@@ -279,23 +279,23 @@ fn main() {
 {"archivo":"datos/trazas/06-propiedad-10.json","config":{"etiqueta":"E0382","idea":"It isn't enough for the compiler that it isn't raining today. It has to be right every time.","titulo":"In case it rains"}}
 ```
 
-It doesn't compile. The compiler works on the ground: it doesn't know which path the program will take, and it doesn't even look at the value of `raining`. If **any** path gives the card away, then once the paths come back together it takes the card as lost.
+It doesn't compile. The compiler works on the ground: it doesn't know which path the program will take, and it doesn't even look at the value of `raining`. If **any** path gives the card away, then once the paths come back together it treats the card as gone.
 
-So Rust rejects some programs that would have worked. It's the price of all the ones it accepts being right.
+So Rust rejects some programs that would have worked. That's the price to pay for every program it does accept being right.
 ::::
 
 :::{admonition} The same idea in three languages
 :class: seealso
 | | Rust | C | Python |
 |---|---|---|---|
-| With data on the heap, `b = a`… | Moves: `a` is no longer any use | Copies the address: both point to the same thing | Gives the same thing another name |
+| With data on the heap, `b = a`… | Moves: `a` can no longer be used | Copies the address: both point to the same thing | Gives the same thing another name |
 | Really copying it | `a.clone()` | `strdup(a)`, or `malloc` and copy | `a.copy()`, for a list |
 | Who frees it? | Its owner, when it disappears | You, with `free` | Python, when nobody uses it anymore |
 | When is it known? | On the ground | Never: you have to remember | In the air: it keeps count of who is using it |
 | Using it after freeing it | Doesn't compile | Compiles, and anything can happen | Can't happen |
 | Freeing it twice | Doesn't compile | Compiles, and fails when it runs | Can't happen |
 
-C trusts you. Python doesn't, and checks everything while the program works. Rust doesn't either, but it checks beforehand.
+C trusts you. Python doesn't, and checks everything while the program runs. Rust doesn't either, but it checks beforehand.
 
 Checked with Rust 1.100, GCC 13 and Python 3.13.
 :::
@@ -308,7 +308,7 @@ Checked with Rust 1.100, GCC 13 and Python 3.13.
 ```{anywidget} ../widgets/hilo.mjs
 {"hilos":[
 {"libro":"c","ruta":"/chapters/malloc","texto":"Storage units with no rules: anyone can copy the card, and giving them back is up to you. There you can see all three disasters."},
-{"libro":"cpp","ruta":"/chapters/destructor","texto":"Where the idea of the owner cleaning up on leaving was born. You can also move, but nobody stops you from using what you've already given away."},
+{"libro":"cpp","ruta":"/chapters/destructor","texto":"This is where the idea that the owner cleans up on leaving comes from. You can also move, but nobody stops you from using what you've already given away."},
 {"libro":"julia","ruta":"/chapters/memory","texto":"Another solution: a cleaning service that comes by from time to time and empties the storage units nobody uses anymore."},
 {"libro":"haskell","ruta":"/capitulos/listas","texto":"There nothing ever changes, so sharing is never dangerous, and no owners are needed."}
 ]}
@@ -359,7 +359,7 @@ The normal thing would be to open the door for them, let them look and have them
    println!("{b} {c}");
    ```
 
-3. **When is it freed?** On which line is the string of `a` freed? And the one of `b`? Careful: there's a catch.
+3. **When is it freed?** On which line is `a`'s string freed? What about `b`'s? Careful: there's a catch.
 
    ```text
    fn main() {
@@ -418,8 +418,8 @@ The normal thing would be to open the door for them, let them look and have them
 ## Answers
 
 1. There is just one block, and its owner is `c`. `a` and `b` have given the card away, and they can no longer be used.
-2. (a) Yes: numbers are copied. (b) Yes: `a` is no longer any use, but nobody uses it. (c) No: on the third line, `a` no longer has the card (E0382). (d) Yes: `b` has its own copy, and `a` still had its own to give to `c`.
-3. Both of them, on line 7, at the inner `}`. The catch is that the string of `a` has moved to `c`, and `c` disappears there. What counts is who the owner is at that moment, not who the first one was.
+2. (a) Yes: numbers are copied. (b) Yes: `a` can no longer be used, but nobody uses it. (c) No: on the third line, `a` no longer has the card (E0382). (d) Yes: `b` has its own copy, and `a` still had its own to give to `c`.
+3. Both of them, on line 7, at the inner `}`. The catch is that `a`'s string has moved to `c`, and `c` disappears there. What counts is who the owner is at that moment, not who the first one was.
 4. On the first pass, `mine` hands over the card; on the second it no longer has it. The compiler puts it this way: `value moved here, in previous iteration of loop`. With `read(mine.clone());` it compiles: each pass hands over a new copy.
 5. The card goes in and comes out twice:
 

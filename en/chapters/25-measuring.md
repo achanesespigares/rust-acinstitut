@@ -99,7 +99,7 @@ pub fn watched() {
 ```
 
 ```{anywidget} ../widgets/ensamblador.mjs
-{"archivo":"datos/ensamblador/25-medir-1.json","config":{"etiqueta":"black_box","titulo":"The work that nobody looks at","idea":"Both of them call the same sum of ten million numbers. The only thing that changes is who looks at the result.","antes":"How many instructions will each one have?","fichas":[{"fn":"ignored","rotulo":"Nobody looks"},{"fn":"watched","rotulo":"With black_box","calla":true}],"despues":"Nobody looks: <b>just one instruction</b>, going back. With <code>black_box</code>, the whole sum, for real","notas":[["Goes back. And nothing else: no loop, no multiplications, no sum"]]}}
+{"archivo":"datos/ensamblador/25-medir-1.json","config":{"etiqueta":"black_box","titulo":"The work that nobody looks at","idea":"Both of them call the same sum of ten million numbers. The only thing that changes is who looks at the result.","antes":"How many instructions will each one have?","fichas":[{"fn":"ignored","rotulo":"Nobody looks"},{"fn":"watched","rotulo":"With black_box","calla":true}],"despues":"Nobody looks: <b>just one instruction</b>, the return. With <code>black_box</code>, the whole sum, for real","notas":[["Returns. And nothing else: no loop, no multiplications, no sum"]]}}
 ```
 
 It's the sheet on the fridge from chapter 18: the cook doesn't make a dish that nobody is going to eat.
@@ -126,17 +126,17 @@ With the computer busy, which will move more: the median or the mean?
 {"archivo":"datos/medidas/25-medir-1.json","config":{"etiqueta":"the noise","titulo":"The same thing a thousand times","idea":"Each bar counts how many of the thousand measurements took that long. Turn on the lines and compare the two series.","rayas":["mediana"],"notas":{"Quiet computer":"Almost all of them fall into one narrow pile. But there are a few, on the right, that took quite a bit longer: at that moment, the computer was busy with something else.","With four more programs":"The pile is almost the same, and the median barely moves. But turn on the mean: two measurements of more than a millisecond have sent it <b>through the roof</b>. Now 988 of the thousand measurements take less than the mean."}}}
 ```
 
-The **median** is the measurement in the middle: if you line them up from fastest to slowest, the one that ends up in place 500. The **mean** adds them all up and shares them out.
+The **median** is the measurement in the middle: if you line them up from fastest to slowest, the one that ends up in 500th place. The **mean** adds them all up and shares them out.
 
-Any odd measurement carries the mean away, because a single very large one is enough to drag it along. Not the median: the one in place 500 doesn't care how long the one in place 1000 takes.
+Any odd measurement throws the mean off, because a single very large one is enough to drag it along. Not the median: the one in 500th place doesn't care how long the one in 1000th place takes.
 
-So, to say how long a program takes, use the median. And if you want to know how long it might take at worst, for example for a web page that can't keep anyone waiting, look at the tail: place 990 out of a thousand.
+So, to say how long a program takes, use the median. And if you want to know how long it might take at worst, for example for a web page that can't keep anyone waiting, look at the tail: the 990th out of a thousand.
 
-### 4 · A test bench
+### 4 · Benchmarks
 
 Doing all that by hand gets tiring. That's what benchmarking libraries are for. A simple one is [`divan`](https://crates.io/crates/divan): it repeats each function hundreds of times, and gives you the minimum, the median and the mean.
 
-Do you remember the fight in chapter 18? We counted instructions, and the pretty one had **one less per pass**. We said that it won. Let's measure it:
+Do you remember the fight in chapter 18? We counted instructions, and the pretty one had **one fewer per pass**. We said that it won. Let's measure it:
 
 ```text
 #[divan::bench]
@@ -153,7 +153,7 @@ sum         fastest       │ slowest       │ median        │ mean
 ╰─ pretty   3.501 µs      │ 7.094 µs      │ 3.505 µs      │ 3.546 µs
 ```
 
-**A tie**: the same median, to the nanosecond. I've repeated it several times, and sometimes one wins by a whisker and sometimes the other. One instruction less, of the cheapest kind, doesn't show on the clock. Counting instructions gives you clues, but **it isn't measuring**.
+**A tie**: the same median, to the nanosecond. I've repeated it several times, and sometimes one wins by a whisker and sometimes the other. One fewer instruction, of the cheapest kind, doesn't show on the clock. Counting instructions gives you clues, but **it isn't measuring**.
 
 And look at the `slowest` column: one of the hundred measurements of `by_hand` took fifteen times longer than the rest. That's why the `mean` of `by_hand` comes out higher. The median doesn't even flinch.
 
@@ -181,7 +181,7 @@ That's why, in Rust, the answer is almost always **a Vec**. We said so in chapte
 
 Suppose that a program reads two thousand grades, sorts them and finds the one in the middle, and you want it to go faster. Where do you start?
 
-**By not guessing.** A **profiler** runs the program and notes down which function each instruction is spent in. One that comes with almost every Linux is `valgrind --tool=callgrind`:
+**By not guessing.** A **profiler** runs the program and writes down which function each instruction is spent in. One that comes with almost every Linux is `valgrind --tool=callgrind`:
 
 ```text
 fn read(text: &str) -> Vec<u32>          // splits the text into numbers
@@ -206,7 +206,7 @@ Donald Knuth put it in writing in 1974, in an [article](https://doi.org/10.1145/
 
 ### 7 · What I owed you from chapter 24
 
-Now I've measured it as you should: each thing seven times, the median, and everything inside functions, so that Python plays on a level field.
+Now I've measured it properly: each thing seven times, the median, and everything inside functions, so that Python gets a level playing field.
 
 | | Once, in 24 | Seven times, the median |
 |---|---|---|
@@ -237,7 +237,7 @@ pretty    time:   [3.7056 µs 3.7467 µs 3.7942 µs]
 
 Now it's 5% worse.
 
-The calculations are right. What fails is one of the premises: that the computer is the same in both measurements. Mine is a server that shares its processor with others, and between one measurement and the next, someone had finished their work. In statistics it's called a **systematic error**: repeating more times doesn't fix it, because it pushes all the measurements the same way.
+The calculations are right. What fails is one of the assumptions: that the computer is in the same state for both measurements. Mine is a server that shares its processor with others, and between one measurement and the next, someone had finished their work. In statistics it's called a **systematic error**: repeating more times doesn't fix it, because it pushes all the measurements the same way.
 
 Remedies: **interleave** the measurements of the two versions, instead of doing one after the other; repeat the experiment another day; and be suspicious of any small improvement that you can't explain.
 
@@ -272,7 +272,7 @@ Eleven instructions' difference, out of a hundred and thirty-two million. For ca
 |---|---|---|---|
 | The stopwatch | `Instant::now()` | `clock_gettime` | `time.perf_counter()` |
 | Not letting it skip the work | `black_box` | `volatile`, or a trick with assembly | No need: it never skips it |
-| The test bench | `divan`, Criterion | A loop by hand with the stopwatch | `timeit` |
+| The benchmark | `divan`, Criterion | A loop by hand with the stopwatch | `timeit` |
 | Where does the time go? | callgrind, `perf` | callgrind, `perf` | `cProfile` |
 
 Python never skips the work because it doesn't have a compiler that optimizes like Rust's. That's why, in Python, the trap in section 2 doesn't exist. And that's also why it's slower.
@@ -281,7 +281,7 @@ Python never skips the work because it doesn't have a compiler that optimizes li
 ## Connections
 
 - **Mathematics.** If there are ten people in a bar who earn 2000 euros a month and someone who earns two million walks in, the **mean** salary in the bar becomes about 180,000 euros. The **median** is still 2000. That's why salary statistics give the median, and that's why benchmarks do too. In statistics, the median is called **robust**: it puts up with a few wild numbers.
-- **Knuth's 3%.** The program in section 6 spent more than 90% of its time in a nine-line function. That's no coincidence: in almost every program, the time is concentrated in very few places. The hard part isn't fixing them, but **finding them**. And Amdahl's law, which we saw with threads in chapter 19, says how much you can gain at most: if a part weighs less than 2%, however much you improve it, the program won't be even 2% faster.
+- **Knuth's 3%.** The program in section 6 spent more than 90% of its time in a nine-line function. That's no coincidence: in almost every program, the time is concentrated in very few places. The hard part isn't fixing them, but **finding them**. And Amdahl's law, which we saw with threads in chapter 19, says how much you can gain at most: if a part weighs less than 2%, however much you improve it, the program won't even be 2% faster.
 
 ```{anywidget} ../widgets/hilo.mjs
 {"hilos":[
@@ -296,7 +296,7 @@ Python never skips the work because it doesn't have a compiler that optimizes li
 
 You now have all the tools. You know how to let the compiler help you, split the program into modules, test it, talk to other languages and measure.
 
-It's time to use them all together, on something real. In the C book, the last big project was **counting the words in *Don Quixote***: more than two million bytes, with a hash table made by hand, its `malloc`s and its `free`s, in about thirty to fifty milliseconds.
+It's time to use them all together, on something real. In the C book, one of the last projects was **counting the words in *Don Quixote***: more than two million bytes, with a hash table made by hand, its `malloc`s and its `free`s, in about thirty to fifty milliseconds.
 
 How do you do that in Rust? Will it be just as fast without touching a single pointer? And what if we use both of the computer's cores at once?
 
@@ -347,6 +347,6 @@ How do you do that in Rust? Will it be just as fast without touching a single po
 
 ::::{div}
 :class: afondo
-7. With ten, the `Vec`. On my computer, looking it up in the Vec takes about 5 nanoseconds, and in the HashMap, about 17: to answer, the HashMap first has to work out a hash of the name, and that costs more than looking at ten pairs that are all together in the cache. With a thousand names, it's a different story. That's why you measure.
+7. With ten, the `Vec`. On my computer, looking it up in the Vec takes about 5 nanoseconds, and in the HashMap it takes about 17: to answer, the HashMap first has to work out a hash of the name, and that costs more than looking at ten pairs that are all together in the cache. With a thousand names, it's a different story. That's why you measure.
 8. Because instructions aren't everything: jumping around, many of them have to **wait** for the number to arrive from memory, and waiting doesn't count as an instruction. You have to look at the clock, or count the cache misses. Callgrind can count those too, with `--cache-sim=yes`.
 ::::

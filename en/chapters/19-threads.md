@@ -9,13 +9,13 @@ subtitle: Two cooks and just one pot
 
 ## Starting point
 
-A restaurant kitchen can't take on any more work, so you hire a second cook. Each one has **their own notepad** and gets on with their own thing. The pantry belongs to both.
+A restaurant kitchen can't take on any more work, so you hire a second cook. Each one has **their own notepad** and does their own thing. The pantry belongs to both.
 
-Everything goes smoothly until they both end up at **the same pot**. The first one tastes the broth: it's bland. At that very moment, the second one tastes it too: it's bland. The first one adds a spoonful of salt. The second, another.
+Everything goes smoothly until they both end up at **the same pot**. The first one tastes the broth: it's bland. At that very moment, the second one tastes it too: it's bland. The first one adds a spoonful of salt. The second one adds another.
 
 Neither of them has made a mistake. And the broth is ruined.
 
-Restaurants solve this in two ways. One is that nobody touches anyone else's work: dishes are passed through **a hatch**. The other is to hang **a single ladle** next to the pot: without it in your hand, you don't touch.
+Restaurants solve this in two ways. One is that nobody touches anyone else's work: dishes are passed through **a serving window**. The other is to hang **a single ladle** next to the pot: without it in your hand, you don't touch.
 
 ## The question
 
@@ -54,9 +54,9 @@ fn main() {
 {"archivo":"datos/trazas/19-hilos-1.json","config":{"etiqueta":"spawn","idea":"From line 4 on there are two cooks, and each one has its own stack. The number on the arrow says whose turn it is.","titulo":"Two stacks at once","hilos":{"azar":true}}}
 ```
 
-`thread::spawn` starts a new thread, and what it has to do is given to it in a closure. `join` is **waiting for it**: until it finishes, you don't get past that point.
+`thread::spawn` starts a new thread, and you tell it what to do in a closure. `join` means **waiting for it**: until it finishes, you don't get past that point.
 
-That's why “dinner is served” always comes last. And the other two? **There's no knowing.** The viewer shows one order, and it could have been the other. For this book it was run ten thousand times in a row: 9997 times the onions came first. **And three times, the potatoes.**
+That's why “dinner is served” always comes last. And the other two? **There's no telling.** The viewer shows one order, and it could have been the other. For this book it was run ten thousand times in a row: 9997 times the onions came first. **And three times, the potatoes.**
 
 Hold on to those three, because they are what this chapter is about. If you try it a hundred times, you'll swear that it always comes out the same. And the day it really matters, the potatoes will come first.
 
@@ -81,7 +81,7 @@ fn main() {
 ```
 
 ```{anywidget} ../widgets/traza-rust.mjs
-{"archivo":"datos/trazas/19-hilos-2.json","config":{"etiqueta":"E0373","idea":"The closure asks to borrow v. What's wrong with that, if main waits for the helper on line 8?","titulo":"A loan with no date"}}
+{"archivo":"datos/trazas/19-hilos-2.json","config":{"etiqueta":"E0373","idea":"The closure asks to borrow v. What's wrong with that, if main waits for the helper on line 8?","titulo":"A loan with no due date"}}
 ```
 
 The helper is on its own. It could still be looking at `v` when `main` has already gone home and thrown it away. You can see the `join`, but the inspector only reads the front of `spawn` (chapter 17), and it doesn't say there when anyone finishes.
@@ -110,7 +110,7 @@ fn main() {
 ```
 
 ```{anywidget} ../widgets/traza-rust.mjs
-{"archivo":"datos/trazas/19-hilos-3.json","config":{"etiqueta":"move","idea":"The card to the storage unit changes stacks. The storage unit doesn't move from its place.","titulo":"It has taken it along"}}
+{"archivo":"datos/trazas/19-hilos-3.json","config":{"etiqueta":"move","idea":"The card to the storage unit changes stacks. The storage unit stays where it is.","titulo":"It has taken it along"}}
 ```
 
 The helper, which is the owner. Look at the block on the heap: not one number has been copied. Only the card has changed hands.
@@ -147,7 +147,7 @@ It's `thread::scope`, and its `{ }` is a door that **doesn't open until everyone
 
 Two visitors at once to the same list. What if there were twenty? The same. Looking doesn't bother anyone.
 
-### 4 · The hatch
+### 4 · The serving window
 
 Now, the opposite: nobody shares anything. The dishes go from hand to hand through a **channel**, which has two ends: `tx`, where you put things in, and `rx`, where you take them out.
 
@@ -168,13 +168,13 @@ fn main() {
 ```
 
 ```{anywidget} ../widgets/traza-rust.mjs
-{"archivo":"datos/trazas/19-hilos-5.json","config":{"etiqueta":"channel","idea":"Watch the hatch, and who owns each block on the heap.","titulo":"A dish changes hands","hilos":{"orden":"11211111"}}}
+{"archivo":"datos/trazas/19-hilos-5.json","config":{"etiqueta":"channel","idea":"Watch the window, and who owns each block on the heap.","titulo":"A dish changes hands","hilos":{"orden":"11211111"}}}
 ```
 
-The `for` **waits** if the hatch is empty, and ends when there is nobody left on the other side.
+The `for` **waits** if the window is empty, and ends when there is nobody left on the other side.
 
 :::{tip} Predict
-The cook passes a dish through the hatch and then wants to take one last look at it. Can they?
+The cook passes a dish through the window and then wants to take one last look at it. Can they?
 :::
 
 ```rust
@@ -223,7 +223,7 @@ fn main() {
 {"archivo":"datos/trazas/19-hilos-7.json","config":{"etiqueta":"E0499","idea":"Two builders at once in the same place.","titulo":"Rust won't let you salt it twice","traduce":{"argument requires that `salt` is borrowed for `'1`":"the thread may be using `salt` until the `scope` ends","has type `&'1 Scope<'1, '_>`":"the `scope`: the compiler calls its lifetime `'1`"}}}
 ```
 
-And would it be so serious? They only add one. But `salt += 1` is **three steps**: read, add and store. And they can cross:
+And would that be so bad? They only add one. But `salt += 1` is **three steps**: read, add and store. And one cook's steps can slip in between the other's:
 
 | One cook | The other | `salt` |
 |---|---|---|
@@ -253,7 +253,7 @@ In Rust there are no data races. It isn't that they're rare: **they don't compil
 But sometimes you really do have to share the pot. Then you hang up a ladle: a **`Mutex`**, short for *mutual exclusion*.
 
 :::{tip} Predict
-The second cook arrives when the first one has the ladle in hand. What does it do?
+The second cook arrives when the first one has the ladle in hand. What do they do?
 :::
 
 ```rust
@@ -280,14 +280,14 @@ fn main() {
 {"archivo":"datos/trazas/19-hilos-8.json","config":{"etiqueta":"Mutex","idea":"Watch thread 3. It arrives at a bad moment.","titulo":"Wait your turn","hilos":{"orden":"1111233223"}}}
 ```
 
-It waits. `lock` asks for the ladle and, if someone else has it, **stays there** until it's back on the hook. Now you get two, always.
+They wait. `lock` asks for the ladle and, if someone else has it, **stays there** until it's back on the hook. Now you get two, always.
 
-It has two things that almost no other language has:
+Rust's `Mutex` has two things that you won't find in almost any other language:
 
 - **You can't forget it.** The data is *inside* the `Mutex`. Without asking for the ladle there is no way to get to it.
 - **It gives itself back.** You don't have to write anything: when the variable `ladle` disappears, as the `{ }` close, it goes back to its place.
 
-Does it ring a bell? It's the doorkeeper from `RefCell` (chapter 16), with a better temper: it doesn't make a scene when someone arrives at a bad time. It makes them wait.
+Does it ring a bell? It's the doorkeeper from `RefCell` (chapter 16), with a better temper: they don't make a scene when someone arrives at a bad time. They just make that person wait.
 
 ### 7 · A license to leave the kitchen
 
@@ -313,7 +313,7 @@ fn main() {
 
 The kitty doesn't change, but **the counter** on the door does: it adds one each time a copy of the card is made. Two threads at once, and there's our lost spoonful again. A counter that falls short tears the house down with people inside.
 
-And how does the compiler know? By a **license**, a trait (chapter 14) called **`Send`**: “it can go from one thread to another”. Almost every type has it, and it's handed out on its own. `Rc` doesn't have it.
+And how does the compiler know? Through a **license**, a trait (chapter 14) called **`Send`**: “it can go from one thread to another”. Almost every type has it, and it's handed out automatically. `Rc` doesn't have it.
 
 The one that does have it is **`Arc`**: an `Rc` whose counter can take the jostling. It costs a little more, and that's why both exist. You'll see the pair `Arc<Mutex<…>>`, several owners and one ladle, everywhere:
 
@@ -383,7 +383,7 @@ If a part $p$ of the work can be split up and the rest can't, with $n$ cooks you
 
 $$\frac{1}{(1-p) + \dfrac{p}{n}}$$
 
-times faster. It's **Amdahl's law**. If 90% can be split up, with ten cooks you don't get to go even six times faster. And with a million, you don't get to ten.
+times faster. It's **Amdahl's law**. If 90% can be split up, with ten cooks you won't even go six times faster. And with a million, you won't reach ten.
 ::::
 
 :::{admonition} The same idea in three languages
@@ -394,9 +394,9 @@ times faster. It's **Amdahl's law**. If 90% can be split up, with ten cooks you 
 | Two threads change the same data | Doesn't compile | Compiles, and goes wrong | You can, and nobody warns you |
 | Forgetting the ladle | Impossible: the data is inside | Compiles | You can, and nobody warns you |
 | Giving the ladle back | On its own | You do it | On its own, with `with` |
-| The hatch | `mpsc` | You make your own | `queue.Queue` |
+| The serving window | `mpsc` | You make your own | `queue.Queue` |
 
-Checked with Rust 1.100, GCC 13 and Python 3.13. Since 3.14 there is also [a Python without turns](https://peps.python.org/pep-0779/), which has to be installed separately.
+Checked with Rust 1.100, GCC 13 and Python 3.13. Since 3.14, Python also officially supports [a version without turns](https://peps.python.org/pep-0779/), which has to be installed separately.
 :::
 
 ## Connections
@@ -407,7 +407,7 @@ Checked with Rust 1.100, GCC 13 and Python 3.13. Since 3.14 there is also [a Pyt
 ```{anywidget} ../widgets/hilo.mjs
 {"hilos":[
 {"libro":"sql","ruta":"/chapters/transactions","texto":"The same pot, with a thousand people in front of it. A database is, to a large extent, a system for handing out ladles."},
-{"libro":"go","ruta":"/capitulos/canales","texto":"A whole language built around the hatch."},
+{"libro":"go","ruta":"/capitulos/canales","texto":"A whole language built around the serving window."},
 {"libro":"haskell","ruta":"/capitulos/stm","texto":"What if instead of waiting, you try it, and if someone crossed your path you do it again?"},
 {"libro":"cpp","ruta":"/chapters/threads","texto":"The same threads and the same ladles. But the ladle is outside the pot, and you can forget it."}
 ]}
@@ -417,7 +417,7 @@ Checked with Rust 1.100, GCC 13 and Python 3.13. Since 3.14 there is also [a Pyt
 
 A restaurant with ten thousand tables. Do we hire ten thousand cooks? Each one needs a burner, a notepad, a salary. They don't fit.
 
-And besides, look at what they're doing. This one is waiting for the water to boil. That one, for the sponge cake to rise. The one over there, for someone to bring the fish. Ten thousand cooks **with their arms folded**, staring at the oven.
+And besides, look at what they're doing. This one is waiting for the water to boil. That one is waiting for the cake to rise. The one over there is waiting for someone to bring the fish. Ten thousand cooks **with their arms folded**, staring at the oven.
 
 A single cook, if they were smart, would put the water on to boil and, in the meantime, **do something else**.
 
@@ -448,7 +448,7 @@ A single cook, if they were smart, would put the water on to boil and, in the me
 
 3. **Four cooks.** Add up the numbers in a list with four threads. Hint: `v.chunks(n)` gives the slices, `n` at a time, and the receipts can be stored in a `Vec`.
 
-4. **The restaurant that never closes.** Two cooks use the same hatch, each with its own copy of `tx`. The dishes arrive, but the program **never ends**. Why? Fix it with one line.
+4. **The restaurant that never closes.** Two cooks use the same window, each with their own copy of `tx`. The dishes arrive, but the program **never ends**. Why? Fix it with one line.
 
    ```text
    let (tx, rx) = mpsc::channel();
@@ -461,7 +461,7 @@ A single cook, if they were smart, would put the water on to boil and, in the me
    }
    ```
 
-5. **With a ladle and everything.** Two threads run this, and they use a `Mutex`. At the end, `salt` is sometimes 2 and sometimes 1. How can that be?
+5. **Ladle and all.** Two threads run this, and they use a `Mutex`. At the end, `salt` is sometimes 2 and sometimes 1. How can that be?
 
    ```text
    let n = *salt.lock().unwrap();
@@ -479,7 +479,7 @@ A single cook, if they were smart, would put the water on to boil and, in the me
 
 ## Answers
 
-1. `ABC`, `ACB` and `BAC`. The only sure thing is that the A comes before the C, because there is a `join` in between. The B, whenever it likes.
+1. `ABC`, `ACB` and `BAC`. The only sure thing is that the A comes before the C, because there is a `join` in between. The B comes whenever it likes.
 2. (a) No (E0382): the thread has taken `v` along. (b) Yes: two visitors. (c) No (E0499): two builders. (d) Yes: just one builder, and when `main` looks, the `scope` has already ended.
 3. With a `scope`, which allows lending:
 
@@ -492,9 +492,9 @@ A single cook, if they were smart, would put the water on to boil and, in the me
    println!("{total}");   // 5050
    ```
 
-   The `collect` in the middle isn't unnecessary: without it, the queue is lazy and each thread wouldn't start until the previous one had finished.
+   You do need the `collect` in the middle: without it, the queue is lazy and no thread would start until the previous one had finished.
 4. The `for` ends when there is **no** sender left, and there is one left: the original `tx`, which is still in `main` without anyone using it. You throw it away before the `for`, with `drop(tx);`.
-5. The ladle is taken twice, and **it's let go in between**. One reads 0, lets go; the other reads 0, lets go; and each one stores 1. It isn't a data race, but it is a race. You have to do it all without letting go: `*salt.lock().unwrap() += 1;`. Rust saves you from memory bugs. From logic bugs, no.
+5. The ladle is taken twice, and **it's put back in between**. One reads 0 and puts it back; the other reads 0 and puts it back; and each one stores 1. It isn't a data race, but it is a race. You have to do it all without putting it back: `*salt.lock().unwrap() += 1;`. Rust saves you from memory bugs. It doesn't save you from logic bugs.
 6. All of them except `Rc<String>` and `Vec<Rc<i32>>`. The license is inherited: one part without a license is enough for the whole not to have it.
 
 ::::{div}

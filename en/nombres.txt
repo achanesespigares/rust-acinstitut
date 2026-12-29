@@ -578,7 +578,7 @@ cuantas⟹how_many
 arroz⟹rice
 mil⟹thousand
 Calentando⟹Heating
-Subiendo⟹ComingUp
+Subiendo⟹Brewing
 juntas⟹together
 faltan⟹remaining
 contexto⟹context
@@ -750,7 +750,7 @@ b"hola\0que tal\0"⟹b"hello\0how are you\0"
 "sigo aquí"⟹"still here"
 b"murcielago"⟹b"education"
 // SAFETY: quien llama promete que en p hay n números.⟹// SAFETY: the caller promises that there are n numbers at p.
-// SAFETY: quien llama promete que p es un texto que acaba en cero.⟹// SAFETY: the caller promises that p is a text that ends in zero.
+// SAFETY: quien llama promete que p es un texto que acaba en cero.⟹// SAFETY: the caller promises that p is a string that ends in zero.
 // 1: no se puede⟹// 1: it can't be done
 // 0: todo bien⟹// 0: all good
 /// En p hay n números.⟹/// There are n numbers at p.
@@ -1012,3 +1012,10 @@ libpalabras⟹libwords
 [26d] $|lo mismo"⟹|the same"
 [20f] cocina⟹cook
 [18d] $def doble(n): return n * 2\ndef f(n): return doble(doble(n)) + 1⟹def double(n): return n * 2\ndef f(n): return double(double(n)) + 1
+[20] d⟹b
+[20] m⟹t
+// cocina.rs · lo que hace falta para cocinar sin Tokio⟹// kitchen.rs · what you need to cook without Tokio
+// no todos los programas usan todo⟹// not every program uses everything
+/// Una receta cualquiera, en su sitio del montón.⟹/// Any recipe, in its place on the heap.
+/// ¿Está ya? La receta avanza todo lo que puede, y contesta.⟹/// Is it ready yet? The recipe moves forward as far as it can, and answers.
+/// Algo que tarda: las primeras `n` veces que se le pregunta, todavía no está.⟹/// Something that takes time: the first `n` times it's asked, it isn't ready yet.

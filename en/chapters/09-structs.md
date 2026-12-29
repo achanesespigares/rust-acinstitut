@@ -9,13 +9,13 @@ subtitle: Your own types
 
 ## Starting point
 
-A developer is building a hundred identical houses. They don't think them up one at a time: they draw **a blueprint**, which says what rooms there are and what each one is called. The blueprint isn't a house; nobody can live in it. But it's used to build as many as you need, and each one will have its own furniture and its own people.
+A real estate developer is building a hundred identical houses. They don't think them up one at a time: they draw **a blueprint**, which says what rooms there are and what each one is called. The blueprint isn't a house; nobody can live in it. But it's used to build as many as you need, and each one will have its own furniture and its own people.
 
 And there are things you can do with a house: visit it, remodel it, sell it. They're the same for all hundred.
 
 ## The question
 
-A student's name is a string, and their grade, a number. They always go together, but they are of different types, and they don't fit in an array. Can you **invent a type** that brings them together?
+A student's name is a string, and their grade is a number. They always go together, but they are of different types, and they don't fit in an array. Can you **invent a type** that brings them together?
 
 ## The idea
 
@@ -37,7 +37,7 @@ What you can do with it is written in an **`impl`** block (short for *implementa
 ### 1 · The blueprint and the house
 
 :::{tip} Predict
-A `String` takes up 24 bytes on the stack and an `f64`, 8. How much will `ana` take up?
+A `String` takes up 24 bytes on the stack and an `f64` takes up 8. How much will `ana` take up?
 :::
 
 ```rust
@@ -60,7 +60,7 @@ fn main() {
 
 To go into a field you use the dot: `ana.grade` is read “Ana's grade”.
 
-By convention, the names of types start with a capital letter, and those of variables with a lowercase one.
+By convention, type names start with a capital letter and variable names with a lowercase one.
 
 ### 2 · Changing a field
 
@@ -150,7 +150,7 @@ They are called with a dot, `luis.passes()`, and inside them the student is alwa
 |---|---|---|
 | `&self` | Visits it | Yes, just as it was |
 | `&mut self` | Remodels it | Yes, perhaps changed |
-| `self` | Keeps it | No |
+| `self` | Takes it | No |
 
 Just by reading the signature you know what can happen to your data. And you don't need to write the `&` in the call: in `luis.raise(1.0)`, Rust puts in the `&mut` for you.
 
@@ -182,9 +182,9 @@ fn main() {
 
 They are called with the name of the type and `::`, because there isn't any student yet to put the dot after. And you already knew this: `String::from` is exactly that, a function of the type `String` that makes one.
 
-Notice the two customs from chapter 8: to read the name, it asks for a `&str`; to keep it, it turns it into a `String`.
+Notice the two conventions from chapter 8: to read the name, it asks for a `&str`; to keep it, it turns it into a `String`.
 
-### 6 · A method that keeps it
+### 6 · A method that takes it
 
 ```rust
 struct Student {
@@ -207,7 +207,7 @@ fn main() {
 ```
 
 ```{anywidget} ../widgets/traza-rust.mjs
-{"archivo":"datos/trazas/09-struct-6.json","config":{"etiqueta":"self","idea":"Without the &, the method keeps the whole house. It takes what it wants out of it and the rest is thrown away.","titulo":"A student who graduates"}}
+{"archivo":"datos/trazas/09-struct-6.json","config":{"etiqueta":"self","idea":"Without the &, the method takes the whole house. It keeps what it wants and throws the rest away.","titulo":"A student who graduates"}}
 ```
 
 With plain `self`, the house is **sold**. `diploma` becomes the owner, takes the name with it and the rest disappears along with its frame. After line 15, `ana` no longer exists, and using it would be an E0382.
@@ -239,7 +239,7 @@ fn main() {
 {"archivo":"datos/trazas/09-struct-7.json","config":{"etiqueta":"halfway","idea":"Only one field has moved. The compiler keeps track of each one separately.","titulo":"A house without a sofa"}}
 ```
 
-`ana.grade`, yes, because it's still there. `ana.name`, no, because it has moved. And not `ana` as a whole either: you can't lend or sell a house that has something missing (E0382).
+`ana.grade`, yes, because it's still there. `ana.name`, no, because it has moved. And you can't use `ana` as a whole either: you can't lend or sell a house that has something missing (E0382).
 
 If you only wanted to read the name, the solution is the usual one, borrowing it: `let name = &ana.name;`.
 
@@ -271,7 +271,7 @@ fn main() {
 - **`Clone`** teaches it to copy itself completely, with `ana.clone()`. It clones field by field: that's why another block appears on the heap.
 - **`Debug`** teaches it to print itself, with `{:?}` instead of `{}`. It's for whoever is programming, not for the public. With `{:#?}` it's printed on several lines.
 
-How to teach it the others, by hand, you'll see in chapter 14.
+In chapter 14 you'll see how to teach it the others, by hand.
 
 ::::{div}
 :class: afondo
@@ -294,12 +294,12 @@ fn main() {
 ```
 
 ```{anywidget} ../widgets/traza-rust.mjs
-{"archivo":"datos/trazas/09-struct-9.json","config":{"etiqueta":"+4, +0, +5","idea":"The gray number says how many bytes from the start each field is. They don't go in the order of the blueprint.","titulo":"Rearranged furniture"}}
+{"archivo":"datos/trazas/09-struct-9.json","config":{"etiqueta":"+4, +0, +5","idea":"The gray number says how far each field is from the start, in bytes. They don't go in the order of the blueprint.","titulo":"Rearranged furniture"}}
 ```
 
 Eight. A `u32` has to start at an address that is a multiple of 4, because that way the processor reads it in one go. If the fields went in the order they're written in, there would have to be a gap of three bytes after `a` and another three at the end: 12 in all. That's what C does: it respects your order.
 
-Rust reserves the right to **rearrange the furniture**. It has put `b` first and then the two small ones, and it has saved a third of the space. That's why you can't count on the order. If you need it, for example to get along with a C program, you ask for it with `#[repr(C)]`.
+Rust reserves the right to **rearrange the furniture**. It has put `b` first and then the two small ones, and it has saved a third of the space. That's why you can't count on the order. If you need it, for example to talk to a C program, you ask for it with `#[repr(C)]`.
 
 ### 10 · Two numbers that don't mix
 
@@ -343,7 +343,7 @@ Checked with Rust 1.100, GCC 13 and Python 3.13.
 ## Connections
 
 - **Space.** In 1999, NASA lost the *Mars Climate Orbiter* probe as it reached Mars. A program on Earth gave the thrust data in English units, and the one that used the data [expected metric units](https://llis.nasa.gov/llis_lib/pdf/1009464main1_0641-mr.pdf). Both were numbers, and nobody noticed. It's section 10.
-- **Math.** A `struct` with a `String` and an `f64` is a Cartesian product: all the pairs (string, number). Just as a point on the plane, $(x, y)$, is a pair from $\mathbb{R} \times \mathbb{R}$.
+- **Math.** A `struct` with a `String` and an `f64` is a Cartesian product: all the pairs (string, number). In the same way, a point on the plane, $(x, y)$, is a pair from $\mathbb{R} \times \mathbb{R}$.
 
 ```{anywidget} ../widgets/hilo.mjs
 {"hilos":[
@@ -356,7 +356,7 @@ Checked with Rust 1.100, GCC 13 and Python 3.13.
 
 ## What is still missing
 
-`Student` stores its name in a `String`, which is its own. But if the name is already somewhere else, why copy it? It would be enough to **make a note of it, on loan**: `name: &str`. When you try, the compiler answers something very strange:
+`Student` stores its name in a `String`, which is its own. But if the name is already somewhere else, why copy it? It would be enough to **store a borrow of it**: `name: &str`. When you try, the compiler gives a very strange answer:
 
 ```text
 error[E0106]: missing lifetime specifier
@@ -366,11 +366,11 @@ error[E0106]: missing lifetime specifier
   |           ^ expected named lifetime parameter
 ```
 
-You have to say the **lifetime**. The lifetime of whom?
+The **lifetime** is missing. Whose lifetime?
 
 ## Exercises
 
-1. **Rectangles.** Write a `struct Rectangle` with `width` and `height`, of type `f64`, and an `area` method. What does one that is 3 by 4 give?
+1. **Rectangles.** Write a `struct Rectangle` with `width` and `height`, of type `f64`, and an `area` method. What does it give for a 3 by 4 rectangle?
 
 2. **Which `self`?** For each method of `Rectangle`, choose between `&self`, `&mut self` and `self`: (a) `is_square`, which says whether its sides are equal; (b) `turn`, which swaps the width and the height; (c) `cut`, which cuts it in two and returns the pieces: the original no longer exists.
 
@@ -439,7 +439,7 @@ You have to say the **lifetime**. The lifetime of whom?
    }
    ```
 
-2. (a) `&self`: it only looks. (b) `&mut self`: it changes it. (c) `self`: it keeps it.
+2. (a) `&self`: it only looks. (b) `&mut self`: it changes it. (c) `self`: it takes it.
 3. The `mut`: `let mut ana`. Without it, none of its fields can change.
 4. (a) No: the whole house has moved, even though the grade is only a number (E0382). (b) Yes: an `f64` is copied, so `ana` is still complete. (c) Yes: they are two visitors.
 5. The `if` is the final expression, and its value is `true` or `false`:
@@ -486,7 +486,7 @@ You have to say the **lifetime**. The lifetime of whom?
 :class: afondo
 7. In C, 24: `a` at 0, a gap of seven bytes, `b` at 8, `c` at 16, a gap of three and `d` at 20. In Rust, 16: by putting `b` first, then `d` and the two small ones at the end, only two bytes are left over.
 
-8. It's borrowed because to add it, looking at it is enough. That way, both fractions can still be used.
+8. It's borrowed because looking at it is enough to add it. That way, both fractions can still be used.
 
    ```text
    struct Fraction {

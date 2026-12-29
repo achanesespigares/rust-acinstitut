@@ -11,7 +11,7 @@ subtitle: Reading the plans without visiting the site
 
 To do building work you need a permit, and the permit is issued by an **inspector**. The inspector never goes to the site. They have a desk, the plans and a stamp.
 
-If the plans show clearly that everything will be fine, they stamp them. If they see a danger, they don't. What if there is **a doubt**? They don't either. Now and then they turn down work that would have gone perfectly, but no building of theirs has ever collapsed.
+If the plans show clearly that everything will be fine, they stamp them. If they see a danger, they don't. What if there is **any doubt**? No stamp then, either. Now and then they turn down work that would have gone perfectly, but no building of theirs has ever collapsed.
 
 ## The question
 
@@ -80,7 +80,7 @@ fn main() {
 {"archivo":"datos/trazas/17-verificador-2.json","config":{"etiqueta":"compiles","idea":"Look at the gold bar. Now it ends earlier.","titulo":"A shorter borrow","vidas":[{"nombre":"list","de":2,"a":6},{"nombre":"first","de":3,"a":4,"presta":"list"}]}}
 ```
 
-Yes. On line 5, the variable `first` still exists, and it will disappear when the `{ }` close. But **nobody is going to use it anymore**, and the borrow is taken as finished.
+Yes. On line 5, the variable `first` still exists, and it will disappear when the `{ }` close. But **nobody is going to use it anymore**, and the borrow is considered over.
 
 What counts isn't when the variable disappears, but **when it's used for the last time**.
 
@@ -102,7 +102,7 @@ fn main() {
 {"archivo":"datos/trazas/17-verificador-3.json","config":{"etiqueta":"two lifetimes","idea":"The variable r lives until the end. But the borrow of x doesn't.","titulo":"A visitor who switches houses","vidas":[{"nombre":"r → x","de":4,"a":5,"presta":"x"},{"nombre":"r → y","de":6,"a":8,"presta":"y"}]}}
 ```
 
-On line 7 `x` changes, and `r` is used on line 8. Doesn't that clash? No, because what is used on line 8 is **another borrow**. The one of `x` ended on line 5, and on line 6 `r` went off to look at `y`.
+On line 7 `x` changes, and `r` is used on line 8. Doesn't that clash? No, because what is used on line 8 is **another borrow**. The borrow of `x` ended on line 5, and on line 6 `r` went off to look at `y`.
 
 The inspector doesn't track variables: they track **borrows**.
 
@@ -130,7 +130,7 @@ It's the same with loops: the assumption is that they can make any number of pas
 
 ### 5 · Only the front
 
-When one function calls another, the inspector **doesn't look inside**. Of the house next door they only see the front: its signature.
+When one function calls another, the inspector **doesn't look inside**. All they see of the house next door is the front: its signature.
 
 ```rust
 fn first(v: &mut Vec<i32>) -> &i32 {
@@ -158,7 +158,7 @@ fn first<'a>(v: &'a mut Vec<i32>) -> &'a i32
 
 “What I return is part of **the building work** you've lent me.” As long as `p` is used, the building work is still open, and with building work going on you can't even count the elements.
 
-And why don't they look inside? Because then, by touching up a line in the inside of `first`, other people's programs might stop compiling. The signature is **a contract**, and you only have to notify people if the contract changes.
+And why don't they look inside? Because then, if you touched up a single line inside `first`, other people's programs might stop compiling. The signature is **a contract**, and you only have to notify people if the contract changes.
 
 ### 6 · The missing piece
 
@@ -169,7 +169,7 @@ let a = element(&mut v, 0);
 let b = element(&mut v, 1);
 ```
 
-The front says “lend me `v`”, **all of it**. The inspector doesn't know what it does with the 0 and with the 1.
+The front says “lend me `v`”, **all of it**. The inspector doesn't know what the function does with the 0 and the 1.
 
 On the other hand, two **fields** of a `struct` can be seen in the plans, and they can be lent separately:
 
@@ -287,9 +287,9 @@ bb1: {
 }
 ```
 
-There is no `if`, no `for` and no `match` anymore: only **blocks** (`bb0`, `bb1`…) and arrows between them. That's what it uses to ask the three questions. To find out whether the borrow `_2` is alive at a point, it looks at whether **following the arrows** leads anywhere that uses `_2`. In `bb1` it no longer does, and that's why `_1` can be changed.
+There is no `if`, no `for` and no `match` anymore: only **blocks** (`bb0`, `bb1`…) and arrows between them. That's what the compiler uses to ask the three questions. To find out whether the borrow `_2` is alive at a point, it checks whether **following the arrows** leads anywhere that uses `_2`. In `bb1` it no longer does, and that's why `_1` can be changed.
 
-You can see the one for any program with `rustc --emit=mir program.rs`. That's where this book has got, chapter by chapter, which variable moves and where to.
+You can see the MIR of any program, already a little simplified, with `rustc --edition 2024 --emit=mir program.rs`. That's how this book has known, chapter by chapter, which variable moves and where it goes.
 
 ### 9 · A permit in two stages
 
@@ -299,7 +299,7 @@ By the rules in this chapter, this shouldn't compile:
 v.push(v.len());
 ```
 
-`push` asks for `v` in order to change it, and before it finishes someone looks at it. But it compiles. The inspector has an exception for method calls: the building work **is booked** at the start and **doesn't begin** until all the data is ready. In the meantime, you can look.
+`push` asks for `v` in order to change it, and before it finishes someone looks at it. But it compiles. The inspector has an exception for method calls: the building work **is reserved** at the start and **doesn't begin** until all the data is ready. In the meantime, you can look.
 
 ### 10 · The next inspector
 
@@ -319,7 +319,7 @@ It doesn't compile. Since `s` **leaves** the function, its borrow has to last un
 
 It has been the famous example for years, and its days are numbered. The new checker is called **Polonius**; it understands that there is no borrow on that path and accepts the program. Since August 2026 it has been [enabled in the nightly version](https://blog.rust-lang.org/2026/08/04/enabling-polonius-alpha-on-nightly) of Rust. In 1.100, the one in this book, the old one is still in charge.
 
-What **won't** change is the three questions. Nor the example this chapter started with: with Polonius, the two elements of a `Vec` still don't compile.
+What **won't** change is the three questions. Neither will the example this chapter started with: even with Polonius, the two elements of a `Vec` still don't compile.
 ::::
 
 :::{admonition} The same idea in three languages
@@ -327,17 +327,17 @@ What **won't** change is the three questions. Nor the example this chapter start
 | | Rust | C | Python |
 |---|---|---|---|
 | Who checks the plans? | The compiler, always | Nobody | Nobody |
-| If there is a doubt | No stamp | Go ahead | Go ahead |
+| If there is any doubt | No stamp | Go ahead | Go ahead |
 | Adding to a list while looking at an element | Doesn't compile | Compiles, and anything can happen | No danger: the element doesn't move |
 | Can a **correct** program be rejected? | Yes, sometimes | No | No |
-| Can an **incorrect** program slip through? | With this kind of error, no | Yes | It's found when it runs |
+| Can an **incorrect** program slip through? | With this kind of error, no | Yes | You find out when it runs |
 
 Checked with Rust 1.100, GCC 13 and Python 3.13.
 :::
 
 ## Connections
 
-- **Math.** A medical test can fail in two ways: with a **false positive**, if it alarms a healthy person, or with a **false negative**, if it misses a sick one. The inspector never gives a false negative and, in exchange, accepts giving the odd false positive. Couldn't it always get it right? No. It has been **proved** that no program can decide, for all the others, whether or not they do a certain thing when they run. It's a relative of Turing's halting problem.
+- **Math.** A medical test can fail in two ways: with a **false positive**, if it alarms a healthy person, or with a **false negative**, if it misses a sick one. The inspector never gives a false negative and, in exchange, accepts giving an occasional false positive. Couldn't the inspector always get it right? No. It has been **proved** that no program can decide, for every other program, whether or not it does a certain thing when it runs. It's a relative of Turing's halting problem.
 - **Literature.** *Neither a borrower nor a lender be.* It's the advice given to his son by a character in *Hamlet* who is called, of course, **Polonius**.
 
 ```{anywidget} ../widgets/hilo.mjs
@@ -355,7 +355,7 @@ The inspector works on the ground and goes home. When the program takes off, **n
 
 But what about everything else? This book has spent sixteen chapters encouraging you to use small functions, generics, closures, iterators, `Option`… Each `map` is a call, and each call is a frame. A C loop written by hand, with its indices, has none of that.
 
-How much does it cost to write nicely?
+How much does it cost to write pretty code?
 
 ## Exercises
 
@@ -429,7 +429,7 @@ How much does it cost to write nicely?
    println!("{}", list[i]);
    ```
 
-4. Just one borrow goes in, so Rust takes it that the one that comes out is from it: as long as `m` is used, `ana` has builders in (E0502). But `"congratulations"` is in the program itself. The signature has to say so: `fn reward(ana: &mut Student) -> &'static str`. It prints `Ana 8 congratulations`.
+4. Just one borrow goes in, so Rust assumes that the one that comes out is part of it: as long as `m` is used, the building work on `ana` is still open (E0502). But `"congratulations"` is in the program itself. The signature has to say so: `fn reward(ana: &mut Student) -> &'static str`. It prints `Ana 8 congratulations`.
 5. The function receives only the grade, and in the plans you can see that it isn't the age:
 
    ```text
@@ -439,7 +439,7 @@ How much does it cost to write nicely?
    ```
 
    And you call it with `raise(&mut ana.grade);`. It prints `17 8`.
-6. `p` is borrowed for looking while `iter_mut` changes everything, `p` included (E0502). And rightly so: when it's added to the first one, `p` would become 20, and the others would be added up wrong. Copying it is enough: `let p = v[0];`. The list ends up as `[20, 12, 13]`.
+6. `p` is borrowed for looking while `iter_mut` changes everything, `p` included (E0502). And rightly so: as soon as it was added to the first one, `p` would become 20, and the others would come out wrong. Copying it is enough: `let p = v[0];`. The list ends up as `[20, 12, 13]`.
 
 ::::{div}
 :class: afondo
@@ -451,7 +451,7 @@ How much does it cost to write nicely?
    }
    ```
 
-8. This program is only incorrect if `find_counterexample` ever returns `true`. To stamp it safely, or to reject it with good reason, you would have to know whether the conjecture is true. Rust's inspector doesn't even try: it sees two paths, one of them clashes, and it rejects it (E0506).
+8. This program is only incorrect if `find_counterexample` ever returns `true`. To stamp it safely, or to reject it with good reason, you would have to know whether the conjecture is true. Rust's inspector doesn't even try: they see two paths, one of them clashes, and they reject the program (E0506).
 
    ```text
    fn is_prime(n: u64) -> bool {

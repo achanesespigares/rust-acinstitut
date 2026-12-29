@@ -3,7 +3,7 @@ enum Tree {
     Branch(Box<Tree>, i32, Box<Tree>),
 }
 
-use Tree::{Empty, Branch};
+use Tree::{Branch, Empty};
 
 fn insert(a: Tree, x: i32) -> Tree {
     match a {

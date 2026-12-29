@@ -21,7 +21,7 @@ How do you write something just once and use it in many places? And when that pi
 
 ## The idea
 
-A **function** is a piece of program with a name. You write it once and **call** it as many times as you like.
+A **function** is a piece of code with a name. You write it once and **call** it as many times as you like.
 
 ```text
 fn double(n: i32) -> i32 {
@@ -39,7 +39,7 @@ Between the braces is the body. What it returns is its last expression, the one 
 
 `main` is a function too: the one the system calls when the program starts.
 
-And each call's notepad is its **frame**. When you call a function, a new frame appears on top of the stack, with its variables. When it ends, it disappears.
+And each call's notepad is its **frame**. When you call a function, a new frame appears on top of the stack, with its variables. When the function ends, the frame disappears.
 
 ## Building it
 
@@ -91,7 +91,7 @@ With the `;`, line 2 calculates the double and throws it away. The function gets
 A function that doesn't have to return anything, like `main`, is written without the `->`.
 
 :::{note} Why the types are mandatory
-Inside a function, Rust guesses almost every type. In the signature, never: it's a **contract** between whoever writes it and whoever calls it, and both of them have to be able to read it. In return, if someone doesn't keep it, the error points to exactly who failed.
+Inside a function, Rust infers almost every type. In the signature, never: it's a **contract** between whoever writes it and whoever calls it, and both of them have to be able to read it. In return, if someone doesn't keep it, the error points to exactly who failed.
 :::
 
 ### 3 · Writing it just once
@@ -144,7 +144,7 @@ fn main() {
 
 They have the same name, but they are **two variables**, in two frames and at two different addresses. It's like dictating a number over the phone: Luis writes it down on his notepad, and if he crosses it out later, nothing changes on yours.
 
-For the same reason, a function can't use another one's variables. If `add_one` needs a piece of data, you have to give it to it.
+For the same reason, a function can't use another one's variables. If `add_one` needs a piece of data, you have to pass it in.
 
 ### 5 · Calls on hold
 
@@ -221,7 +221,7 @@ fn main() {
 :class: afondo
 ### 8 · A function that calls itself
 
-The factorial of 3 is 3 · 2 · 1 = 6. Seen another way, it's 3 times the factorial of 2. And that of 2 is 2 times that of 1. And so on down to that of 0, which is 1.
+The factorial of 3 is 3 · 2 · 1 = 6. Seen another way, it's 3 times the factorial of 2. And the factorial of 2 is 2 times the factorial of 1. And so on down to the factorial of 0, which is 1.
 
 ```rust
 fn factorial(n: u32) -> u32 {
@@ -261,7 +261,7 @@ thread 'main' has overflowed its stack
 fatal runtime error: stack overflow, aborting
 ```
 
-It's the famous **stack overflow**. It isn't a panic: the program is cut off dead. With `rustc -O`, this program does finish, because the optimizer notices that the recursion can be done by going around in a loop. But that's a favor, not a promise: to go around ten million times, use a loop.
+It's the famous **stack overflow**. It isn't a panic: the program stops dead. With `rustc -O`, this program does finish, because the optimizer notices that the recursion can be done by going around in a loop. But that's a favor, not a promise: to go around ten million times, use a loop.
 ::::
 
 :::{admonition} The same idea in three languages
@@ -270,12 +270,12 @@ It's the famous **stack overflow**. It isn't a panic: the program is cut off dea
 |---|---|---|---|
 | Writing it | `fn double(n: i32) -> i32 { n * 2 }` | `int twice(int n) { return n * 2; }` | `def double(n): return n * 2` |
 | Types in the signature? | Mandatory | Mandatory | Optional, and nobody checks them |
-| Forgetting to return | Doesn't compile | Compiles, and returns just anything | Returns `None` |
-| Using it before writing it | Yes | You have to announce it first | Yes, if it already exists when it's called |
+| Forgetting to return | Doesn't compile | Compiles, and can return anything | Returns `None` |
+| Using it before writing it | Yes | You have to declare it first | Yes, if it already exists when it's called |
 | Returning two things | A tuple | With a `struct` or with pointers | A tuple |
-| Endless recursion | Cut off: *stack overflow* | Cut off: segmentation fault | `RecursionError` |
+| Endless recursion | Crashes: *stack overflow* | Crashes: segmentation fault | `RecursionError` |
 
-Checked with Rust 1.100, GCC 13 and Python 3.13.
+Checked with Rust 1.100, GCC 13 and Python 3.13. In C the function is called `twice` because `double` is the name of a type there.
 :::
 
 ## Connections
@@ -285,16 +285,16 @@ Checked with Rust 1.100, GCC 13 and Python 3.13.
 
 ```{anywidget} ../widgets/hilo.mjs
 {"hilos":[
-{"libro":"c","ruta":"/chapters/functions","texto":"The same stack, with your fingers keeping the place in a cookbook. And prototypes, for announcing a function before writing it."},
+{"libro":"c","ruta":"/chapters/functions","texto":"The same stack, with your fingers keeping the place in a cookbook. And prototypes, for declaring a function before writing it."},
 {"libro":"julia","ruta":"/chapters/functions","texto":"There, the types in the signature are optional, and the same function can have many versions."},
 {"libro":"haskell","ruta":"/capitulos/recursion","texto":"Everything is a function and there are no loops: the recursion in section 8 does all the work."},
-{"libro":"go","ruta":"/capitulos/funciones","texto":"Returning two things is the normal way: the result and, if something went wrong, the error."}
+{"libro":"go","ruta":"/capitulos/funciones","texto":"Returning two things is normal: the result and, if something went wrong, the error."}
 ]}
 ```
 
 ## What is still missing
 
-So far, calling a function has been like dictating a number over the phone: each one keeps their own copy, and everyone is happy.
+So far, calling a function has been like dictating a number over the phone: each person keeps their own copy, and everyone is happy.
 
 But what if what you have to pass on is a whole book? Copying it by hand would be painfully slow. And if instead of copying it you lend it, now the two of you have it: who puts it away at the end? What if each of you thinks it's up to the other, or you both throw it away?
 
@@ -342,7 +342,7 @@ Rust's answer is the idea that made it famous: each thing has **exactly one owne
    }
    ```
 
-5. **Primes.** Write `fn is_prime(n: u32) -> bool`. Hint: try dividing it by 2, 3, 4… and, as soon as a division is exact, leave with `return false`. Then print the primes up to 30.
+5. **Primes.** Write `fn is_prime(n: u32) -> bool`. Hint: try dividing it by 2, 3, 4… and, as soon as one of them divides it evenly, leave with `return false`. Then print the primes up to 30.
 
 6. **A lost variable.** Why doesn't it compile? Fix it without touching `double`.
 
@@ -362,7 +362,7 @@ Rust's answer is the idea that made it famous: each thing has **exactly one owne
 :class: afondo
 7. **Fibonacci.** In the sequence 0, 1, 1, 2, 3, 5, 8…, each number is the sum of the two before it. Write `fib(n)` with recursion. What is `fib(10)`? And how many calls does it take to calculate `fib(5)`?
 
-8. **Euclid.** The greatest common divisor of $a$ and $b$ is the same as that of $b$ and the remainder of dividing $a$ by $b$. When $b$ is 0, the answer is $a$. Write `gcd` with recursion and calculate the one for 48 and 18.
+8. **Euclid.** The greatest common divisor of $a$ and $b$ is the same as the greatest common divisor of $b$ and the remainder of dividing $a$ by $b$. When $b$ is 0, the answer is $a$. Write `gcd` with recursion and use it to calculate the one for 48 and 18.
 ::::
 
 ## Answers
@@ -406,7 +406,7 @@ Rust's answer is the idea that made it famous: each thing has **exactly one owne
    }
    ```
 
-6. `r` lives in the frame of `double`, and `main` can't see it: `cannot find value r in this scope` (E0425). You have to pick up what it returns: `let r = double(21);`.
+6. `r` lives in the frame of `double`, and `main` can't see it: `cannot find value r in this scope` (E0425). You have to store what it returns: `let r = double(21);`.
 
 ::::{div}
 :class: afondo

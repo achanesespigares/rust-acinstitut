@@ -20,7 +20,7 @@ And one more rule, just common sense: you don't empty a storage unit with people
 
 ## The question
 
-In chapter 6, for a function to read a book you had to hand it over, and it was lost. How do you let someone use a piece of data **without giving up being its owner**?
+In chapter 6, for a function to read a book you had to hand it over, and it was lost. How do you let someone use a piece of data **and still be its owner**?
 
 ## The idea
 
@@ -61,7 +61,7 @@ fn main() {
 ```
 
 ```{anywidget} ../widgets/traza-rust.mjs
-{"archivo":"datos/trazas/07-prestar-1.json","config":{"etiqueta":"&mine","idea":"book doesn't have the card: it only knows where the one who has it is. When it ends, it leaves empty-handed.","titulo":"A book that does come back"}}
+{"archivo":"datos/trazas/07-prestar-1.json","config":{"etiqueta":"&mine","idea":"book doesn't have the card: it only knows where to find the one who does. When the function ends, it leaves empty-handed.","titulo":"A book that does come back"}}
 ```
 
 The two `&` are the two halves of the same deal:
@@ -69,7 +69,7 @@ The two `&` are the two halves of the same deal:
 - In the signature, `book: &String` says “just lending it to me is enough”.
 - In the call, `read(&mine)` says “I'll lend it to you”.
 
-Look at the frame of `read`. `book` doesn't take up 24 bytes, but 8: it's only an address, that of `mine`. Since it isn't the owner, it doesn't free anything when it disappears. And `mine` never appears crossed out.
+Look at the frame of `read`. `book` doesn't take up 24 bytes, but 8: it's only the address of `mine`. Since it isn't the owner, it doesn't free anything when it disappears. And `mine` never appears crossed out.
 
 ### 2 · As many visitors as you like
 
@@ -203,7 +203,7 @@ fn main() {
 
 Whose book is it, Ana's or Luis's? If they both write at once, the result depends on who gets there first. In a program this short you can see it coming; in one with a thousand lines, or with several tasks going on at the same time, it's an extremely hard bug to find. In Rust it can't happen.
 
-### 8 · No emptying it with people inside
+### 8 · No emptying with people inside
 
 The second rule: whatever is borrowed has to still be there.
 
@@ -261,7 +261,7 @@ When two tasks use the same data at the same time, and at least one of them chan
 :class: seealso
 | | Rust | C | Python |
 |---|---|---|---|
-| Lending for looking | `read(&x)` | `read(&x)`, and the function says `const` | `read(x)`, and trust |
+| Lending for looking | `read(&x)` | `read(&x)`, and the function says `const` | `read(x)`, and trust it |
 | Lending for changing | `change(&mut x)` | `change(&x)` | `change(x)` |
 | Can you tell from the call that it might change? | Yes, by the `mut` | No | No |
 | Looking and changing at the same time | Doesn't compile | Compiles | You can, and there are surprises |
@@ -274,7 +274,7 @@ Checked with Rust 1.100 and Python 3.13.
 
 ## Connections
 
-- **Databases.** If two people buy the last ticket for a concert at the same time, only one of them can get it. The database makes the second one wait: one builder and then the other. Rust solves the same thing on the ground, before the program starts.
+- **Databases.** If two people try to buy the last ticket for a concert at the same time, only one of them can get it. The database makes the second one wait: one builder and then the other. Rust solves the same thing on the ground, before the program starts.
 - **Math.** The first rule is a logical condition. If $v$ is the number of visitors and $b$ the number of builders, at every moment either $(b = 0)$ or $(b = 1 \text{ and } v = 0)$ must hold.
 
 ```{anywidget} ../widgets/hilo.mjs
@@ -290,7 +290,7 @@ Checked with Rust 1.100 and Python 3.13.
 
 Until now we've been lending the whole storage unit. But often **one shelf** is enough: from the string “Dr Faustus”, the word “Faustus”; from a list of a thousand grades, the first ten.
 
-Can you lend a piece? And if, while someone is looking at that shelf, the owner moves all the boxes to a bigger unit, what does the one who stayed there looking see?
+Can you lend a piece? And if the owner moves all the boxes to a bigger unit while someone is looking at that shelf, what does that person see?
 
 ## Exercises
 
@@ -375,7 +375,7 @@ Can you lend a piece? And if, while someone is looking at that shelf, the owner 
 
 ## Answers
 
-1. (a) Yes: they are two visitors. (b) Yes: `x` isn't used afterward, so the visitor had already left. The compiler only warns that `x` is of no use. (c) No: there is a builder at work, because `x` is used afterward, and `println!` wants to look (E0502). (d) Yes: the building work ends on the second line.
+1. (a) Yes: they are two visitors. (b) Yes: `x` isn't used afterward, so the visitor had already left. The compiler only warns that `x` is never used. (c) No: there is a builder at work, because `x` is used afterward, and `println!` wants to look (E0502). (d) Yes: the building work ends on the second line.
 2. Lending it is enough: `fn read(book: &String)` and `read(&mine)`.
 3. The string is always the same one, and so is its owner:
 
@@ -393,7 +393,7 @@ Can you lend a piece? And if, while someone is looking at that shelf, the owner 
    }
    ```
 
-4. (a) `&String`: it only looks. (b) `&mut String`: it changes it. (c) `&String`. (d) `String`: to destroy it, it has to be its owner. The custom is to ask for **as little as possible**: if looking is enough, don't ask for more.
+4. (a) `&String`: it only looks. (b) `&mut String`: it changes it. (c) `&String`. (d) `String`: to destroy it, it has to be its owner. The convention is to ask for **as little as possible**: if looking is enough, don't ask for more.
 5. `gift` takes the card while `visitor` is still inside: it's an E0505, `cannot move out of mine because it is borrowed`. If you write `println!("Looking at {visitor}");` before `let gift = mine;`, the visitor has already left and it compiles.
 6. The owner's `mut` is missing: `let mut mine`. You can't give permission to change something that you yourself have declared as not changing (E0596).
 

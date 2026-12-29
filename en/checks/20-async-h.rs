@@ -1,7 +1,7 @@
 // section 10: a note that points inside the recipe itself
 mod kitchen;
 
-use kitchen::{minutes, ask};
+use kitchen::{ask, minutes};
 
 async fn paella() {
     let grams = [400, 2];

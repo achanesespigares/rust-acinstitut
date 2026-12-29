@@ -4,7 +4,7 @@
 "una multiplicación que no cabe"⟹"a multiplication that doesn't fit"
 "una división entre cero"⟹"a division by zero"
 "Tenía que entrar en pánico, y no ha entrado."⟹"It had to panic, and it didn't."
-"Ha salido " + cod(p.sale) + ", y tenía que salir "⟹"It came out as " + cod(p.sale) + ", and it should have been "
+"Ha salido " + cod(p.sale) + ", y tenía que salir "⟹"You got " + cod(p.sale) + ", and it should have been "
 "Ha entrado en pánico: "⟹"It panicked: "
 Cargando el visualizador…⟹Loading the viewer…
 No se ha podido cargar el visualizador (⟹The viewer couldn't be loaded (

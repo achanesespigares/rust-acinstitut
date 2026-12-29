@@ -2,7 +2,7 @@
 title: How to read this book
 ---
 
-Every chapter follows the same path, that of the genetic-constructive method:
+Every chapter follows the same path, the one used in the genetic-constructive method:
 
 1. An everyday **starting point**.
 2. The **question** that generalizes it.
@@ -46,7 +46,7 @@ fn main() {
 ```
 
 ```{anywidget} ../widgets/traza-rust.mjs
-{"archivo":"datos/trazas/00-como-leer-1.json","config":{"etiqueta":"try it","idea":"Move forward with the Step button and watch memory.","titulo":"A string that changes owner"}}
+{"archivo":"datos/trazas/00-como-leer-1.json","config":{"etiqueta":"try it","idea":"Move forward with the Step button and watch memory.","titulo":"A string that changes owners"}}
 ```
 
 ### When the program doesn't compile
@@ -83,7 +83,7 @@ Two technical details. First: for the viewers, the programs are compiled without
 
 ## The same idea in three languages
 
-Some chapters have a box with the same problem solved in Rust, in C and in Python. C leaves memory in your hands and trusts you. Python hides it and cleans it up for you. Rust leaves it in plain sight, like C, but before running anything it checks that you don't misuse it.
+Some chapters have a box with the same problem solved in Rust, in C and in Python. C leaves memory in your hands and trusts you. Python hides it and cleans it up for you. Rust leaves it in plain sight, like C, but before running anything, it checks that you aren't misusing memory.
 
 ## The same thread in other books
 

@@ -19,10 +19,10 @@ In a computer, numbers also have a fixed number of wheels: the bytes of their ty
 
 ## The idea
 
-A calculation such as `7 + 8 * 2` is an **expression**: a piece of program that, when calculated, gives a value. Rust's expressions follow two rules:
+A calculation such as `7 + 8 * 2` is an **expression**: a piece of code that gives a value when it's calculated. Rust's expressions follow two rules:
 
 1. **Both sides of an operation have the same type**, and so does the result. To mix types, you do the converting.
-2. **If the result doesn't fit in the type, nobody keeps quiet.** If the compiler sees it coming, it doesn't compile. If there was no way to know, the program stops with a panic as soon as it happens.
+2. **If the result doesn't fit in the type, you find out.** If the compiler sees it coming, the program doesn't compile. If there was no way to know, the program stops with a panic as soon as it happens.
 
 You can ask for something else, such as wrapping around like the odometer. But you have to ask for it.
 
@@ -164,7 +164,7 @@ fn main() {
 
 The program takes off, prints the first line and, when it adds, it stops: `attempt to add with overflow`. The last line never gets to run.
 
-It may seem harsh. But compare it with the odometer: a program that stops and tells you is much better than one that carries on with a 0, believing that all is well.
+It may seem harsh. But compare it with the odometer: a program that stops and tells you is much better than one that keeps going with a 0, believing that all is well.
 
 ### 7 · Saying what you want
 
@@ -220,7 +220,7 @@ It isn't. The bytes look very much alike, but the first one is `34` in one and `
 
 The reason is the same one that stops you from writing 1/3 in full with decimals: 0.3333… never ends. An `f64` stores numbers in base 2, and in base 2 the one that never ends is 0.1. The closest one that fits is stored. When you add, the errors build up and sometimes they show.
 
-This leads to a golden rule: **numbers with decimals are not compared with `==`**. You check whether they are close:
+This leads to a golden rule: **never compare numbers with decimals using `==`**. You check whether they are close:
 
 ```text
 let close = (sum - three).abs() < 0.000001;
@@ -243,7 +243,7 @@ Now you've driven 0 km
 
 That's why you should test your programs without `--release`, and why, if wrapping around is what you want, it's better to write `wrapping_add`, which always does the same thing. If you'd rather have the check in the release version too, there is `-C overflow-checks=on`; in Cargo, `overflow-checks = true` in the `release` profile of `Cargo.toml`.
 
-Not even then is it like C. In C, if a signed integer overflows, the result is **undefined**: the compiler can do whatever it likes. In Rust it wraps around, and that's that.
+Even then, it isn't like C. In C, if a signed integer overflows, the result is **undefined**: the compiler can do whatever it likes. In Rust it wraps around, and that's that.
 
 ### 10 · Conversions with a safety net
 
@@ -275,13 +275,13 @@ Checked with Rust 1.100, GCC 13 and Python 3.13.
 ## Connections
 
 - In 1996, the first Ariane 5 rocket was destroyed less than a minute after takeoff: a number with decimals didn't fit in a 16-bit integer when it was converted. The program noticed and stopped, but nobody had thought about what to do if that happened. Stopping in time is the first step; the second, planning for the failure, comes in chapter 12.
-- That 0.1 isn't exact isn't inevitable. The [SageMath book](https://sage.antonychanes.com/capitulos/exacto-aproximado) (in Spanish) calculates with real fractions, and there 1/10 + 2/10 is exactly 3/10.
+- There's nothing inevitable about 0.1 not being exact. The [SageMath book](https://sage.antonychanes.com/capitulos/exacto-aproximado) (in Spanish) calculates with actual fractions, and there 1/10 + 2/10 is exactly 3/10.
 
 ```{anywidget} ../widgets/hilo.mjs
 {"hilos":[
-{"libro":"c","ruta":"/chapters/expressions","texto":"The same calculations, with nobody checking. There, types are converted on their own, and the odometer wraps around in silence."},
+{"libro":"c","ruta":"/chapters/expressions","texto":"The same calculations, with nobody checking. There, types are converted automatically, and the odometer wraps around without a word."},
 {"libro":"sage","ruta":"/capitulos/exacto-aproximado","texto":"When a number is exact and when it is only an approximation."},
-{"libro":"haskell","ruta":"/capitulos/tipos","texto":"Two integers to choose from: `Int`, with a fixed number of wheels, and `Integer`, which grows as much as it needs to."},
+{"libro":"haskell","ruta":"/capitulos/tipos","texto":"Two integer types to choose from: `Int`, with a fixed number of wheels, and `Integer`, which grows as much as it needs to."},
 {"libro":"go","ruta":"/capitulos/numeros","texto":"It doesn't mix types without permission either. But if an addition overflows, it wraps around without telling you."}
 ]}
 ```
@@ -336,7 +336,7 @@ Our programs always go in a straight line: first line, second, third, the end. T
 
 4. (a) 3. (b) −3: the decimals are dropped. (c) 0: 256 is `00 01 00 00`, and the first byte is `00`. (d) 1; `false` would give 0.
 5. (a) It doesn't compile: `this arithmetic operation will overflow`. (b) It compiles, and there is a panic when adding: the compiler doesn't know what number is in the string. (c) It doesn't compile: `this operation will panic at runtime`. (d) Nothing bad happens: with decimals, `1.0 / 0.0` gives `inf`, infinity.
-6. (a) `saturating_add`: when it gets to the maximum, it stays there. (b) `wrapping_add`: a knob that turns wraps around. (c) `checked_add`: with money, if something doesn't fit, you have to know and decide.
+6. (a) `saturating_add`: when it gets to the maximum, it stays there. (b) `wrapping_add`: a knob that turns wraps around. (c) `checked_add`: with money, if something doesn't fit, you need to find out and decide what to do.
 
 ::::{div}
 :class: afondo
