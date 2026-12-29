@@ -82,7 +82,7 @@ pub extern "C" fn apply(f: extern "C" fn(i32) -> i32, n: i32) -> i32 {
 }
 
 /// # Safety
-/// p is a text that ends in zero.
+/// p is a string that ends in zero.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn vowels(p: *const c_char) -> usize {
     // SAFETY: the caller promises that p is a string that ends in zero.

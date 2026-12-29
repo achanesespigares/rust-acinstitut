@@ -757,7 +757,7 @@ b"murcielago"⟹b"education"
 /// h viene de nueva.⟹/// p comes from new.
 /// h viene de nueva, y no se ha tirado antes.⟹/// p comes from new, and hasn't been discarded before.
 /// sale es una dirección buena.⟹/// out is a good address.
-/// p es un texto que acaba en cero.⟹/// p is a text that ends in zero.
+/// p es un texto que acaba en cero.⟹/// p is a string that ends in zero.
 // la biblioteca de los apartados 1, 2, 5, 6, 7 y 11, compilada como cdylib, y Python con ctypes⟹// the library for sections 1, 2, 5, 6, 7 and 11, compiled as a cdylib, and Python with ctypes
 // apartados 8 y 9: PyO3, y lo que tarda cada cosa⟹// sections 8 and 9: PyO3, and how long each thing takes
 // apartado 10 y ejercicio 1: lo que el compilador no deja cruzar⟹// section 10 and exercise 1: what the compiler won't let across
@@ -948,7 +948,7 @@ llamada⟹call
 /// Las n palabras que más salen, de más a menos.⟹/// The n words that appear most, from most to least.
 /// Cuántas palabras distintas hay. Solo devuelve un número.⟹/// How many different words there are. It only returns a number.
 /// Como cuenta, pero suelta el GIL mientras cuenta.⟹/// Like count, but it lets go of the GIL while it counts.
-/// La primera palabra del texto. Tiene un fallo: no piensa en un texto sin palabras.⟹/// The first word in the text. It has a bug: it doesn't think of a text without words.
+/// La primera palabra del texto. Tiene un fallo: no piensa en un texto sin palabras.⟹/// The first word in the text. It has a bug: it doesn't allow for a text without words.
 // Capítulo 27: el módulo palabras (27-modulo-a.librs), compilado con PyO3 y usado desde Python, que lee "quijote.txt"⟹// Chapter 27: the module words (27-modulo-a.librs), compiled with PyO3 and used from Python, which reads "quijote.txt"
 // Capítulo 27, A fondo: tocar un objeto de Python sin el GIL no compila (27-modulo-b.librs)⟹// Chapter 27, In depth: touching a Python object without the GIL doesn't compile (27-modulo-b.librs)
 # Apartado 1: lo mismo que Counter⟹# Section 1: the same as Counter

@@ -62,7 +62,7 @@ mod words {
         })
     }
 
-    /// The first word in the text. It has a bug: it doesn't think of a text without words.
+    /// The first word in the text. It has a bug: it doesn't allow for a text without words.
     #[pyfunction]
     fn first_word(text: &str) -> String {
         let lowercase = text.to_lowercase();
