@@ -44,6 +44,10 @@ jobs:
           mkdir -p _build/html/lab
           cp lab/diagnosticos.mjs lab/ejemplos.json lab/traduce.json lab/conformidad.json _build/html/lab/
           cp widgets/traza-rust.mjs _build/html/lab/traza-rust.mjs
+      - name: Edición en inglés, en /en
+        run: |
+          python3 en/publica.py
+          sed -i "s#http://pre.render#${SITIO}/en#g" _build/html/en/sitemap.xml _build/html/en/robots.txt
       - uses: actions/upload-pages-artifact@v3
         with:
           path: ./_build/html
