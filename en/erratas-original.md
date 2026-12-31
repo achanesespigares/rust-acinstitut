@@ -8,7 +8,6 @@ Lo que en inglés ya está bien se dice en `en/diferencias.txt` («Corregido un 
 - `widgets/frontera.mjs` (capítulo 27, apartado 2): el visualizador enseña los asteriscos de «el *Quijote*», porque solo entiende **negrita** y `código`.
 - `widgets/laboratorio.mjs`: con el botón Miri, de un programa que no compila dice «Compila. Pero Miri… se para en seco: mismatched types». Cargo compila después de escribir «Running», y el error cae en la parte del programa. Pasa igual en el Rust Playground de verdad.
 - Cabecera de la web: se sale 21 px a 320 px de ancho, y entre 38 y 190 px de 640 a 820 px (medido con Chromium).
-- `.github/workflows/publicar.yml`: no tiene el paso «Mapa del sitio», y `sitemap.xml` lleva `http://pre.render` en sus 31 direcciones.
 
 ## Portada y capítulos 0 a 5
 
