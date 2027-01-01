@@ -1,6 +1,6 @@
 # Lo que se ha adaptado en vez de traducir, y por qué. Formato de compara.py: «archivo inglés | qué | por qué».
 # Con «qué» = una de las cuentas de compara.py (cifras, párrafos…), esa cuenta deja de comprobarse en ese capítulo; con «texto», solo se anota.
-00-how-to-read.md | texto | Se dice que lo que GitHub vuelve a comprobar en cada cambio es la edición original, en español. Los libros de la colección que no están en inglés llevan «(in Spanish)».
+00-how-to-read.md | texto | Se dice que lo que GitHub vuelve a comprobar en cada cambio es la edición original, en español.
 01-compiling.md | cifras | La columna del error pasa de 28 a 29: el texto de la línea tiene una letra más.
 01-compiling.md | texto | Se quita que los mensajes del compilador están en inglés, y su traducción.
 01-compiling.md | texto | Corregido un error del original (el español sigue igual): el ejecutable mide 445 kB, no 435 (eso son KiB), y el `!` no es parte del nombre de la macro, sino la señal de que lo es.

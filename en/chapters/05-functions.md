@@ -287,8 +287,8 @@ Checked with Rust 1.100, GCC 13 and Python 3.13. In C the function is called `tw
 {"hilos":[
 {"libro":"c","ruta":"/chapters/functions","texto":"The same stack, with your fingers keeping the place in a cookbook. And prototypes, for declaring a function before writing it."},
 {"libro":"julia","ruta":"/chapters/functions","texto":"There, the types in the signature are optional, and the same function can have many versions."},
-{"libro":"haskell","ruta":"/capitulos/recursion","texto":"Everything is a function and there are no loops: the recursion in section 8 does all the work."},
-{"libro":"go","ruta":"/capitulos/funciones","texto":"Returning two things is normal: the result and, if something went wrong, the error."}
+{"libro":"haskell","ruta":"/chapters/recursion","texto":"Everything is a function and there are no loops: the recursion in section 8 does all the work."},
+{"libro":"go","ruta":"/chapters/functions","texto":"Returning two things is normal: the result and, if something went wrong, the error."}
 ]}
 ```
 

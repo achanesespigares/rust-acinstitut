@@ -318,7 +318,7 @@ Checked with Rust 1.100, GCC 13 and Python 3.13.
 {"libro":"c","ruta":"/chapters/optimizer","texto":"The rule that gives the cook permission: it can change everything, as long as the dish comes out the same."},
 {"libro":"julia","ruta":"/chapters/performance","texto":"Another of the good cooks. But this one writes the sheet when the customer is already sitting down."},
 {"libro":"cpp","ruta":"/chapters/performance","texto":"Where the idea was born. And the first one to write a sheet for each type."},
-{"libro":"haskell","ruta":"/capitulos/medir","texto":"Here everything is small functions. Without a good sheet, nobody could cook."}
+{"libro":"haskell","ruta":"/chapters/measuring","texto":"Here everything is small functions. Without a good sheet, nobody could cook."}
 ]}
 ```
 

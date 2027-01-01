@@ -343,9 +343,9 @@ Checked with Rust 1.100, GCC 13 and Python 3.13.
 {"hilos":[
 {"libro":"c","ruta":"/chapters/linked-lists","texto":"The same list, with the pointers in plain sight. Look at what you have to do to free it."},
 {"libro":"c","ruta":"/chapters/trees","texto":"If each node has two arrows instead of one, you get a tree."},
-{"libro":"lean","ruta":"/capitulos/induccion","texto":"The base case and the step, but for proving instead of calculating."},
+{"libro":"lean","ruta":"/chapters/induction","texto":"The base case and the step, but for proving instead of calculating."},
 {"libro":"cpp","ruta":"/chapters/owners","texto":"The same storage units under another name: `unique_ptr`, `shared_ptr` and `weak_ptr`."},
-{"libro":"haskell","ruta":"/capitulos/data","texto":"The list is defined the same way and without `Box`: there, everything is already on the heap."}
+{"libro":"haskell","ruta":"/chapters/data","texto":"The list is defined the same way and without `Box`: there, everything is already on the heap."}
 ]}
 ```
 

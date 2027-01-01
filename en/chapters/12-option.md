@@ -388,8 +388,8 @@ Checked with Rust 1.100, GCC 13 and Python 3.13.
 {"hilos":[
 {"libro":"c","ruta":"/chapters/pointers","texto":"`NULL`, the pointer that doesn't point anywhere. The compiler lets you use it, and then the program crashes."},
 {"libro":"sql","ruta":"/chapters/where","texto":"There `NULL` means “unknown”. And it isn't equal to anything, not even to another `NULL`."},
-{"libro":"haskell","ruta":"/capitulos/maybe-either","texto":"The same packages, under other names: `Maybe` and `Either`."},
-{"libro":"go","ruta":"/capitulos/errores","texto":"Functions return two things, the result and the error. Looking at the second one is up to you."}
+{"libro":"haskell","ruta":"/chapters/maybe-either","texto":"The same packages, under other names: `Maybe` and `Either`."},
+{"libro":"go","ruta":"/chapters/errors","texto":"Functions return two things, the result and the error. Looking at the second one is up to you."}
 ]}
 ```
 

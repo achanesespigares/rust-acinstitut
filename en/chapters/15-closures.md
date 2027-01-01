@@ -434,7 +434,7 @@ Checked with Rust 1.100, GCC 13 and Python 3.13.
 {"libro":"python","ruta":"/chapters/comprehensions","texto":"A `map` and a `filter` written the way sets are written in math."},
 {"libro":"c","ruta":"/chapters/qsort","texto":"There too, one function is handed to another. But without taking anything from around it."},
 {"libro":"r","ruta":"/chapters/functional-programming","texto":"The R book devotes a whole chapter to functions that receive functions."},
-{"libro":"haskell","ruta":"/capitulos/pereza","texto":"The lazy language par excellence: there nobody works until they're called, anywhere."}
+{"libro":"haskell","ruta":"/chapters/laziness","texto":"The lazy language par excellence: there nobody works until they're called, anywhere."}
 ]}
 ```
 

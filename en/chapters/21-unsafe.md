@@ -400,9 +400,9 @@ In C, **the whole house is the electrical panel**. And even Python has its littl
 ```{anywidget} ../widgets/hilo.mjs
 {"hilos":[
 {"libro":"c","ruta":"/chapters/undefined-behavior","texto":"Undefined behavior, on its home turf. There's no door to open there: you're already inside."},
-{"libro":"lean","ruta":"/capitulos/negacion","texto":"From something false, anything follows. Here it's a tactic, and it's used every day."},
-{"libro":"haskell","ruta":"/capitulos/io","texto":"It has a door too, and you can read the sign from a long way off: unsafePerformIO."},
-{"libro":"go","ruta":"/capitulos/punteros","texto":"Here it's a whole package. In case there was any doubt, it's called unsafe."}
+{"libro":"lean","ruta":"/chapters/negation","texto":"From something false, anything follows. Here it's a tactic, and it's used every day."},
+{"libro":"haskell","ruta":"/chapters/io","texto":"It has a door too, and you can read the sign from a long way off: unsafePerformIO."},
+{"libro":"go","ruta":"/chapters/pointers","texto":"Here it's a whole package. In case there was any doubt, it's called unsafe."}
 ]}
 ```
 

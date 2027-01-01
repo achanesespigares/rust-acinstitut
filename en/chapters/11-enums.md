@@ -359,9 +359,9 @@ Checked with Rust 1.100, GCC 13 and Python 3.13.
 ```{anywidget} ../widgets/hilo.mjs
 {"hilos":[
 {"libro":"c","ruta":"/chapters/struct","texto":"A `union` also stores one thing or the other in the same place. But it has no label: remembering which one is up to you."},
-{"libro":"haskell","ruta":"/capitulos/data","texto":"This is where the idea comes from. There almost every type is a sum or a product, and almost everything is done with patterns."},
+{"libro":"haskell","ruta":"/chapters/data","texto":"This is where the idea comes from. There almost every type is a sum or a product, and almost everything is done with patterns."},
 {"libro":"cpp","ruta":"/chapters/optional","texto":"`std::variant` does the same thing, and it arrived many years after the language."},
-{"libro":"go","ruta":"/capitulos/interfaces#id-6-opciones-numeradas-iota","texto":"It has no sum types. The options are numbered with `iota`, and the compiler doesn't warn you if one is missing."}
+{"libro":"go","ruta":"/chapters/interfaces#id-6-numbered-options-iota","texto":"It has no sum types. The options are numbered with `iota`, and the compiler doesn't warn you if one is missing."}
 ]}
 ```
 

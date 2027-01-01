@@ -369,8 +369,8 @@ In C, the counter is a separate file, the `.h`, and you have to write it by hand
 {"hilos":[
 {"libro":"python","ruta":"/chapters/modules","texto":"Here import isn't a number in your phone: it's a visit. It runs the whole file, from top to bottom."},
 {"libro":"c","ruta":"/chapters/compiling","texto":"Where all this comes from: #include copies the text of one file into another. By brute force."},
-{"libro":"go","ruta":"/capitulos/paquetes","texto":"No pub: if the name starts with a capital letter, it's on the counter; if it starts with a lowercase one, it's in the back room."},
-{"libro":"haskell","ruta":"/capitulos/modulos","texto":"A module can show the name of a type and keep quiet about how it's made inside."}
+{"libro":"go","ruta":"/chapters/packages","texto":"No pub: if the name starts with a capital letter, it's on the counter; if it starts with a lowercase one, it's in the back room."},
+{"libro":"haskell","ruta":"/chapters/modules","texto":"A module can show the name of a type and keep quiet about how it's made inside."}
 ]}
 ```
 

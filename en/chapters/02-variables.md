@@ -271,9 +271,9 @@ Checked with Rust 1.100, GCC 13 and Python 3.13.
 ```{anywidget} ../widgets/hilo.mjs
 {"hilos":[
 {"libro":"c","ruta":"/chapters/variables","texto":"The same bytes, seen from below. There, a variable without a value contains leftovers of whatever was there before."},
-{"libro":"haskell","ruta":"/capitulos/nombres","texto":"The plate, taken to the extreme: there is no `mut`. No variable ever changes, and even so you can program anything."},
+{"libro":"haskell","ruta":"/chapters/names","texto":"The plate, taken to the extreme: there is no `mut`. No variable ever changes, and even so you can program anything."},
 {"libro":"cpp","ruta":"/chapters/variables","texto":"The opposite of Rust: everything can change, and to keep something from changing you write `const`."},
-{"libro":"go","ruta":"/capitulos/variables","texto":"`x := 5` infers the type too. And if you don't give a variable a value, Go gives it a zero."}
+{"libro":"go","ruta":"/chapters/variables","texto":"`x := 5` infers the type too. And if you don't give a variable a value, Go gives it a zero."}
 ]}
 ```
 

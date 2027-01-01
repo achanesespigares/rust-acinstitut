@@ -342,10 +342,10 @@ Checked with Rust 1.100, GCC 13 and Python 3.13.
 
 ```{anywidget} ../widgets/hilo.mjs
 {"hilos":[
-{"libro":"lean","ruta":"/capitulos/nucleo","texto":"Another inspector who reads without running and stamps nothing doubtful. But this one checks proofs."},
+{"libro":"lean","ruta":"/chapters/kernel","texto":"Another inspector who reads without running and stamps nothing doubtful. But this one checks proofs."},
 {"libro":"c","ruta":"/chapters/undefined-behavior","texto":"Here everything gets stamped. What happens when the building collapses."},
 {"libro":"cpp","ruta":"/chapters/references","texto":"It has almost the same rules, written in a manual. And no inspector."},
-{"libro":"haskell","ruta":"/capitulos/nombres","texto":"If no data ever changes, there is no building work. And without building work you don't need an inspector."}
+{"libro":"haskell","ruta":"/chapters/names","texto":"If no data ever changes, there is no building work. And without building work you don't need an inspector."}
 ]}
 ```
 

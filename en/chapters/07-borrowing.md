@@ -282,7 +282,7 @@ Checked with Rust 1.100 and Python 3.13.
 {"libro":"c","ruta":"/chapters/pointers","texto":"The same `&` and `*`, with nobody watching: any pointer can change everything, and nobody checks whether it leads anywhere."},
 {"libro":"sql","ruta":"/chapters/transactions","texto":"Two people and just one free place. The database makes the second one wait too."},
 {"libro":"cpp","ruta":"/chapters/functions","texto":"There are references there too, with the same `&`. But making sure they don't dangle is up to you."},
-{"libro":"haskell","ruta":"/capitulos/nombres","texto":"If nothing can change, everyone is a visitor. A language with no builders."}
+{"libro":"haskell","ruta":"/chapters/names","texto":"If nothing can change, everyone is a visitor. A language with no builders."}
 ]}
 ```
 

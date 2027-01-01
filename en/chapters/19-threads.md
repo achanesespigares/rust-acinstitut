@@ -407,8 +407,8 @@ Checked with Rust 1.100, GCC 13 and Python 3.13. Since 3.14, Python also officia
 ```{anywidget} ../widgets/hilo.mjs
 {"hilos":[
 {"libro":"sql","ruta":"/chapters/transactions","texto":"The same pot, with a thousand people in front of it. A database is, to a large extent, a system for handing out ladles."},
-{"libro":"go","ruta":"/capitulos/canales","texto":"A whole language built around the serving window."},
-{"libro":"haskell","ruta":"/capitulos/stm","texto":"What if instead of waiting, you try it, and if someone crossed your path you do it again?"},
+{"libro":"go","ruta":"/chapters/channels","texto":"A whole language built around the serving window."},
+{"libro":"haskell","ruta":"/chapters/stm","texto":"What if instead of waiting, you try it, and if someone crossed your path you do it again?"},
 {"libro":"cpp","ruta":"/chapters/threads","texto":"The same threads and the same ladles. But the ladle is outside the pot, and you can forget it."}
 ]}
 ```

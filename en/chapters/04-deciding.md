@@ -278,8 +278,8 @@ Checked with Rust 1.100, GCC 13 and Python 3.13.
 {"hilos":[
 {"libro":"c","ruta":"/chapters/deciding-and-repeating","texto":"The same roads, with fewer signs: there, any number will do as a condition, and the missing `=` slips through."},
 {"libro":"julia","ruta":"/chapters/deciding-and-repeating","texto":"There too an `if` gives a value, as in Rust."},
-{"libro":"haskell","ruta":"/capitulos/recursion","texto":"A language with no roundabouts. How do you repeat something, if no variable can change?"},
-{"libro":"go","ruta":"/capitulos/decidir","texto":"A single roundabout for everything: `for` does the job of `for`, of `while` and of `loop`."}
+{"libro":"haskell","ruta":"/chapters/recursion","texto":"A language with no roundabouts. How do you repeat something, if no variable can change?"},
+{"libro":"go","ruta":"/chapters/deciding","texto":"A single roundabout for everything: `for` does the job of `for`, of `while` and of `loop`."}
 ]}
 ```
 

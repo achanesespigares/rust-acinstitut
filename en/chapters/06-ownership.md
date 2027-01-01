@@ -310,7 +310,7 @@ Checked with Rust 1.100, GCC 13 and Python 3.13.
 {"libro":"c","ruta":"/chapters/malloc","texto":"Storage units with no rules: anyone can copy the card, and giving them back is up to you. There you can see all three disasters."},
 {"libro":"cpp","ruta":"/chapters/destructor","texto":"This is where the idea that the owner cleans up on leaving comes from. You can also move, but nobody stops you from using what you've already given away."},
 {"libro":"julia","ruta":"/chapters/memory","texto":"Another solution: a cleaning service that comes by from time to time and empties the storage units nobody uses anymore."},
-{"libro":"haskell","ruta":"/capitulos/listas","texto":"There nothing ever changes, so sharing is never dangerous, and no owners are needed."}
+{"libro":"haskell","ruta":"/chapters/lists","texto":"There nothing ever changes, so sharing is never dangerous, and no owners are needed."}
 ]}
 ```
 

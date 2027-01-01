@@ -400,10 +400,10 @@ Checked with Rust 1.100, GCC 13 and Python 3.13.
 
 ```{anywidget} ../widgets/hilo.mjs
 {"hilos":[
-{"libro":"lean","ruta":"/capitulos/ring","texto":"There the rules are checked: to say that something is a ring you have to prove it. And then `ring` works for all of them."},
+{"libro":"lean","ruta":"/chapters/ring","texto":"There the rules are checked: to say that something is a ring you have to prove it. And then `ring` works for all of them."},
 {"libro":"julia","ruta":"/chapters/multiple-dispatch","texto":"It also chooses the function by the type. But it looks at the types of all the data at once, and doesn't ask for any license."},
-{"libro":"haskell","ruta":"/capitulos/clases","texto":"This is where traits come from. They're called type classes, and they were the first."},
-{"libro":"go","ruta":"/capitulos/interfaces","texto":"Licenses are handed out on their own: if a type has the methods, it already has the license, without saying so."}
+{"libro":"haskell","ruta":"/chapters/classes","texto":"This is where traits come from. They're called type classes, and they were the first."},
+{"libro":"go","ruta":"/chapters/interfaces","texto":"Licenses are handed out on their own: if a type has the methods, it already has the license, without saying so."}
 ]}
 ```
 

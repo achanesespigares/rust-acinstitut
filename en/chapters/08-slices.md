@@ -297,7 +297,7 @@ Checked with Rust 1.100, GCC 13 and Python 3.13.
 {"libro":"c","ruta":"/chapters/strings","texto":"There a string doesn't know how long it is: you have to go through it until you find a zero byte. And if someone forgets to put it there…"},
 {"libro":"julia","ruta":"/chapters/strings","texto":"It also counts in bytes and it also complains if you cut a letter in half."},
 {"libro":"cpp","ruta":"/chapters/references","texto":"The same two-number note exists there, but nobody watches out for the relocation."},
-{"libro":"go","ruta":"/capitulos/slices","texto":"Slices are bread and butter there. They can grow, and sometimes they relocate without telling the others."}
+{"libro":"go","ruta":"/chapters/slices","texto":"Slices are bread and butter there. They can grow, and sometimes they relocate without telling the others."}
 ]}
 ```
 

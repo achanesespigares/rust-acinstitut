@@ -350,7 +350,7 @@ Checked with Rust 1.100, GCC 13 and Python 3.13.
 {"libro":"c","ruta":"/chapters/struct","texto":"The same `struct`, without methods. There you can see the gaps between the fields, because you are the one who decides the order."},
 {"libro":"julia","ruta":"/chapters/your-own-types","texto":"Methods don't live inside the type, and they can be chosen by looking at the types of all the data at once."},
 {"libro":"cpp","ruta":"/chapters/classes","texto":"`struct` and `class` are almost the same, and there is a special method that runs when the object disappears."},
-{"libro":"go","ruta":"/capitulos/struct","texto":"Very much like Rust: blueprints on one side, methods on the other, and no classes."}
+{"libro":"go","ruta":"/chapters/structs","texto":"Very much like Rust: blueprints on one side, methods on the other, and no classes."}
 ]}
 ```
 

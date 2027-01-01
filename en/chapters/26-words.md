@@ -567,8 +567,8 @@ In regular Python, a global lock, the GIL, lets only one thread compute at a tim
 {"libro":"c","ruta":"/chapters/words","texto":"The original that was translated: the hash table by hand, Valgrind and Cachegrind."},
 {"libro":"python","ruta":"/chapters/dictionaries","texto":"Counter, the filing cabinet that already knows how to count."},
 {"libro":"cpp","ruta":"/chapters/words","texto":"The same project, with the library's table and with destructors playing the part of free."},
-{"libro":"haskell","ruta":"/capitulos/palabras","texto":"The same project, with the same book and the same output, without a single variable that changes."},
-{"libro":"go","ruta":"/capitulos/palabras","texto":"The same project. And the two translators, with goroutines and channels."}
+{"libro":"haskell","ruta":"/chapters/words","texto":"The same project, with the same book and the same output, without a single variable that changes."},
+{"libro":"go","ruta":"/chapters/words","texto":"The same project. And the two translators, with goroutines and channels."}
 ]}
 ```
 

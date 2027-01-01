@@ -260,14 +260,14 @@ Checked with Rust 1.100, GCC 15.2 and Python 3.13. C turns the 7 into 7.0 withou
 ## Connections
 
 - Translating beforehand or translating on the fly is the difference between a compiler and an **interpreter**, like the one in the [Python book](https://python.antonychanes.com/en/).
-- Checking everything before running is also what [Lean 4](https://lean.antonychanes.com) (in Spanish) does, and it takes the idea to the extreme: there, what the compiler checks is that a mathematical proof is correct.
+- Checking everything before running is also what [Lean 4](https://lean.antonychanes.com/en/) does, and it takes the idea to the extreme: there, what the compiler checks is that a mathematical proof is correct.
 
 ```{anywidget} ../widgets/hilo.mjs
 {"hilos":[
 {"libro":"c","ruta":"/chapters/compiling","texto":"The same path, with GCC. There the compiler translates and warns; memory is your responsibility."},
 {"libro":"cpp","ruta":"/chapters/compiling","texto":"It starts where C ends: it also compiles beforehand, and it adds ways for memory to free itself."},
-{"libro":"haskell","ruta":"/capitulos/ghci","texto":"Another very demanding compiler. Besides the types, it keeps watch over which functions can print to the terminal and which can't."},
-{"libro":"go","ruta":"/capitulos/compilar","texto":"The opposite bet: a small language that compiles so fast it almost seems like an interpreter."}
+{"libro":"haskell","ruta":"/chapters/ghci","texto":"Another very demanding compiler. Besides the types, it keeps watch over which functions can print to the terminal and which can't."},
+{"libro":"go","ruta":"/chapters/compiling","texto":"The opposite bet: a small language that compiles so fast it almost seems like an interpreter."}
 ]}
 ```
 

@@ -395,7 +395,7 @@ Python has spoken C since it was born: it's written in C, and that's why it can 
 {"libro":"python","ruta":"/chapters/modules","texto":"The other side of the border: Python doesn't care whether a module is written in Python, in C or in Rust."},
 {"libro":"c","ruta":"/chapters/pointers","texto":"The common language, at home: here everything is addresses and numbers."},
 {"libro":"julia","ruta":"/chapters/performance#calling-c","texto":"Julia calls C without an interpreter: with ccall, in a single line."},
-{"libro":"go","ruta":"/capitulos/medir#id-9-cruzar-a-c-cgo","texto":"Its door to C is called cgo. And crossing it, as here, has a cost."}
+{"libro":"go","ruta":"/chapters/measuring#id-9-crossing-over-to-c-cgo","texto":"Its door to C is called cgo. And crossing it, as here, has a cost."}
 ]}
 ```
 

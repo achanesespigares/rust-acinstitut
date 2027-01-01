@@ -288,7 +288,7 @@ Python never skips the work because it doesn't have a compiler that optimizes li
 {"libro":"julia","ruta":"/chapters/performance","texto":"Measuring is a habit there: with @btime, which also repeats and keeps the best one."},
 {"libro":"c","ruta":"/chapters/optimizer","texto":"What the optimizer does when nobody is looking, and why you have to hide the results from it."},
 {"libro":"python","ruta":"/chapters/tuples-and-sets#measuring-with-timeit","texto":"timeit, built in: it repeats, and advises you to look at the fastest measurement."},
-{"libro":"go","ruta":"/capitulos/medir","texto":"Benchmarks come with the language: go test -bench."}
+{"libro":"go","ruta":"/chapters/measuring","texto":"Benchmarks come with the language: go test -bench."}
 ]}
 ```
 

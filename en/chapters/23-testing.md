@@ -367,10 +367,10 @@ Nowhere are tests needed more than in Python: there, even a typo in a name is on
 
 ```{anywidget} ../widgets/hilo.mjs
 {"hilos":[
-{"libro":"lean","ruta":"/capitulos/induccion","texto":"Here you don't try forty numbers: you prove it for all of them, in one go."},
+{"libro":"lean","ruta":"/chapters/induction","texto":"Here you don't try forty numbers: you prove it for all of them, in one go."},
 {"libro":"c","ruta":"/chapters/undefined-behavior","texto":"Where a sum that doesn't fit doesn't even warn you. All the more reason to test the edges."},
-{"libro":"haskell","ruta":"/capitulos/quickcheck","texto":"This is where testing properties with random cases comes from: it's called QuickCheck."},
-{"libro":"go","ruta":"/capitulos/pruebas","texto":"Its tests come built in too, and you run them in almost the same way: go test."}
+{"libro":"haskell","ruta":"/chapters/quickcheck","texto":"This is where testing properties with random cases comes from: it's called QuickCheck."},
+{"libro":"go","ruta":"/chapters/testing","texto":"Its tests come built in too, and you run them in almost the same way: go test."}
 ]}
 ```
 

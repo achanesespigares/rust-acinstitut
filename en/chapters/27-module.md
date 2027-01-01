@@ -273,7 +273,7 @@ In C, forgetting a single `Py_DECREF` is a leak, and one too many is an object f
 {"libro":"python","ruta":"/chapters/modules","texto":"The other side of customs: import doesn't care which language the engine is written in."},
 {"libro":"julia","ruta":"/chapters/performance","texto":"The other answer to the two-language problem: just one, comfortable and fast at the same time."},
 {"libro":"c","ruta":"/chapters/words","texto":"The counter that this one came from, with its table made by hand."},
-{"libro":"go","ruta":"/capitulos/medir#id-9-cruzar-a-c-cgo","texto":"cgo: Go's customs for talking to C, with its own price for crossing."}
+{"libro":"go","ruta":"/chapters/measuring#id-9-crossing-over-to-c-cgo","texto":"cgo: Go's customs for talking to C, with its own price for crossing."}
 ]}
 ```
 

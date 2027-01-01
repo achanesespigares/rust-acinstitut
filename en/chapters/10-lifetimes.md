@@ -318,7 +318,7 @@ Checked with Rust 1.100, GCC 13 and Python 3.13.
 {"hilos":[
 {"libro":"c","ruta":"/chapters/malloc","texto":"Dangling pointers, live: what gets read when the data is no longer there."},
 {"libro":"cpp","ruta":"/chapters/references","texto":"The same dangers with the same bars, but drawing them is up to you."},
-{"libro":"go","ruta":"/capitulos/punteros","texto":"If you return the address of one of the function's variables, Go takes the variable to the heap so that it doesn't die."}
+{"libro":"go","ruta":"/chapters/pointers","texto":"If you return the address of one of the function's variables, Go takes the variable to the heap so that it doesn't die."}
 ]}
 ```
 

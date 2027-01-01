@@ -421,8 +421,8 @@ Checked with Rust 1.100 and Python 3.13.
 
 ```{anywidget} ../widgets/hilo.mjs
 {"hilos":[
-{"libro":"go","ruta":"/capitulos/planificador","texto":"Here you don't write async or await anywhere. The cook comes built into the language."},
-{"libro":"haskell","ruta":"/capitulos/stm","texto":"Its threads are so light that ten thousand of them don't scare anyone."},
+{"libro":"go","ruta":"/chapters/scheduler","texto":"Here you don't write async or await anywhere. The cook comes built into the language."},
+{"libro":"haskell","ruta":"/chapters/stm","texto":"Its threads are so light that ten thousand of them don't scare anyone."},
 {"libro":"cpp","ruta":"/chapters/threads#coroutines","texto":"The same bookmark, under another name: co_await. And it doesn't come with a cook either."},
 {"libro":"c","ruta":"/chapters/stack-and-heap","texto":"The stack, where everything is wiped when you leave. It's exactly what wouldn't do here."}
 ]}

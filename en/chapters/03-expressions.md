@@ -275,14 +275,14 @@ Checked with Rust 1.100, GCC 13 and Python 3.13.
 ## Connections
 
 - In 1996, the first Ariane 5 rocket was destroyed less than a minute after takeoff: a number with decimals didn't fit in a 16-bit integer when it was converted. The program noticed and stopped, but nobody had thought about what to do if that happened. Stopping in time is the first step; the second, planning for the failure, comes in chapter 12.
-- There's nothing inevitable about 0.1 not being exact. The [SageMath book](https://sage.antonychanes.com/capitulos/exacto-aproximado) (in Spanish) calculates with actual fractions, and there 1/10 + 2/10 is exactly 3/10.
+- There's nothing inevitable about 0.1 not being exact. The [SageMath book](https://sage.antonychanes.com/en/chapters/exact-and-approximate) calculates with actual fractions, and there 1/10 + 2/10 is exactly 3/10.
 
 ```{anywidget} ../widgets/hilo.mjs
 {"hilos":[
 {"libro":"c","ruta":"/chapters/expressions","texto":"The same calculations, with nobody checking. There, types are converted automatically, and the odometer wraps around without a word."},
-{"libro":"sage","ruta":"/capitulos/exacto-aproximado","texto":"When a number is exact and when it is only an approximation."},
-{"libro":"haskell","ruta":"/capitulos/tipos","texto":"Two integer types to choose from: `Int`, with a fixed number of wheels, and `Integer`, which grows as much as it needs to."},
-{"libro":"go","ruta":"/capitulos/numeros","texto":"It doesn't mix types without permission either. But if an addition overflows, it wraps around without telling you."}
+{"libro":"sage","ruta":"/chapters/exact-and-approximate","texto":"When a number is exact and when it is only an approximation."},
+{"libro":"haskell","ruta":"/chapters/types","texto":"Two integer types to choose from: `Int`, with a fixed number of wheels, and `Integer`, which grows as much as it needs to."},
+{"libro":"go","ruta":"/chapters/numbers","texto":"It doesn't mix types without permission either. But if an addition overflows, it wraps around without telling you."}
 ]}
 ```
 
